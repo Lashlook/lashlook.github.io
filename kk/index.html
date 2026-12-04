@@ -182,10 +182,12 @@ h1 .script { display: block; font: 400 clamp(52px, 14vw, 96px)/.9 var(--script);
   .hero-photo.winter::after { background: linear-gradient(to top, rgba(10,9,11,.6), transparent 30%); }
 }
 @media (min-width: 960px) {
-  /* компьютер: фото в мягком круге — тот же масштаб, что был до поворота; снимок по высоте круга, бока уходят под затухание */
-  .hero-photo.winter { aspect-ratio: 1 / 1; overflow: hidden; -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 50%, rgba(0,0,0,.82) 63%, rgba(0,0,0,.48) 77%, rgba(0,0,0,.16) 90%, transparent 100%);
+  /* компьютер: фото в мягком вытянутом овале — та же рамка, что у обычного фото (688×918); снимок по высоте рамки, бока уходят под затухание */
+  .hero-photo.winter { overflow: hidden; -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 50%, rgba(0,0,0,.82) 63%, rgba(0,0,0,.48) 77%, rgba(0,0,0,.16) 90%, transparent 100%);
     mask-image: radial-gradient(50% 50% at 50% 50%, #000 50%, rgba(0,0,0,.82) 63%, rgba(0,0,0,.48) 77%, rgba(0,0,0,.16) 90%, transparent 100%); -webkit-mask-composite: source-over; mask-composite: add; }
-  .hero-photo.winter .look-fit { width: auto; height: 100%; left: 50%; transform: translateX(-50%); -webkit-mask-image: none; mask-image: none; }
+  /* снимок чуть ниже рамки (84% высоты) — лицо того же размера, что до поворота; верх и низ снимка гаснут, овал остаётся вытянутым */
+  .hero-photo.winter .look-fit { width: auto; height: 84%; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.12) 3%, rgba(0,0,0,.5) 7%, rgba(0,0,0,.88) 11%, #000 14%, #000 86%, rgba(0,0,0,.88) 89%, rgba(0,0,0,.5) 93%, rgba(0,0,0,.12) 97%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.12) 3%, rgba(0,0,0,.5) 7%, rgba(0,0,0,.88) 11%, #000 14%, #000 86%, rgba(0,0,0,.88) 89%, rgba(0,0,0,.5) 93%, rgba(0,0,0,.12) 97%, transparent 100%); }
   .hero-photo.winter .look-zoom { animation-name: kb; }
 }
 .spark { position: absolute; left: var(--x); top: var(--y); width: 22px; height: 22px; margin: -11px 0 0 -11px; z-index: 2;
