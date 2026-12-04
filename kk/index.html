@@ -35,11 +35,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="browlash">
-<script>/* Фото первого экрана: с 1 декабря по 10 января — зимнее (те же даты, что снег и гирлянда в seasonNow), потом само обычное. Предпросмотр: ?season=winter */
-(function () { var q = (location.search.match(/[?&]season=([a-z]+)/) || [])[1], d = new Date(), m = d.getMonth() + 1;
-  window.LOOK = (q ? q === 'winter' : m === 12 || (m === 1 && d.getDate() <= 10)) ? 'winter' : '';
-  var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.href = window.LOOK ? '/look-winter.webp?v=3' : '/look.webp';
-  l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l); })();</script>
+<link rel="preload" as="image" href="/look.webp" type="image/webp" fetchpriority="high">
 <meta property="og:title" content="Петропавлда кірпік ұзарту — browlash.look">
 <meta property="og:description" content="Сен үшін сөйлейтін кірпіктер 💗 Кірпік ұзарту, ламинация, қастар. Петропавл, Ульянов к-сі, 49. Онлайн жазылу.">
 <title>Петропавлда кірпік ұзарту — browlash.look · онлайн жазылу</title>
@@ -163,20 +159,6 @@ h1 .script { display: block; font: 400 clamp(52px, 14vw, 96px)/.9 var(--script);
 .look-zoom picture { display: contents; }
 .look-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @keyframes kb { from { transform: scale(1.12); } to { transform: scale(1.02); } }
-.look-orig { display: contents; }
-/* Зимнее фото (1 декабря — 10 января): ровный портрет 3:4 — наклон снимка (она лежит на меху) выправлен, края картинки
-   сами гаснут в прозрачность (внутри webp), поэтому рамки не видно: лицо выходит из темноты, как на обычном фото.
-   Звёздочки — в % от снимка, стоят на снежинках в волосах */
-.look-fit { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1085 / 1447; transform: translateX(-50%); }
-.hero-photo.winter { -webkit-mask-image: none; mask-image: none; }
-@media (max-width: 959px) {
-  /* телефон: лицо целиком между шапкой (64px) и заголовком (наезжает на низ на 78px), по центру этого окна */
-  .hero-photo.winter .look-fit { height: calc(150% - 190px); top: calc(80px - 20%); }
-}
-@media (min-width: 960px) {
-  /* компьютер: та же рамка, что у обычного фото (688×918), снимок ровно в неё; стоит на уровне заголовка, а не по центру всей колонки */
-  .hero-photo.winter { align-self: start; margin-top: 64px; }
-}
 .spark { position: absolute; left: var(--x); top: var(--y); width: 22px; height: 22px; margin: -11px 0 0 -11px; z-index: 2;
   background: radial-gradient(circle, #fff 0 10%, transparent 11%), linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat;
   clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
@@ -669,6 +651,9 @@ details.care li::marker { color: var(--pink); }
 @media (hover: hover) { .wk:hover img { transform: scale(1.06); } .wk:hover::after { opacity: .3; } .wk:hover::before { transform: scale(1.12); } }
 .wk:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 .works-ig { justify-self: start; }
+/* зимняя работа (сезонно): большая карточка 2×2 первой — 1 большая + 8 обычных ровно заполняют сетку в 2 и в 4 колонки */
+.wk.big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.wk .spark { pointer-events: none; }
 .lb { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: max(16px, env(safe-area-inset-top)) 8px max(16px, env(safe-area-inset-bottom)); background: rgba(6,5,7,.94); backdrop-filter: blur(14px); animation: lbIn .3s var(--ease); }
 @keyframes lbIn { from { opacity: 0; } }
 .lb-fig { margin: 0; display: grid; justify-items: center; gap: 12px; min-width: 0; }
@@ -1263,19 +1248,8 @@ footer .sig { font-size: 38px; }
     </div>
     </div>
     <div class="hero-photo" id="heroPhoto" aria-hidden="true">
-      <div class="look-media" id="lookMedia"><div class="look-zoom" id="lookZoom"><div class="look-orig" id="lookOrig"><picture><source data-srcset="/look.webp" type="image/webp"><img id="lookImg" alt="Кірпік ұзарту — browlash.look шеберінің жұмысы, Петропавл" width="688" height="918" decoding="async" fetchpriority="high" data-src="/look.jpg"></picture>
-        <span class="spark" style="--x:41.9%;--y:23.6%;--d:0.00s"></span><span class="spark" style="--x:29.8%;--y:39%;--d:0.53s"></span><span class="spark" style="--x:45.5%;--y:34.1%;--d:1.06s"></span><span class="spark" style="--x:78.9%;--y:31.6%;--d:1.59s"></span><span class="spark" style="--x:87.2%;--y:35.7%;--d:2.12s"></span><span class="spark" style="--x:58.1%;--y:54.8%;--d:2.65s"></span><span class="spark" style="--x:39%;--y:58.5%;--d:3.18s"></span><span class="spark" style="--x:66.1%;--y:62.1%;--d:0.11s"></span><span class="spark" style="--x:60.5%;--y:69.3%;--d:0.64s"></span><span class="spark" style="--x:90.3%;--y:41.4%;--d:1.17s"></span><span class="spark" style="--x:62.8%;--y:19.7%;--d:1.70s"></span><span class="spark" style="--x:25.9%;--y:84%;--d:2.23s"></span><span class="spark" style="--x:58.4%;--y:88.3%;--d:2.76s"></span></div>
-        <template id="lookWinter"><div class="look-fit" id="lookWin"><picture><source srcset="/look-winter.webp?v=3" type="image/webp"><img alt="Ресницы и брови — работа мастера browlash.look, Петропавловск" width="1085" height="1447" decoding="async" fetchpriority="high" src="/look-winter.jpg?v=3"></picture><span class="spark" style="--x:75.7%;--y:18.9%;--d:0.00s"></span><span class="spark" style="--x:16.5%;--y:21.5%;--d:0.53s"></span><span class="spark" style="--x:81.3%;--y:27.2%;--d:1.06s"></span><span class="spark" style="--x:6.0%;--y:44.0%;--d:1.59s"></span><span class="spark" style="--x:86.1%;--y:37.9%;--d:2.12s"></span><span class="spark" style="--x:77.3%;--y:72.1%;--d:2.65s"></span><span class="spark" style="--x:12.0%;--y:66.0%;--d:3.18s"></span><span class="spark" style="--x:68.8%;--y:79.1%;--d:0.11s"></span><span class="spark" style="--x:58.1%;--y:84.6%;--d:0.64s"></span></div></template>
-        <script>(function () { // какое фото показать — выбрано в <head> (window.LOOK); картинка начинает грузиться только здесь
-          var o = document.getElementById('lookOrig'), t = document.getElementById('lookWinter'), h = document.getElementById('heroPhoto');
-          window.lookPlain = function () { // обычное фото: убрать зимнее и подставить адреса картинок
-            var w = document.getElementById('lookWin'); if (w) w.parentNode.removeChild(w); h.classList.remove('winter'); o.hidden = false;
-            var e = o.querySelectorAll('[data-src],[data-srcset]');
-            for (var i = 0; i < e.length; i++) { var a = e[i].getAttribute('data-srcset'), b = e[i].getAttribute('data-src'); if (a) e[i].srcset = a; if (b) e[i].src = b; }
-          };
-          if (window.LOOK === 'winter' && t && t.content) { o.hidden = true; o.parentNode.insertBefore(t.content.cloneNode(true), o); h.classList.add('winter'); }
-          else window.lookPlain();
-        })();</script></div></div>
+      <div class="look-media" id="lookMedia"><div class="look-zoom"><picture><source srcset="/look.webp" type="image/webp"><img id="lookImg" alt="Кірпік ұзарту — browlash.look шеберінің жұмысы, Петропавл" width="688" height="918" decoding="async" fetchpriority="high" src="/look.jpg"></picture>
+        <span class="spark" style="--x:41.9%;--y:23.6%;--d:0.00s"></span><span class="spark" style="--x:29.8%;--y:39%;--d:0.53s"></span><span class="spark" style="--x:45.5%;--y:34.1%;--d:1.06s"></span><span class="spark" style="--x:78.9%;--y:31.6%;--d:1.59s"></span><span class="spark" style="--x:87.2%;--y:35.7%;--d:2.12s"></span><span class="spark" style="--x:58.1%;--y:54.8%;--d:2.65s"></span><span class="spark" style="--x:39%;--y:58.5%;--d:3.18s"></span><span class="spark" style="--x:66.1%;--y:62.1%;--d:0.11s"></span><span class="spark" style="--x:60.5%;--y:69.3%;--d:0.64s"></span><span class="spark" style="--x:90.3%;--y:41.4%;--d:1.17s"></span><span class="spark" style="--x:62.8%;--y:19.7%;--d:1.70s"></span><span class="spark" style="--x:25.9%;--y:84%;--d:2.23s"></span><span class="spark" style="--x:58.4%;--y:88.3%;--d:2.76s"></span></div></div>
     </div>
   </section>
 
@@ -3421,17 +3395,24 @@ async function giftPage(code) {
 }
 
 // ---------- Работы мастера (фото из Instagram) ----------
-const WORKS = ['p/Dc1JsBkBY3L', 'p/Dcf34Tql-4_', 'p/Dcc3eL8lxzl', 'p/DcocPRshwP_', 'p/DdRGwI4l1qR', 'reel/DdWi2bjhWzS', 'reel/DeZo2hdoPDs', 'reel/DecOOjgBYtb'];
+const WORKS = ['p/Dc1JsBkBY3L', 'p/Dcf34Tql-4_', 'p/Dcc3eL8lxzl', 'p/DcocPRshwP_', 'p/DdRGwI4l1qR', 'reel/DdWi2bjhWzS', 'reel/DeZo2hdoPDs', 'reel/DecOOjgBYtb']
+  .map((ig, i) => ({ f: 'w' + (i + 1), ig }));
+// Зима (1 декабря — 10 января, те же даты, что снег): первой — большая зимняя работа, звёздочки мерцают на снежинках в волосах.
+// 11 января уходит сама; выключено сезонное оформление в админке — тоже убирается (см. запуск)
+if (seasonNow() === 'winter') WORKS.unshift({ f: 'winter', ig: '', big: 1, sp: [[13.6,7.1],[91.9,51.4],[4.6,25.2],[67.0,82.5],[40.4,6.2],[83.3,63.6],[30.1,92.6],[45.1,91.5]] });
+let worksRender = () => {};
 (function works() {
   const box = $('worksBox'); if (!box) return;
-  box.innerHTML = WORKS.map((_, i) => `<button type="button" class="wk" data-i="${i}" aria-label="Работа ${i + 1} из ${WORKS.length} — открыть крупно"><img src="/works/w${i + 1}-t.webp" alt="Работа мастера browlash.look — ресницы и брови, фото ${i + 1}" width="400" height="500" loading="lazy" decoding="async"></button>`).join('');
+  worksRender = () => box.innerHTML = WORKS.map((w, i) => `<button type="button" class="wk${w.big ? ' big' : ''}" data-i="${i}" aria-label="Работа ${i + 1} из ${WORKS.length} — открыть крупно"><img src="/works/${w.f}-t.webp" alt="Работа мастера browlash.look — ресницы и брови, фото ${i + 1}" width="${w.big ? 800 : 400}" height="${w.big ? 1000 : 500}" loading="lazy" decoding="async">`
+    + (w.sp || []).map(([x, y], k) => `<i class="spark" style="--x:${x}%;--y:${y}%;--d:${(k * .53 % 3.6).toFixed(2)}s"></i>`).join('') + '</button>').join('');
+  worksRender();
   let cur = 0, back = false;
   const show = i => {
     cur = (i + WORKS.length) % WORKS.length;
     const img = $('lbImg'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
-    img.src = `/works/w${cur + 1}.webp`; img.alt = `Работа мастера, фото ${cur + 1}`;
-    $('lbN').textContent = `${cur + 1} / ${WORKS.length}`; $('lbIg').href = 'https://www.instagram.com/browlash.look/' + WORKS[cur] + '/';
-    new Image().src = `/works/w${(cur + 1) % WORKS.length + 1}.webp`; // следующая — заранее
+    img.src = `/works/${WORKS[cur].f}.webp`; img.alt = `Работа мастера, фото ${cur + 1}`;
+    $('lbN').textContent = `${cur + 1} / ${WORKS.length}`; $('lbIg').href = 'https://www.instagram.com/browlash.look/' + (WORKS[cur].ig ? WORKS[cur].ig + '/' : ''); // зимней работы нет отдельным постом — открывается профиль
+    new Image().src = `/works/${WORKS[(cur + 1) % WORKS.length].f}.webp`; // следующая — заранее
   };
   const open = i => { show(i); $('lb').hidden = false; document.body.classList.add('sheet-open'); try { history.pushState({ lb: 1 }, ''); back = true; } catch {} $('lbX').focus(); };
   const hide = () => { $('lb').hidden = true; document.body.classList.remove('sheet-open'); box.querySelector(`[data-i="${cur}"]`)?.focus({ preventScroll: true }); };
@@ -4117,7 +4098,7 @@ function goOffline() {
     $('hours').textContent = hoursText(state.cfg);
     preNote();
     try { seasonFx(); } catch {}
-    if (state.cfg?.season === false && window.lookPlain && $('lookWin')) lookPlain(); // сезонное оформление выключено — обычное фото
+    if (state.cfg?.season === false && WORKS[0]?.f === 'winter') { WORKS.shift(); worksRender(); } // сезонное оформление выключено — без зимней работы
     try { nyPromo(); } catch {}
     if (params.get('podarok')) setTimeout(() => gsOpen(1, 'link'), 400); // ссылка «сразу оформить сертификат» (рассылка мастера)
     try { faqInit(); } catch {}
