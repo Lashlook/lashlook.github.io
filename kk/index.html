@@ -448,6 +448,8 @@ footer .sig { font: 400 34px/1 var(--script); color: var(--pink); }
   background: linear-gradient(140deg, rgba(255,46,136,.16), rgba(255,46,136,.04)); border: 1px solid rgba(255,46,136,.35); }
 .notice.soft { background: var(--surface); border-color: var(--line); }
 .notice .ic { font-size: 20px; line-height: 1.2; }
+.heard-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.heard-opts .chip-p { padding: 8px 14px; font-size: 14px; }
 .notice b { color: var(--ink); }
 .linkbox { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px dashed var(--line); }
 .linkbox .k { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -1405,6 +1407,9 @@ footer .sig { font-size: 38px; }
 
   // ---------- Точные фразы ----------
   const D = {
+    // «Откуда вы о нас узнали?» на экране «Вы записаны!»
+    'Откуда вы о нас узнали?': 'Бізді қайдан білдіңіз?', 'Подруга посоветовала': 'Құрбым ұсынды', 'Уже была у мастера': 'Бұрын келгенмін',
+    'Другое': 'Басқа', 'Спасибо, что подсказали!': 'Айтқаныңызға рахмет!',
     'отменена': 'тоқтатылды', 'Отменена мастером': 'Шебер тоқтатты',
     'Мастер отменила эту запись. Выберите другое удобное время или напишите ей, если что-то непонятно.': 'Шебер бұл жазылуды тоқтатты. Басқа ыңғайлы уақытты таңдаңыз немесе түсініксіз болса, оған жазыңыз.',
     // памятка после процедуры (стандартный текст; если мастер свой — останется как написала)
@@ -1878,6 +1883,12 @@ const TR = (() => {
     if (/FBAN|FBAV|FB_IAB/.test(ua)) return { src: 'facebook', camp: '' };
     if (/musical_ly|BytedanceWebview|TikTok/i.test(ua)) return { src: 'tiktok', camp: '' };
     if (/2GIS/i.test(ua)) return { src: '2gis', camp: '' };
+    if (/WhatsApp/i.test(ua)) return { src: 'wa', camp: '' };
+    if (/Telegram/i.test(ua)) return { src: 'telegram', camp: '' };
+    if (/VKAndroidApp|VKClient|com\.vkontakte/i.test(ua)) return { src: 'vk', camp: '' };
+    // Android сообщает, из какого приложения открыли ссылку (android-app://com.whatsapp и т. п.) — ссылки менять не нужно
+    if (/^android-app:/i.test(document.referrer)) for (const [re, s] of [[/whatsapp/, 'wa'], [/instagram/, 'insta'], [/telegram|challegram/, 'telegram'], [/dublgis|2gis/, '2gis'],
+      [/googlequicksearchbox|google\.android\.apps\.maps/, 'google'], [/musically|ugc\.trill|tiktok/, 'tiktok'], [/vkontakte/, 'vk'], [/facebook/, 'facebook'], [/yandex/, 'yandex']]) if (re.test(ref)) return { src: s, camp: '' };
     for (const [re, s] of [[/instagram\./, 'insta'], [/facebook\.|fb\.(com|me)/, 'facebook'], [/2gis\./, '2gis'], [/google\./, 'google'], [/yandex\.|^ya\.ru/, 'yandex'],
       [/^t\.me|telegram\./, 'telegram'], [/wa\.me|whatsapp\./, 'wa'], [/tiktok\./, 'tiktok'], [/^vk\.(com|ru)/, 'vk'], [/bing\.|duckduckgo|mail\.ru|rambler/, 'search']]) if (re.test(ref)) return { src: s, camp: '' };
     if (ref) return { src: 'other', camp: '' };
@@ -2679,7 +2690,7 @@ $('form').addEventListener('submit', async e => {
   try {
     const body = { name: $('name').value, phone: phone.value, comment: $('comment').value, service: state.service.name, date: state.date, time: state.time, wish: hasLash() ? state.wish : null, prefs: state.prefs, hp_extra: $('hpExtra').value, t: Date.now() - T0,
       birthday: $('bday').value, gift: $('gift').value, ref: state.ref, an: TR.an() };
-    const { booking } = await api('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const { booking, ask } = await api('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (state.photo) {
       btn.innerHTML = '<span class="spin"></span>Жіберілуде фото';
       try { await uploadPhoto(booking.token, state.photo); booking.photo = true; } catch {}
@@ -2688,7 +2699,7 @@ $('form').addEventListener('submit', async e => {
     // тот же номер — имя владелицы номера не меняем (могла записать дочку или подругу)
     const same = meGet()?.phone && meGet().phone.replace(/\D/g, '').slice(-10) === phone.value.replace(/\D/g, '').slice(-10);
     meSave({ name: same && meGet().name ? meGet().name : body.name.trim(), phone: phone.value, bday: $('bday').value.length === 5 ? $('bday').value : (meGet()?.bday || ''), service: body.service, token: booking.token });
-    showDone(booking, body.name);
+    showDone(booking, body.name, ask);
   } catch (err) {
     state.sending = false;
     TR.ev('fail', err instanceof TypeError ? 'net' : err.field === 'gift' ? 'gift' : String(err.status || 'err'));
@@ -2860,7 +2871,18 @@ function careHtml(b, open) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) navigator.share({ text: b.dataset.share }).catch(() => {}); });
 
-function showDone(b, name) {
+// «Откуда вы о нас узнали?» — одно нажатие после записи; постоянных клиенток и пришедших по ссылке подруги не спрашиваем (сервер знает сам)
+const HEARD = [['insta', 'Instagram'], ['2gis', '2ГИС'], ['friend', 'Подруга посоветовала'], ['tiktok', 'TikTok'], ['search', 'Google / Яндекс'], ['regular', 'Уже была у мастера'], ['other', 'Другое']];
+const heardHtml = () => `<div class="notice soft heard" id="heard"><div class="ic">💬</div><div><b>Откуда вы о нас узнали?</b>
+  <div class="heard-opts">${HEARD.map(([k, t]) => `<button type="button" class="chip-p" data-h="${k}">${t}</button>`).join('')}</div></div></div>`;
+function heardInit(token) {
+  $('heard')?.addEventListener('click', e => {
+    const c = e.target.closest('[data-h]'); if (!c) return;
+    fetch(`${API}/api/b/${encodeURIComponent(token)}/heard`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ h: c.dataset.h }) }).catch(() => {});
+    $('heard').innerHTML = '<div class="ic">💗</div><div><b>Спасибо, что подсказали!</b></div>';
+  });
+}
+function showDone(b, name, ask) {
   $('bar').classList.remove('show'); $('bar').hidden = true;
   mySave(b);
   const lash = partsOf(b.service).find(n => one(n)?.category === 'Наращивание'); // в визите было наращивание — через 3 недели коррекция
@@ -2889,6 +2911,7 @@ function showDone(b, name) {
         <div><b>Жазылуды растаңыз</b> — төмендегі сілтеме арқылы немесе шеберге WhatsApp-та жауап беріп, процедурадан <b>2 сағат бұрын</b>.
         Сонда шебер сіздің міндетті түрде келетініңізді біледі және уақытыңызды басқа клиентке бермейді.</div>
       </div>
+      ${ask ? heardHtml() : ''}
       ${pushHtml(true)}
       ${accHtml(b)}
       <div class="linkbox">
@@ -2913,6 +2936,7 @@ function showDone(b, name) {
   scrollTo({ top: 0, behavior: 'auto' });
   if (!reduce) burst();
   personalStart(b.token);
+  if (ask) heardInit(b.token);
   initPush(b.token);
   initAcc(b.token);
   const ap = document.createElement('div'); ap.innerHTML = appHtml(); $('app').querySelector('.done > .cta-row:last-child')?.before(...ap.childNodes);

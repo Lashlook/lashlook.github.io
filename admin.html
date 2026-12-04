@@ -441,6 +441,11 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .lnk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
 .lnk code { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .lnk code b { color: var(--ink); font-weight: 700; }
+.lnks summary { list-style: none; cursor: pointer; position: relative; padding-right: 30px; }
+.lnks summary::-webkit-details-marker { display: none; }
+.lnks summary::after { content: "▾"; position: absolute; right: 2px; top: 2px; font-size: 18px; color: var(--muted); transition: transform .25s var(--ease); }
+.lnks[open] summary::after { transform: rotate(180deg); }
+.lnks-body { margin-top: 12px; }
 .site-stats .hbar .l span:first-child { white-space: normal; }
 .lnk input { width: 100%; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
 .note-s { font-size: 12.5px; color: var(--muted); margin: 0; }
@@ -970,6 +975,7 @@ if (H12) {
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 let token = store.get('lashlookToken') || '';
+if (token) store.set('bl_nt', '1'); // устройство мастера: его заходы на сайт в статистику не попадают — и после выхода из админки
 let cfg = null, weekStart = startOfToday(), timer = null, pendingDel = null, animNext = true, view = 'journal';
 let statPer = 'week', statShift = 0;
 
@@ -1710,7 +1716,7 @@ async function loadStats() {
 // ---------- Сайт: воронка, источники, ссылки с метками (сервер — analytics.js) ----------
 // «Откуда клиентка»: короткий список для окна записи + все названия каналов (сайт определяет их сам)
 const CHAN = { insta: 'Instagram', wa: 'WhatsApp', '2gis': '2ГИС', friend: 'Подруга посоветовала', regular: 'Постоянная', ad: 'Реклама', google: 'Google', tiktok: 'TikTok', walkin: 'Вывеска', other: 'Другое' };
-const CHAN_ALL = { ...CHAN, regular: 'Постоянная клиентка', walkin: 'Увидела вывеску', yandex: 'Яндекс', search: 'Поисковики', telegram: 'Telegram', facebook: 'Facebook', vk: 'ВКонтакте',
+const CHAN_ALL = { ...CHAN, regular: 'Постоянная клиентка', walkin: 'Увидела вывеску', yandex: 'Яндекс', search: 'Поиск в интернете', telegram: 'Telegram', facebook: 'Facebook', vk: 'ВКонтакте',
   qr: 'QR-код', remind: 'Напоминание / «повторить»', link: 'Личная ссылка клиентки', app: 'Иконка сайта на телефоне', direct: 'Прямой заход', unknown: 'Не указано' };
 const chanName = c => CHAN_ALL[c] || c;
 function chanChips(cur) {
@@ -1819,15 +1825,16 @@ function siteHtml(r) {
 function chanPanel(r) {
   const b = r.bookings; if (!b?.total) return '';
   const max = Math.max(1, ...b.byChan.map(x => x.site + x.manual)), unk = b.byChan.find(x => x.chan === 'unknown');
-  return `<div class="panel"><h3>Новые записи по каналам<small>Все записи, созданные за период. С сайта канал определяется сам; для записей, внесённых вручную, отметьте «Откуда клиентка» в окне записи (✏️ изменить)</small></h3>
+  return `<div class="panel"><h3>Новые записи по каналам<small>Все записи, созданные за период. С сайта канал определяется сам, новых клиенток сайт ещё и спрашивает «Откуда вы о нас узнали?»; постоянных клиенток отмечает сам по номеру. Для новых клиенток, внесённых вручную, можно выбрать «Откуда клиентка» в окне записи</small></h3>
     <div class="hbars">${b.byChan.map(x => hb(esc(chanName(x.chan)), `${x.site + x.manual}${x.site && x.manual ? ` · сайт ${x.site}, вручную ${x.manual}` : x.site ? ' · с сайта' : ' · вручную'}${x.revenue ? ' · ' + money(x.revenue) : ''}`, (x.site + x.manual) / max * 100)).join('')}</div>
-    ${unk && unk.manual ? `<p class="note-s">«Не указано»: ${unk.manual} ${plural(unk.manual)} внесено вручную без отметки — откройте запись и выберите, откуда клиентка.</p>` : ''}</div>`;
+    ${b.heard ? `<p class="note-s">💬 Клиентки сами ответили, откуда узнали: ${b.heard} ${plural(b.heard, ['раз', 'раза', 'раз'])} — их ответ важнее догадки сайта и стоит в канале записи.</p>` : ''}
+    ${unk && unk.manual ? `<p class="note-s">«Не указано» — ${unk.manual} ${plural(unk.manual)} вручную без отметки. Если хочется знать и про них — откройте запись и выберите «Откуда клиентка».</p>` : ''}</div>`;
 }
 function linksPanel() {
-  return `<div class="panel"><h3>Ссылки с метками<small>Ставьте такую ссылку вместо обычной — в статистике будет видно, откуда пришла клиентка. Для каждой рекламы — своя метка, например ad_dec_lash</small></h3>
-    <div>${SITE_LINKS.map(([t, k]) => `<div class="lnk"><div><span>${esc(t)}</span><code>${esc(siteUrl.replace(/^https?:\/\//, ''))}/?from=<b>${k}</b></code></div><button class="mini" type="button" data-cplink="${esc(siteUrl)}/?from=${k}">Скопировать</button></div>`).join('')}
-    <div class="lnk"><input id="ownTag" maxlength="40" placeholder="своя метка: flyer_dec" autocomplete="off" aria-label="Своя метка для ссылки, латиницей"><button class="mini" type="button" id="ownTagBtn">Скопировать</button></div></div>
-    <p class="note-s">🙈 Свои заходы: на устройствах, где открыта админка, сайт вас уже не считает. Для других своих телефонов откройте на них <a href="#" data-cplink="${esc(siteUrl)}/?notrack=1">эту ссылку</a> — после неё заходы с них не попадут в статистику.</p></div>`;
+  return `<div class="panel"><details class="lnks"><summary><h3>Ссылки с метками — по желанию<small>Менять ссылки не обязательно: откуда пришла клиентка, сайт определяет сам, а новых клиенток ещё и спрашивает после записи. Метка нужна, только чтобы различать мелочи — шапку Instagram и сторис, конкретную рекламу или листовку</small></h3></summary>
+    <div class="lnks-body"><div>${SITE_LINKS.map(([t, k]) => `<div class="lnk"><div><span>${esc(t)}</span><code>${esc(siteUrl.replace(/^https?:\/\//, ''))}/?from=<b>${k}</b></code></div><button class="mini" type="button" data-cplink="${esc(siteUrl)}/?from=${k}">Скопировать</button></div>`).join('')}
+    <div class="lnk"><input id="ownTag" maxlength="40" placeholder="своя метка: flyer_dec" autocomplete="off" aria-label="Своя метка для ссылки, латиницей"><button class="mini" type="button" id="ownTagBtn">Скопировать</button></div></div></div></details>
+    <p class="note-s">🙈 Свои заходы не считаются: телефон или компьютер, на котором хоть раз открывали админку, сайт больше не учитывает — даже после выхода из неё.</p></div>`;
 }
 $('siteStats').addEventListener('click', e => {
   const v = e.target.closest('.vb'); // на телефоне подсказка у столбика — по нажатию
@@ -2280,7 +2287,7 @@ $('login').addEventListener('submit', async e => {
   e.preventDefault(); $('loginErr').textContent = '';
   try {
     const j = await api('/api/login', { method: 'POST', body: JSON.stringify({ password: $('pw').value }) });
-    token = j.token; store.set('lashlookToken', token); $('pw').value = ''; showPanel();
+    token = j.token; store.set('lashlookToken', token); store.set('bl_nt', '1'); $('pw').value = ''; showPanel();
     if (j.weak) setTimeout(() => toast('⚠️ Пароль слишком простой — смените его: Настройки → Безопасность', 'bad'), 1500);
   } catch (err) { $('loginErr').textContent = err instanceof TypeError ? 'Нет связи с сервером — компьютер мастера выключен?' : err.message; }
 });
