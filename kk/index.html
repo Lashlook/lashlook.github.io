@@ -1166,6 +1166,47 @@ footer .sig { font-size: 38px; }
   .eye .draw { stroke-dashoffset: 0; } .eye .pop { opacity: 1; } .spark { opacity: 0; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- Новогодняя витрина сертификатов ----------
+   Элементы с этими классами добавляет только код «Новогодняя витрина» (до полуночи 1 января 2027), после — стили просто не нужны */
+@property --nya { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.ny-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: 18px; padding: 16px 16px 16px 18px;
+  border-radius: 22px; color: var(--ink); text-decoration: none; isolation: isolate; cursor: pointer;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(255,209,102,.17), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(255,46,136,.24), transparent 60%), rgba(16,14,18,.9);
+  box-shadow: 0 22px 60px -28px rgba(255,46,136,.95); animation: nyIn .8s var(--ease) .5s both; }
+.ny-card::before { content: ""; position: absolute; inset: 0; z-index: -1; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--nya), #FF2E88, #FFD166, #6FE3A0, #7CC8FF, #FF2E88);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: nySpin 5s linear infinite; }
+.ny-gift { font-size: 40px; line-height: 1; filter: drop-shadow(0 8px 16px rgba(255,46,136,.55)); transform-origin: 50% 90%; animation: nyWiggle 3.2s ease-in-out 1.4s infinite; }
+.ny-txt { display: grid; gap: 3px; min-width: 0; }
+.ny-k { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFD166; }
+.ny-card b { font: 500 21px/1.15 var(--display); }
+.ny-card small { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.ny-go { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--pink); color: var(--on-pink); font-size: 20px; font-weight: 700;
+  box-shadow: 0 0 22px -4px rgba(255,46,136,.9); transition: transform .25s var(--ease); }
+.ny-card:hover .ny-go, .ny-card:focus-visible .ny-go { transform: translateX(3px); }
+@keyframes nySpin { to { --nya: 360deg; } }
+@keyframes nyIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes nyWiggle { 0%, 72%, 100% { transform: rotate(0); } 78% { transform: rotate(-12deg) scale(1.08); } 84% { transform: rotate(10deg) scale(1.08); } 90% { transform: rotate(-5deg); } }
+.ny-btn { border-color: rgba(255,209,102,.65) !important; box-shadow: 0 0 18px -6px #FFD166; }
+.ny-btn .ny-long { display: none; }
+@media (min-width: 1100px) { .ny-btn .ny-long { display: inline; } }
+@media (max-width: 699px) { .ny-btn { display: none !important; } }
+/* телефон: в первом экране сразу под «ближайшим окошком», описание и цифры — ниже на строку */
+@media (max-width: 959px) { .hero .ny-card { grid-area: 6 / 1; } html.ny .hero .lead { grid-area: 7 / 1; } html.ny .hero .facts { grid-area: 8 / 1; } }
+/* блок сертификатов: бант, ярлык, «кому» по очереди */
+.ny-sec .gpromo { border-color: rgba(255,209,102,.5); box-shadow: 0 0 0 1px rgba(255,46,136,.16), 0 30px 80px -40px rgba(255,209,102,.55); }
+.ny-sec .gp-text .ny-k { margin: 0 0 4px; }
+.ny-note { color: var(--ink); opacity: .92; }
+.ny-bow { position: absolute; z-index: 5; top: -27px; right: 10px; font-size: 44px; line-height: 1; filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); transform: rotate(12deg); pointer-events: none; }
+.ny-tag { position: absolute; z-index: 5; left: 18px; bottom: -12px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(90deg, #FFD166, #FFB3C9); color: #1A1016;
+  font-size: 12px; font-weight: 700; letter-spacing: .04em; box-shadow: 0 8px 20px -8px rgba(255,209,102,.8); transform: rotate(-3deg); pointer-events: none; }
+.cert-to .script { transition: opacity .25s, transform .25s; }
+.cert-to .script.ny-swap { opacity: 0; transform: translateY(6px); }
+.ny-hello { justify-content: center; font-size: 13px; }
+@media (max-width: 420px) { .ny-card { gap: 11px; padding: 14px 12px 14px 14px; } .ny-gift { font-size: 32px; } .ny-go { width: 38px; height: 38px; font-size: 18px; }
+  .ny-card .ny-k { font-size: 10.5px; letter-spacing: .05em; } .ny-card b { font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { .ny-card, .ny-card::before, .ny-gift { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -2923,6 +2964,7 @@ function showDone(b, name, ask) {
         </div>
       </div>
       ${next}
+      ${nyUpHtml()}
       ${b.photo ? '<div class="notice soft"><div class="ic">📸</div><div><b>Референс получен</b> — мастер посмотрит его до вашего визита.</div></div>' : ''}
       ${careHtml(b)}
       ${loyaltyHtml(b)}
@@ -2937,6 +2979,7 @@ function showDone(b, name, ask) {
   if (!reduce) burst();
   personalStart(b.token);
   if (ask) heardInit(b.token);
+  $('nyUp')?.addEventListener('click', () => gsOpen(1, 'done'));
   initPush(b.token);
   initAcc(b.token);
   const ap = document.createElement('div'); ap.innerHTML = appHtml(); $('app').querySelector('.done > .cta-row:last-child')?.before(...ap.childNodes);
@@ -3332,6 +3375,7 @@ async function giftPage(code) {
       <div class="cert-foot"><span class="cert-code">${esc(g.codeFmt)}</span><span style="text-align:right">${g.from ? `от кого: ${esc(g.from)}<br>` : ''}действует до ${esc(until)}</span></div>
       <svg class="cert-eye" viewBox="0 0 320 120" aria-hidden="true"><path d="M24 96 Q160 6 296 96"/><path d="M24 96 Q160 150 296 96"/><circle cx="160" cy="82" r="24"/></svg>
     </div>${st ? `<span class="stamp">${st}</span>` : sparks}</div></div>
+    ${!st && nyOn() ? `<span class="ny-k ny-hello">🎄 ${nyT('С Новым годом!', 'Жаңа жылыңыз құтты болсын!')}</span>` : ''}
     <h2>${g.to ? esc(g.to) + ', это' : 'Это'}<span class="script">подарок для тебя</span></h2>
     <p class="lead">${st ? 'Этот сертификат уже нельзя использовать. Если это ошибка — напишите мастеру.' : 'Сертификат действует на любую процедуру в browlash.look — ресницы или брови. Если процедура дешевле — остаток сохранится на следующий раз. Выберите удобное время, код подставится сам.'}</p>
     <div class="cta-row">
@@ -3485,8 +3529,8 @@ const goGet = () => { try { return JSON.parse(localStorage.getItem(GO) || '[]');
 const goSave = list => { try { localStorage.setItem(GO, JSON.stringify(list.slice(-5))); } catch {} };
 const gs = { step: 1, amount: 10000, service: '', to: '', from: '', message: '', buyer: '', phone: '', token: '', order: null, shot: null };
 const gsPrice = () => gs.service ? svcPrice(state.cfg.services.find(s => s.name === gs.service)) : gs.amount;
-function gsOpen(step = 1) {
-  if ($('gSheet').hidden) { try { history.pushState({ sheet: 1 }, ''); } catch {} if (step === 1) TR.ev('gift'); }
+function gsOpen(step = 1, from = '') { // from — откуда открыли (ny — новогодняя карточка, top — шапка, done — после записи, link — ссылка ?podarok=1)
+  if ($('gSheet').hidden) { try { history.pushState({ sheet: 1 }, ''); } catch {} if (step === 1) TR.ev('gift', from); }
   $('gSheet').hidden = false; document.body.classList.add('sheet-open'); gsRender(step);
 }
 function gsHide() { $('gSheet').hidden = true; document.body.classList.remove('sheet-open'); }
@@ -3513,7 +3557,7 @@ function gsRender(step) {
   const body = $('gsBody'); body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
   if (step === 1) {
     const amts = [5000, 10000, 15000, 20000, 30000];
-    body.innerHTML = `<h3 id="gsTitle"><span class="script">подарок</span>Подарочный сертификат</h3>
+    body.innerHTML = `<h3 id="gsTitle"><span class="script">${nyOn() ? nyT('к новому году', 'жаңа жылға') : 'подарок'}</span>Подарочный сертификат</h3>
       ${certPreview()}
       <div class="gs-mode" role="tablist"><button type="button" class="chip-p" data-mode="sum" aria-pressed="${!gs.service}">💳 На сумму</button><button type="button" class="chip-p" data-mode="svc" aria-pressed="${!!gs.service}">💅 На процедуру</button></div>
       <div id="gsSumBox"${gs.service ? ' hidden' : ''} style="display:grid;gap:10px">
@@ -3525,7 +3569,7 @@ function gsRender(step) {
       </div>
       <div class="field"><input id="gsTo" maxlength="60" placeholder=" " value="${esc(gs.to)}"><label for="gsTo">Кому — имя получательницы</label></div>
       <div class="field"><input id="gsFrom" maxlength="60" placeholder=" " value="${esc(gs.from)}"><label for="gsFrom">От кого</label></div>
-      <div class="field"><textarea id="gsMsg" maxlength="300" placeholder=" ">${esc(gs.message)}</textarea><label for="gsMsg">Пожелание — необязательно</label></div>
+      <div class="field"><textarea id="gsMsg" maxlength="300" placeholder=" ">${esc(gs.message)}</textarea><label for="gsMsg">${nyOn() ? nyT('Пожелание — например, «С Новым годом!»', 'Тілек — мысалы, «Жаңа жылыңызбен!»') : 'Пожелание — необязательно'}</label></div>
       <div class="gs-err" id="gsErr"></div>
       <button type="button" class="btn" id="gsNext">Дальше — ${money(gsPrice())}</button>`;
     const upd = () => {
@@ -3661,6 +3705,58 @@ async function orderBanner() {
 }
 
 // ---------- Салют из розовых «ресничек» ----------
+// ---------- Новогодняя витрина сертификатов: включена до полуночи 1 января 2027 (Петропавловск) и исчезает сама ----------
+// Всё праздничное добавляет этот код поверх обычной страницы — после Нового года страница снова прежняя, откатывать ничего не нужно.
+// Бот (ny.js) в те же даты напоминает мастеру. Выключить раньше — админка → Настройки. Предпросмотр: ?ny=1, спрятать: ?ny=0
+const NY_END = Date.parse('2027-01-01T00:00:00+05:00');
+const nyT = (ru, kk) => (location.pathname.includes('/kk/') ? kk : ru);
+const nyPl = (n, a) => (n % 10 === 1 && n % 100 !== 11 ? a[0] : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? a[1] : a[2]);
+function nyOn() {
+  const f = new URLSearchParams(location.search).get('ny');
+  return f === '1' || (f !== '0' && Date.now() < NY_END && state.cfg?.nyGift !== false);
+}
+function nyDays() { // по календарю Петропавловска: 4 декабря → 28, 31 декабря → «последний день»
+  const t = new Date(Date.now() + 5 * 3600000), n = Math.max(1, Math.round((Date.UTC(2027, 0, 1) - Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())) / 86400000));
+  return n === 1 ? nyT('последний день — успейте!', 'соңғы күн — үлгеріңіз!') : nyT(`до Нового года ${n} ${nyPl(n, ['день', 'дня', 'дней'])}`, `Жаңа жылға ${n} күн қалды`);
+}
+const nyMonths = () => { const m = Number(state.cfg?.perks?.giftMonths) || 6; return nyT(`действует ${m} ${nyPl(m, ['месяц', 'месяца', 'месяцев'])}`, `${m} ай жарамды`); };
+function nyPromo() {
+  if (!nyOn() || !$('top') || $('nyCard')) return;
+  document.documentElement.classList.add('ny');
+  // 1) праздничная карточка в первом экране
+  const card = document.createElement('a');
+  card.className = 'ny-card'; card.id = 'nyCard'; card.href = '#giftSec';
+  card.innerHTML = `<span class="ny-gift" aria-hidden="true">🎁</span>
+    <span class="ny-txt"><span class="ny-k">🎄 ${nyDays()}</span><b>${nyT('Подарите красоту к Новому году', 'Жаңа жылға сұлулық сыйлаңыз')}</b>
+      <small>${nyT('Сертификат на любую сумму или процедуру', 'Кез келген сомаға немесе процедураға сертификат')} · ${nyMonths()}</small></span>
+    <span class="ny-go" aria-hidden="true">→</span>`;
+  card.onclick = e => { e.preventDefault(); gsOpen(1, 'ny'); };
+  ($('nextSlot') || $('top').querySelector('.cta-row'))?.after(card);
+  // 2) кнопка в шапке (на телефоне её заменяет карточка)
+  const top = document.querySelector('.topbar .top-right');
+  if (top) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'app-btn ny-btn'; b.id = 'nyBtn';
+    b.innerHTML = `🎁 <span>${nyT('Подарок', 'Сыйлық')}</span><span class="ny-long">${nyT(' к Новому году', ' Жаңа жылға')}</span>`;
+    b.onclick = () => gsOpen(1, 'top'); top.prepend(b);
+  }
+  // 3) блок сертификатов — праздничный: бант, ярлык, «кому» по очереди
+  const sec = $('giftSec'); if (!sec) return;
+  sec.classList.add('ny-sec');
+  const num = sec.querySelector('.num'); if (num) num.textContent = nyT('к новому году', 'жаңа жылға');
+  const h2 = sec.querySelector('h2'); if (h2) h2.textContent = nyT('Подарок к Новому году 🎄', 'Жаңа жылға сыйлық 🎄');
+  sec.querySelector('.gp-text p')?.insertAdjacentHTML('afterend', `<p class="ny-note">✨ ${nyT(`Сертификат ${nyMonths()}, оплата Kaspi. Готовый сертификат мастер пришлёт ссылкой в WhatsApp — останется переслать или красиво вручить.`,
+    `Сертификат ${nyMonths()}, төлем Kaspi арқылы. Дайын сертификатты шебер WhatsApp-қа сілтемемен жібереді — тек жіберу немесе әдемі тапсыру қалады.`)}</p><span class="ny-k">🎄 ${nyDays()}</span>`);
+  sec.querySelector('.gp-card .cert')?.insertAdjacentHTML('beforeend', `<span class="ny-bow" aria-hidden="true">🎀</span><span class="ny-tag" aria-hidden="true">${nyT('с Новым годом', 'Жаңа жылмен')}</span>`);
+  const to = sec.querySelector('.gp-card .cert-to .script');
+  if (to) {
+    const W = nyT(['маме', 'подруге', 'сестре', 'тебе'], ['анаға', 'құрбыға', 'әпкеге', 'саған']); let i = W.length - 1;
+    setInterval(() => { if (document.hidden) return; i = (i + 1) % W.length; to.classList.add('ny-swap'); setTimeout(() => { to.textContent = W[i]; to.classList.remove('ny-swap'); }, 260); }, 2400);
+  }
+}
+// после записи: «порадуйте близких» — тоже только до Нового года
+const nyUpHtml = () => (nyOn() ? `<div class="notice soft"><div class="ic">🎁</div><div><b>${nyT('Порадуйте близких к Новому году', 'Жақындарыңызды Жаңа жылмен қуантыңыз')}</b> — ${nyT('сертификат на любую сумму или процедуру, получательница сама выберет время.', 'кез келген сомаға немесе процедураға сертификат, алушы уақытты өзі таңдайды.')}
+  <div class="cta-row" style="margin-top:10px"><button type="button" class="btn sm" id="nyUp">${nyT('Подарить сертификат', 'Сертификат сыйлау')}</button></div></div></div>` : '');
+
 // ---------- Сайт по сезону: снег и гирлянда к Новому году, сердечки к 14 февраля, цветы к 8 Марта ----------
 function seasonNow(d = new Date()) {
   const f = new URLSearchParams(location.search).get('season'); if (f) return f; // предпросмотр: ?season=winter|love|spring|nauryz|halloween|mother|summer|school|autumn
@@ -3992,6 +4088,8 @@ function goOffline() {
     $('hours').textContent = hoursText(state.cfg);
     preNote();
     try { seasonFx(); } catch {}
+    try { nyPromo(); } catch {}
+    if (params.get('podarok')) setTimeout(() => gsOpen(1, 'link'), 400); // ссылка «сразу оформить сертификат» (рассылка мастера)
     try { faqInit(); } catch {}
     if (state.cfg.review) document.querySelectorAll('.rv-2gis a:not(.rv-g)').forEach(a => a.href = state.cfg.review);
     document.querySelectorAll('.rv-g').forEach(a => { if (state.cfg.reviewG) a.href = state.cfg.reviewG; else a.remove(); });

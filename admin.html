@@ -708,6 +708,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
           <label for="sFrom">🎄 Предзапись с (необязательно)<input id="sFrom" type="date"><small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">Например, 01.12 — тогда откроются только ближайшие дни + период «с … по …», дни между ними будут закрыты. Пусто — предзапись со дня сегодня.</small></label>
           <label for="sUntil">🎄 Предзапись до (необязательно)<input id="sUntil" type="date"><small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">Например, 31.12 — клиентки смогут записаться на дни до этой даты (с даты «Предзапись с», если она указана). Пусто — выключено.</small></label>
           <label for="sSeason">❄️ Сезонное оформление сайта<select id="sSeason"><option value="1">Да: праздники и сезоны (Новый год, 14.02, 8 Марта, Наурыз, День матери, 1 сентября, Хеллоуин…)</option><option value="0">Нет</option></select></label>
+          <label for="sNy" id="sNyRow">🎁 Новогодняя витрина сертификатов<select id="sNy"><option value="1">Да: карточка на сайте и напоминания в Telegram — до 31 декабря, потом скроется сама</option><option value="0">Нет</option></select></label>
           <label for="sPpAmt">💳 Предоплата к праздникам, ₸ (0 — без предоплаты)<input id="sPpAmt" type="number" min="0" max="100000" step="500" inputmode="numeric"></label>
           <label for="sPpFrom">💳 Предоплата — с даты<input id="sPpFrom" type="date"></label>
           <label for="sPpTo">💳 Предоплата — по дату<input id="sPpTo" type="date"></label>
@@ -1717,7 +1718,7 @@ async function loadStats() {
 // «Откуда клиентка»: короткий список для окна записи + все названия каналов (сайт определяет их сам)
 const CHAN = { insta: 'Instagram', wa: 'WhatsApp', '2gis': '2ГИС', friend: 'Подруга посоветовала', regular: 'Постоянная', ad: 'Реклама', google: 'Google', tiktok: 'TikTok', walkin: 'Вывеска', other: 'Другое' };
 const CHAN_ALL = { ...CHAN, regular: 'Постоянная клиентка', walkin: 'Увидела вывеску', yandex: 'Яндекс', search: 'Поиск в интернете', telegram: 'Telegram', facebook: 'Facebook', vk: 'ВКонтакте',
-  qr: 'QR-код', remind: 'Напоминание / «повторить»', link: 'Личная ссылка клиентки', app: 'Иконка сайта на телефоне', direct: 'Прямой заход', unknown: 'Не указано' };
+  qr: 'QR-код', ny: 'Новогодняя рассылка', remind: 'Напоминание / «повторить»', link: 'Личная ссылка клиентки', app: 'Иконка сайта на телефоне', direct: 'Прямой заход', unknown: 'Не указано' };
 const chanName = c => CHAN_ALL[c] || c;
 function chanChips(cur) {
   $('aChan').value = cur || '';
@@ -2167,7 +2168,7 @@ async function loadSettings() {
   try {
     setCfg = await api('/api/admin/settings');
     renderWeekEd();
-    $('sStep').value = String(setCfg.step || 30); $('sAhead').value = setCfg.daysAhead || 21; $('sUntil').value = setCfg.bookUntil || ''; $('sFrom').value = setCfg.bookFrom || ''; $('sSeason').value = setCfg.season === false ? '0' : '1'; { const pp = setCfg.prepay || {}; $('sPpAmt').value = pp.amount || ''; $('sPpFrom').value = pp.from || ''; $('sPpTo').value = pp.to || ''; $('sPpNew').value = pp.newOnly ? '1' : '0'; }
+    $('sStep').value = String(setCfg.step || 30); $('sAhead').value = setCfg.daysAhead || 21; $('sUntil').value = setCfg.bookUntil || ''; $('sFrom').value = setCfg.bookFrom || ''; $('sSeason').value = setCfg.season === false ? '0' : '1'; $('sNy').value = setCfg.nyGift === false ? '0' : '1'; $('sNyRow').hidden = Date.now() >= Date.parse('2027-01-01T00:00:00+05:00'); { const pp = setCfg.prepay || {}; $('sPpAmt').value = pp.amount || ''; $('sPpFrom').value = pp.from || ''; $('sPpTo').value = pp.to || ''; $('sPpNew').value = pp.newOnly ? '1' : '0'; }
     $('sMaster').value = setCfg.master || ''; $('sWa').value = setCfg.whatsapp ? fmtPhone(setCfg.whatsapp) : '';
     $('sRemind').value = setCfg.reminderTime || '19:00'; $('sReview').value = setCfg.reviewUrl || ''; $('sKaspi').value = setCfg.kaspi || '';
 
@@ -2247,7 +2248,7 @@ $('svcAdd').onclick = () => {
 $('setSave').onclick = async () => {
   $('setErr').textContent = '';
   const body = {
-    week: Object.fromEntries(Object.entries(weekState).map(([d, ws]) => [d, mergeWins(ws)])), step: Number($('sStep').value), daysAhead: Number($('sAhead').value), bookUntil: $('sUntil').value, bookFrom: $('sFrom').value, season: $('sSeason').value === '1', prepay: { amount: Number($('sPpAmt').value) || 0, from: $('sPpFrom').value, to: $('sPpTo').value, newOnly: $('sPpNew').value === '1' },
+    week: Object.fromEntries(Object.entries(weekState).map(([d, ws]) => [d, mergeWins(ws)])), step: Number($('sStep').value), daysAhead: Number($('sAhead').value), bookUntil: $('sUntil').value, bookFrom: $('sFrom').value, season: $('sSeason').value === '1', nyGift: $('sNy').value === '1', prepay: { amount: Number($('sPpAmt').value) || 0, from: $('sPpFrom').value, to: $('sPpTo').value, newOnly: $('sPpNew').value === '1' },
     master: $('sMaster').value, whatsapp: $('sWa').value, reminderTime: $('sRemind').value, reviewUrl: $('sReview').value, kaspi: $('sKaspi').value,
     services: readSvcEd(),
     perks: Object.fromEntries([['pBdPct', 'birthdayPct'], ['pBdDays', 'birthdayDays'], ['pBdRemind', 'birthdayRemind'], ['pRefPct', 'referralPct'], ['pRefBonus', 'referrerPct'], ['pLoyN', 'loyaltyEvery'], ['pLoyPct', 'loyaltyPct'], ['pNoshow', 'noshowLimit'], ['pGiftM', 'giftMonths'], ['pCbDays', 'comebackDays'], ['pCbPct', 'comebackPct'], ['pCorr', 'correctionPush']].map(([id, k]) => [k, $(id).value])),
