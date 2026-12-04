@@ -182,8 +182,11 @@ h1 .script { display: block; font: 400 clamp(52px, 14vw, 96px)/.9 var(--script);
   .hero-photo.winter::after { background: linear-gradient(to top, rgba(10,9,11,.6), transparent 30%); }
 }
 @media (min-width: 960px) {
-  /* компьютер: рамка по пропорциям снимка, шире колонки — до правого края экрана */
-  .hero-photo.winter { aspect-ratio: 1963 / 1170; width: calc(100% + (100vw - min(1160px, 100vw - 64px)) / 2 - 24px); margin-right: 0; }
+  /* компьютер: фото в мягком круге — тот же масштаб, что был до поворота; снимок по высоте круга, бока уходят под затухание */
+  .hero-photo.winter { aspect-ratio: 1 / 1; overflow: hidden; -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 50%, rgba(0,0,0,.82) 63%, rgba(0,0,0,.48) 77%, rgba(0,0,0,.16) 90%, transparent 100%);
+    mask-image: radial-gradient(50% 50% at 50% 50%, #000 50%, rgba(0,0,0,.82) 63%, rgba(0,0,0,.48) 77%, rgba(0,0,0,.16) 90%, transparent 100%); -webkit-mask-composite: source-over; mask-composite: add; }
+  .hero-photo.winter .look-fit { width: auto; height: 100%; left: 50%; transform: translateX(-50%); -webkit-mask-image: none; mask-image: none; }
+  .hero-photo.winter .look-zoom { animation-name: kb; }
 }
 .spark { position: absolute; left: var(--x); top: var(--y); width: 22px; height: 22px; margin: -11px 0 0 -11px; z-index: 2;
   background: radial-gradient(circle, #fff 0 10%, transparent 11%), linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat;
