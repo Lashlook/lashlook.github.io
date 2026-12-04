@@ -164,31 +164,23 @@ h1 .script { display: block; font: 400 clamp(52px, 14vw, 96px)/.9 var(--script);
 .look-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @keyframes kb { from { transform: scale(1.12); } to { transform: scale(1.02); } }
 .look-orig { display: contents; }
-/* Зимнее фото (1 декабря — 10 января) — целиком, без обрезки и увеличения: коробка ровно по пропорциям снимка 1963×1170,
-   края гаснут плавно (маска на самой картинке, а не на рамке), звёздочки стоят в % от снимка — точно на снежинках */
-.look-fit { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1963 / 1170;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.07) 5%, rgba(0,0,0,.28) 11%, rgba(0,0,0,.62) 17%, rgba(0,0,0,.9) 23%, #000 28%, #000 74%, rgba(0,0,0,.9) 79%, rgba(0,0,0,.62) 85%, rgba(0,0,0,.28) 91%, rgba(0,0,0,.07) 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.1) 5%, rgba(0,0,0,.35) 10%, rgba(0,0,0,.7) 15%, rgba(0,0,0,.93) 20%, #000 24%, #000 76%, rgba(0,0,0,.93) 81%, rgba(0,0,0,.7) 86%, rgba(0,0,0,.35) 91%, rgba(0,0,0,.1) 96%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.07) 5%, rgba(0,0,0,.28) 11%, rgba(0,0,0,.62) 17%, rgba(0,0,0,.9) 23%, #000 28%, #000 74%, rgba(0,0,0,.9) 79%, rgba(0,0,0,.62) 85%, rgba(0,0,0,.28) 91%, rgba(0,0,0,.07) 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.1) 5%, rgba(0,0,0,.35) 10%, rgba(0,0,0,.7) 15%, rgba(0,0,0,.93) 20%, #000 24%, #000 76%, rgba(0,0,0,.93) 81%, rgba(0,0,0,.7) 86%, rgba(0,0,0,.35) 91%, rgba(0,0,0,.1) 96%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* Зимнее фото (1 декабря — 10 января): весь снимок лицом вверх в мягком горизонтальном овале по его пропорциям — мех и снег
+   видны с обеих сторон, лицо не раздуто. Та же подача, что у обычного фото в вертикальном овале, только повёрнута вместе со снимком.
+   Овал — маска на .look-media; звёздочки — в % от снимка, стоят точно на снежинках */
+.look-fit { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1963 / 1170; transform: translateX(-50%); }
 .hero-photo.winter { overflow: visible; -webkit-mask-image: none; mask-image: none; }
-.hero-photo.winter .look-zoom { animation-name: kbw; }
-@keyframes kbw { from { transform: scale(1.04); } to { transform: scale(1); } }
-.hero-photo.winter::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hero-photo.winter .look-media { overflow: hidden; -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.86) 69%, rgba(0,0,0,.52) 81%, rgba(0,0,0,.18) 92%, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.86) 69%, rgba(0,0,0,.52) 81%, rgba(0,0,0,.18) 92%, transparent 100%); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 @media (max-width: 959px) {
-  /* телефон: фото во всю ширину целиком, чуть заходит под шапку; заголовок ложится только на его погасший низ */
-  .hero-photo.winter { height: calc(100vw * 1170 / 1963 + 88px); }
-  .hero-photo.winter .look-fit { top: 48px;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 4%, rgba(0,0,0,.8) 10%, #000 16%, #000 84%, rgba(0,0,0,.8) 90%, rgba(0,0,0,.35) 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.25) 6%, rgba(0,0,0,.7) 13%, #000 20%, #000 66%, rgba(0,0,0,.75) 76%, rgba(0,0,0,.35) 87%, rgba(0,0,0,.08) 95%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 4%, rgba(0,0,0,.8) 10%, #000 16%, #000 84%, rgba(0,0,0,.8) 90%, rgba(0,0,0,.35) 96%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.25) 6%, rgba(0,0,0,.7) 13%, #000 20%, #000 66%, rgba(0,0,0,.75) 76%, rgba(0,0,0,.35) 87%, rgba(0,0,0,.08) 95%, transparent 100%); }
-  .hero-photo.winter::after { background: linear-gradient(to top, rgba(10,9,11,.6), transparent 30%); }
+  /* телефон: овал во всю ширину сразу под шапкой; заголовок начинается на его погасшем низу */
+  .hero-photo.winter { height: calc(124px + 53.6vw); }
+  .hero-photo.winter .look-media { inset: auto; top: 46px; left: 0; width: 100%; aspect-ratio: 1963 / 1170; }
 }
 @media (min-width: 960px) {
-  /* компьютер: фото в мягком вытянутом овале — та же рамка, что у обычного фото (688×918); снимок по высоте рамки, бока уходят под затухание */
-  .hero-photo.winter { overflow: hidden; -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 50%, rgba(0,0,0,.82) 63%, rgba(0,0,0,.48) 77%, rgba(0,0,0,.16) 90%, transparent 100%);
-    mask-image: radial-gradient(50% 50% at 50% 50%, #000 50%, rgba(0,0,0,.82) 63%, rgba(0,0,0,.48) 77%, rgba(0,0,0,.16) 90%, transparent 100%); -webkit-mask-composite: source-over; mask-composite: add; }
-  /* снимок чуть ниже рамки (84% высоты) — лицо того же размера, что до поворота; верх и низ снимка гаснут, овал остаётся вытянутым */
-  .hero-photo.winter .look-fit { width: auto; height: 84%; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.12) 3%, rgba(0,0,0,.5) 7%, rgba(0,0,0,.88) 11%, #000 14%, #000 86%, rgba(0,0,0,.88) 89%, rgba(0,0,0,.5) 93%, rgba(0,0,0,.12) 97%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.12) 3%, rgba(0,0,0,.5) 7%, rgba(0,0,0,.88) 11%, #000 14%, #000 86%, rgba(0,0,0,.88) 89%, rgba(0,0,0,.5) 93%, rgba(0,0,0,.12) 97%, transparent 100%); }
-  .hero-photo.winter .look-zoom { animation-name: kb; }
+  /* компьютер: овал шире колонки — чуть заходит в промежуток слева и тянется к правому краю экрана (но не шире 820px);
+     стоит на уровне заголовка, а не по центру всей колонки — так он целиком виден на первом экране и на ноутбуках */
+  .hero-photo.winter { aspect-ratio: 1963 / 1170; width: min(calc(100% + 36px + (100vw - min(1160px, 100vw - 64px)) / 2), 820px);
+    margin: 225px 0 0 -60px; align-self: start; }
 }
 .spark { position: absolute; left: var(--x); top: var(--y); width: 22px; height: 22px; margin: -11px 0 0 -11px; z-index: 2;
   background: radial-gradient(circle, #fff 0 10%, transparent 11%), linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat;
