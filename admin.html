@@ -407,6 +407,47 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .vb .tip { position: absolute; left: 50%; bottom: calc(var(--h) + 54px); transform: translateX(-50%); background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 2; }
 @media (hover: hover) { .vb:hover .tip { opacity: 1; } }
 @keyframes rise { from { transform: scaleY(0); } }
+/* ---------- Сайт: воронка, источники, ссылки с метками ---------- */
+.site-stats { display: grid; gap: 12px; }
+.site-stats:empty { display: none; }
+.sec-h { display: grid; gap: 4px; margin-top: 14px; }
+.sec-h h2 { margin: 0; font: 500 30px/1.1 var(--display); }
+.sec-h p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.fnl { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) 78px; gap: 10px 12px; align-items: center; font-size: 13.5px; }
+.fnl .n { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; font-weight: 600; }
+.fnl .n small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+.fnl .bar { height: 28px; border-radius: 8px; background: rgba(255,255,255,.04); overflow: hidden; position: relative; }
+.fnl .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); min-width: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 8px; transform-origin: left; animation: grow .9s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
+.fnl .bar b { position: relative; z-index: 1; padding-left: 10px; line-height: 28px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fnl .drop { grid-column: 2 / -1; margin: -6px 0 -2px; font-size: 12px; color: var(--muted); }
+.fnl .drop.worst { color: var(--gold); font-weight: 600; }
+.fnl .bar.worst { box-shadow: inset 0 0 0 1.5px var(--gold); }
+@media (max-width: 560px) { .fnl { grid-template-columns: minmax(0, 1fr) 64px; } .fnl > span:not(.n) { grid-column: 1 / -1; margin-bottom: -6px; font-weight: 600; } .fnl .drop { grid-column: 1 / -1; } }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 0 8px 8px 0; }
+.tbl td { padding: 9px 8px 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.tbl .num { text-align: right; white-space: nowrap; }
+.tbl small { color: var(--muted); }
+.vbars.nx { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 160px; }
+.vbars.nx .lb { font-size: 10px; letter-spacing: 0; }
+.vb .dot { position: absolute; left: 50%; bottom: calc(var(--h) + 32px); transform: translateX(-50%); width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.splits { display: grid; gap: 14px; }
+.split { display: grid; gap: 6px; font-size: 13px; }
+.split .row { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,.05); }
+.split .row i { display: block; height: 100%; }
+.split .lg { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
+.split .lg b { color: var(--ink); font-weight: 600; }
+.split .lg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.lnk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.lnk code { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.lnk code b { color: var(--ink); font-weight: 700; }
+.site-stats .hbar .l span:first-child { white-space: normal; }
+.lnk input { width: 100%; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
+.note-s { font-size: 12.5px; color: var(--muted); margin: 0; }
+.note-s a { color: var(--accent-2); }
+.chan-pick { display: grid; gap: 4px; }
+.chan-pick .lbl { display: grid; gap: 2px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.chan-pick .lbl small { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12px; opacity: .8; }
 .period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .period .range { min-width: 0; }
 
@@ -757,6 +798,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
         <div class="panel"><h3>Загруженность по дням<small>Сколько записей приходится на каждый день недели</small></h3><div class="vbars" id="wdChart"></div></div>
         <div class="panel"><h3>Популярные услуги<small>Количество записей и выручка за период</small></h3><div class="hbars" id="svcChart"></div></div>
       </div>
+      <div class="site-stats" id="siteStats"></div>
     </div>
   </section>
 </div>
@@ -783,6 +825,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
       <label for="aGift">Сертификат<input id="aGift" maxlength="12" autocapitalize="characters" placeholder="код, если есть"></label>
     </div>
     <label for="aComment">Комментарий<textarea id="aComment" rows="2" maxlength="500"></textarea></label>
+    <div class="chan-pick" role="group" aria-labelledby="aChanLbl"><span class="lbl" id="aChanLbl">Откуда клиентка<small>необязательно — по этим отметкам в статистике видно, какой канал приводит клиенток</small></span><input type="hidden" id="aChan"><div class="chips" id="aChanChips"></div></div>
     <div class="modal-foot">
       <div class="err" id="addErr"></div>
       <button class="btn ghost" type="button" data-close>Отмена</button>
@@ -1105,7 +1148,7 @@ function bookingRow(b, nowKey, nowMin) {
     <article class="bk${over && b.status !== 'cancelled' ? ' done' : ''}${b.status === 'cancelled' ? ' cancelled' : ''}" data-id="${b.id}">
       <div class="bk-time"><b>${b.time}</b><span>до ${end}</span></div>
       <div class="bk-main">
-        <div class="bk-name"><span>${esc(b.name)}</span><span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
+        <div class="bk-name"><span>${esc(b.name)}</span><span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.chan ? `<span class="pill muted" title="Откуда клиентка">📍 ${esc(chanName(b.chan))}</span>` : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
         <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount ? `<s>${money(b.base_price)}</s> ` : ''}${esc(priceOf(b))}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}</div>
         ${b.discount_kind === 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<div class="bk-doc">🪪 Скидка на ДР — попросите показать документ с датой рождения <button class="mini bad" type="button" data-nodisc="${b.id}">Нет документа — убрать скидку</button></div>` : ''}
         ${b.discount && b.discount_kind !== 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<button class="linkish" type="button" data-nodisc="${b.id}">убрать скидку</button>` : ''}
@@ -1294,7 +1337,7 @@ function openAdd(date) {
   editing = null;
   $('addForm').reset(); $('addErr').textContent = ''; $('force').hidden = true; $('force').textContent = 'Добавить всё равно';
   $('dlgTitle').innerHTML = '<span>добавить</span>Новая запись'; $('aExtra').hidden = false;
-  fillServices();
+  fillServices(); chanChips('');
   $('aDate').value = date || ymd(new Date());
   dlg.showModal(); $('aName').focus(); loadChips();
 }
@@ -1304,7 +1347,7 @@ function openEdit(id) {
   editing = b;
   $('addForm').reset(); $('addErr').textContent = ''; $('force').hidden = true; $('force').textContent = 'Сохранить всё равно';
   $('dlgTitle').innerHTML = '<span>изменить</span>' + esc(b.name); $('aExtra').hidden = true;
-  fillServices(b.service);
+  fillServices(b.service); chanChips(b.chan || '');
   $('aName').value = b.name; $('aPhone').value = fmtPhone(b.phone);
   $('aDate').value = b.date; $('aTime').value = b.time; $('aComment').value = b.comment || '';
   dlg.showModal(); loadChips();
@@ -1330,10 +1373,10 @@ $('aTime').addEventListener('input', () => $('chips').querySelectorAll('.chip').
 async function save(force) {
   $('addErr').textContent = '';
   const body = { name: $('aName').value, phone: $('aPhone').value, service: $('aService').value, date: $('aDate').value, time: $('aTime').value, comment: $('aComment').value, force,
-    discount: $('aDisc').value, gift: $('aGift').value };
+    discount: $('aDisc').value, gift: $('aGift').value, chan: $('aChan').value };
   if (editing) {
     try {
-      const r = await api(`/api/admin/bookings/${editing.id}/edit`, { method: 'POST', body: JSON.stringify({ name: body.name, phone: body.phone, service: body.service, date: body.date, time: body.time, comment: body.comment, force }) });
+      const r = await api(`/api/admin/bookings/${editing.id}/edit`, { method: 'POST', body: JSON.stringify({ name: body.name, phone: body.phone, service: body.service, date: body.date, time: body.time, comment: body.comment, chan: body.chan, force }) });
       dlg.close(); toast(r.changed ? 'Запись изменена' + (r.booking?.price ? ' · ' + money(r.booking.price) : '') : 'Ничего не поменялось');
       const d = new Date(body.date + 'T00:00'); if (!$('q').value.trim() && (d < weekStart || d > addDays(weekStart, 6))) weekStart = d;
       animNext = true; load.sig = ''; load();
@@ -1660,8 +1703,143 @@ async function loadStats() {
     $('svcChart').innerHTML = s.services.length ? s.services.slice(0, 7).map(x => `
       <div class="hbar"><div class="l"><span>${esc(x.name)}</span><b>${x.count} · ${money(x.revenue)}</b></div><div class="track"><div class="fill" style="--w:${(x.count / smax * 100).toFixed(1)}%"></div></div></div>`).join('')
       : '<div class="free" style="padding:0">За этот период записей нет</div>';
+    loadSite(s.from, s.to);
   } catch {}
 }
+
+// ---------- Сайт: воронка, источники, ссылки с метками (сервер — analytics.js) ----------
+// «Откуда клиентка»: короткий список для окна записи + все названия каналов (сайт определяет их сам)
+const CHAN = { insta: 'Instagram', wa: 'WhatsApp', '2gis': '2ГИС', friend: 'Подруга посоветовала', regular: 'Постоянная', ad: 'Реклама', google: 'Google', tiktok: 'TikTok', walkin: 'Вывеска', other: 'Другое' };
+const CHAN_ALL = { ...CHAN, regular: 'Постоянная клиентка', walkin: 'Увидела вывеску', yandex: 'Яндекс', search: 'Поисковики', telegram: 'Telegram', facebook: 'Facebook', vk: 'ВКонтакте',
+  qr: 'QR-код', remind: 'Напоминание / «повторить»', link: 'Личная ссылка клиентки', app: 'Иконка сайта на телефоне', direct: 'Прямой заход', unknown: 'Не указано' };
+const chanName = c => CHAN_ALL[c] || c;
+function chanChips(cur) {
+  $('aChan').value = cur || '';
+  const keys = Object.keys(CHAN); if (cur && !keys.includes(cur)) keys.unshift(cur);
+  $('aChanChips').innerHTML = keys.map(k => `<button type="button" class="chip" data-chan="${esc(k)}" aria-pressed="${k === cur}">${esc(chanName(k))}</button>`).join('');
+}
+$('aChanChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-chan]'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true'; // нажали выбранный — снимаем отметку
+  $('aChanChips').querySelectorAll('[data-chan]').forEach(x => x.setAttribute('aria-pressed', on && x === b));
+  $('aChan').value = on ? b.dataset.chan : '';
+});
+
+const STEP_NAMES = { view: 'Зашли на сайт', service: 'Выбрали процедуру', day: 'Выбрали день', time: 'Выбрали время', form: 'Начали заполнять', submit: 'Нажали «Записаться»', booked: 'Записались' };
+const ACT_NAMES = { works: 'Досмотрели до работ', reviews: 'Дошли до отзывов', place: 'Дошли до адреса', price: 'Дошли до прайса внизу', giftsec: 'Видели блок сертификатов', gift: 'Открыли покупку сертификата',
+  giftorder: 'Оформили сертификат', faq: 'Открыли помощника', insta: 'Перешли в Instagram', map: 'Открыли карту или маршрут', call: 'Позвонили' };
+const WA_PLACES = { top: 'шапка сайта', book: 'выбор процедуры', timeSec: 'выбор времени', place: 'блок «Как нас найти»', faq: 'помощник на сайте', blocked: 'номеру закрыта онлайн-запись',
+  reviews: 'отзывы', works: 'работы', giftSec: 'сертификаты', app: 'страница записи', other: 'другое место' };
+const PAGES = { b: 'ссылку на свою запись', g: 'сертификат', wl: 'предложение из листа ожидания', go: 'заявку на сертификат' };
+const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const SITE_LINKS = [['Instagram — шапка профиля', 'insta_bio'], ['Instagram — сторис', 'insta_story'], ['Instagram — директ', 'insta_dm'], ['WhatsApp — статус', 'wa_status'],
+  ['WhatsApp — рассылка клиенткам', 'wa_send'], ['2ГИС — карточка', '2gis_card'], ['Google — профиль компании', 'google_maps'], ['TikTok — профиль', 'tiktok_bio'],
+  ['Реклама в Instagram', 'ad_insta'], ['QR-код на визитках и листовках', 'qr_card']];
+const pctS = (a, b) => (b ? Math.round(a / b * 100) + '%' : '—');
+const durS = s => (!s ? '—' : s < 60 ? `${s} с` : `${Math.floor(s / 60)} мин${s % 60 ? ' ' + (s % 60) + ' с' : ''}`);
+const ppl = n => `${n} ${plural(n, ['человек', 'человека', 'человек'])}`;
+const dDay = (s, o = { month: 'long' }) => { const d = new Date(s + 'T00:00');
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', ...o, ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }).replace(' г.', ''); };
+const hb = (label, value, w) => `<div class="hbar"><div class="l"><span>${label}</span><b>${value}</b></div><div class="track"><div class="fill" style="--w:${Math.max(0, Math.min(100, w)).toFixed(1)}%"></div></div></div>`;
+let siteUrl = location.origin;
+
+let siteSeq = 0;
+async function loadSite(from, to) {
+  const seq = ++siteSeq;
+  try {
+    const r = await api(`/api/admin/site?from=${from}&to=${to}`);
+    if (seq !== siteSeq) return; // успели переключить период — показываем последний
+    siteUrl = (r.site || location.origin).replace(/\/$/, '');
+    $('siteStats').innerHTML = siteHtml(r);
+  } catch { if (seq === siteSeq) $('siteStats').innerHTML = ''; }
+}
+function siteHtml(r) {
+  const head = `<div class="sec-h"><h2>Сайт</h2><p>Кто заходит, на каком шаге бросает запись и откуда приходят клиентки · без cookies и личных данных · считаем с ${esc(dDay(r.since))}</p></div>`;
+  if (!r.visitors) return head + `<div class="panel"><div class="free" style="padding:0">${r.since > r.to ? 'В этот период статистика сайта ещё не собиралась' : 'За этот период заходов на сайт не было'}</div></div>` + chanPanel(r) + linksPanel();
+  const f = Object.fromEntries(r.funnel.map(x => [x.k, x.n]));
+  const kpis = `<div class="kpis">
+    <div class="kpi"><span class="k">Посетители</span><span class="v">${r.visitors}</span><span class="s">новых ${r.newVisitors} · визитов ${r.sessions}</span></div>
+    <div class="kpi"><span class="k">Записались на сайте</span><span class="v">${f.booked}</span><span class="s">${pctS(f.booked, r.visitors)} от посетителей</span></div>
+    <div class="kpi"><span class="k">Ушли в WhatsApp</span><span class="v">${r.acts.waAny}</span><span class="s">написали мастеру прямо с сайта</span></div>
+    <div class="kpi"><span class="k">Не нашли время</span><span class="v">${r.acts.noslots}</span><span class="s">${r.acts.waitlist ? `в лист ожидания встали ${r.acts.waitlist}` : 'выбрали процедуру, а окошек нет'}</span></div>
+    <div class="kpi"><span class="k">Время на сайте</span><span class="v">${durS(r.medianSec)}</span><span class="s">обычно · долистывают до ${r.depth}%</span></div>
+    <div class="kpi"><span class="k">Ушли сразу</span><span class="v">${pctS(r.bounce, r.sessions)}</span><span class="s">открыли и закрыли, ничего не нажав</span></div>
+  </div>`;
+  // воронка: сколько людей дошло до каждого шага и где уходят больше всего
+  let worst = -1, wl = 0;
+  r.funnel.forEach((x, i) => { if (i && r.funnel[i - 1].n >= 3 && r.funnel[i - 1].n - x.n > wl) { wl = r.funnel[i - 1].n - x.n; worst = i; } });
+  const top = Math.max(1, r.funnel[0].n);
+  const fnl = r.funnel.map((x, i) => {
+    const prev = i ? r.funnel[i - 1].n : 0, lost = i ? prev - x.n : 0;
+    return (lost > 0 ? `<div class="drop${i === worst ? ' worst' : ''}">${i === worst ? '⚠ больше всего уходят здесь: ' : ''}−${lost} (${pctS(lost, prev)})</div>` : '')
+      + `<span>${STEP_NAMES[x.k]}</span><div class="bar${i === worst ? ' worst' : ''}"><i style="--w:${(x.n / top * 100).toFixed(1)}%;--i:${i}"></i><b>${x.n}</b></div><span class="n">${pctS(x.n, top)}<small>от зашедших</small></span>`;
+  }).join('');
+  const other = Object.entries(r.otherPages || {}).filter(([, n]) => n).map(([k, n]) => `${PAGES[k] || k} — ${n}`).join(', ');
+  const funnel = `<div class="panel"><h3>Путь клиентки по сайту<small>Сколько человек дошло до каждого шага записи. Записи, внесённые вручную, сюда не входят</small></h3><div class="fnl">${fnl}</div>
+    ${other ? `<p class="note-s">Кроме главной, открывали: ${esc(other)}.</p>` : ''}</div>`;
+  // откуда приходят
+  const src = `<div class="panel"><h3>Откуда приходят<small>По ссылке с меткой, из приложения (Instagram, 2ГИС…) или с другого сайта; «прямой заход» — ввели адрес, закладка или ссылку прислали в мессенджере</small></h3>
+    <table class="tbl"><tr><th>Откуда</th><th class="num">Людей</th><th class="num">Записались</th><th class="num">WhatsApp</th></tr>${r.sources.map(s => `<tr><td>${esc(chanName(s.src))}</td><td class="num">${s.people}</td><td class="num">${s.booked}${s.booked ? ` <small>${pctS(s.booked, s.people)}</small>` : ''}</td><td class="num">${s.wa}</td></tr>`).join('')}</table>
+    ${r.campaigns.length ? `<table class="tbl"><tr><th>Ссылка с меткой</th><th class="num">Людей</th><th class="num">Записались</th></tr>${r.campaigns.map(c => `<tr><td>${esc(chanName(c.src))} <small>· ${esc(c.camp)}</small></td><td class="num">${c.people}</td><td class="num">${c.booked}</td></tr>`).join('')}</table>` : ''}
+    ${r.refs.length ? `<p class="note-s">Другие сайты: ${r.refs.map(x => `${esc(x.ref)} (${x.people})`).join(', ')}</p>` : ''}</div>`;
+  // что выбирают и где не хватает времени
+  const smax = Math.max(1, ...r.services.map(x => x.people));
+  const svc = `<div class="panel"><h3>Что выбирают на сайте<small>Сколько человек отметили процедуру и сколько из них записались</small></h3>${r.services.length
+    ? `<div class="hbars">${r.services.map(x => hb(esc(x.name), `${ppl(x.people)}${x.booked ? ` · записались ${x.booked}` : ''}`, x.people / smax * 100)).join('')}</div>` : '<div class="free" style="padding:0">Процедуры ещё не выбирали</div>'}</div>`;
+  const nsTop = r.noslotDays.map((n, i) => [WD[i], n]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const nmax = Math.max(1, ...r.noslots.map(x => x.people));
+  const ns = r.noslots.length ? `<div class="panel"><h3>Не нашли свободного времени<small>Выбрали процедуру и день, а окошек нет — это упущенные записи. Подсказка, где добавить окошки</small></h3>
+    <div class="hbars">${r.noslots.map(x => hb(esc(x.name), ppl(x.people), x.people / nmax * 100)).join('')}</div>
+    ${nsTop.length ? `<p class="note-s">Чаще всего не хватает окошек: ${nsTop.map(([d, n]) => `${d} (${n})`).join(', ')}</p>` : ''}</div>` : '';
+  // по дням и по часам
+  const dmax = Math.max(1, ...r.days.map(d => d.people));
+  const daysBars = `<div class="vbars nx" style="--n:${r.days.length}">${r.days.map((d, i) => { const dt = new Date(d.day + 'T00:00');
+    return `<div class="vb" style="--h:${(d.people / dmax * 110).toFixed(0)}px;--i:${i}"><span class="tip">${esc(dDay(d.day, { month: 'short' }))} · ${ppl(d.people)}${d.booked ? ` · записались ${d.booked}` : ''}</span>${d.booked ? '<span class="dot"></span>' : ''}<div class="col"></div><span class="lb">${r.days.length <= 7 ? WD[(dt.getDay() + 6) % 7] : (i % 5 === 0 ? dt.getDate() : '&nbsp;')}</span></div>`; }).join('')}</div>`;
+  const hmax = Math.max(1, ...r.hours);
+  const hoursBars = `<div class="vbars nx" style="--n:24">${r.hours.map((n, h) => `<div class="vb" style="--h:${(n / hmax * 110).toFixed(0)}px;--i:${h}"><span class="tip">${h}:00–${h + 1}:00 · ${n} ${plural(n, ['визит', 'визита', 'визитов'])}</span><div class="col"></div><span class="lb">${h % 3 === 0 ? h : '&nbsp;'}</span></div>`).join('')}</div>`;
+  const when = `<div class="two"><div class="panel"><h3>Посетители по дням<small>Золотая точка — в этот день кто-то записался на сайте</small></h3>${daysBars}</div>
+    <div class="panel"><h3>Когда заходят<small>По часам — удобно выбирать время для постов и сторис</small></h3>${hoursBars}</div></div>`;
+  // устройства, язык, новые/вернувшиеся
+  const COLS = ['var(--accent)', 'var(--accent-2)', 'var(--gold)', '#8E7CC3', 'var(--wa)'];
+  const split = (title, parts) => { const tot = parts.reduce((t, p) => t + p[1], 0) || 1;
+    return `<div class="split"><b>${title}</b><div class="row">${parts.map((p, i) => `<i style="width:${(p[1] / tot * 100).toFixed(1)}%;background:${COLS[i % COLS.length]}"></i>`).join('')}</div><div class="lg">${parts.map((p, i) => `<span><i style="background:${COLS[i % COLS.length]}"></i>${esc(p[0])} <b>${pctS(p[1], tot)}</b></span>`).join('')}</div></div>`; };
+  const ent = (o, names) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => [names[k] || k, n]);
+  const who = `<div class="panel"><h3>Кто заходит<small>С чего смотрят сайт и на каком языке</small></h3><div class="splits">
+    ${split('Устройство', ent(r.devices, { m: 'Телефон', d: 'Компьютер', t: 'Планшет' }))}${split('Система', ent(r.oses, { ios: 'iPhone', android: 'Android', win: 'Windows', mac: 'Mac', other: 'Другое' }))}
+    ${split('Язык сайта', ent(r.langs, { ru: 'Русский', kk: 'Қазақша' }))}${split('Посетители', [['Новые', r.newVisitors], ['Уже заходили', Math.max(0, r.visitors - r.newVisitors)]].filter(x => x[1]))}</div></div>`;
+  // что смотрят, где жмут WhatsApp, о чём спрашивают
+  const acts = Object.entries(ACT_NAMES).map(([k, t]) => [t, r.acts[k] || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const wa = Object.entries(r.waPlaces || {}).sort((a, b) => b[1] - a[1]);
+  const amax = Math.max(1, ...acts.map(x => x[1]));
+  const look = `<div class="two"><div class="panel"><h3>Что смотрят и нажимают<small>Сколько человек дошли до блока или нажали кнопку</small></h3>${acts.length ? `<div class="hbars">${acts.map(([t, n]) => hb(t, ppl(n), n / amax * 100)).join('')}</div>` : '<div class="free" style="padding:0">Пока ничего</div>'}</div>
+    <div class="panel"><h3>Где нажимают WhatsApp<small>${r.acts.wabook ? `Ещё ${r.acts.wabook} отправили заявку в WhatsApp, когда онлайн-запись не работала` : 'Какая кнопка приводит в WhatsApp'}</small></h3>${wa.length ? `<div class="hbars">${wa.map(([k, n]) => hb(esc(WA_PLACES[k] || k), n, n / wa[0][1] * 100)).join('')}</div>` : '<div class="free" style="padding:0">В WhatsApp с сайта не переходили</div>'}
+    ${r.faqTop.length ? `<h3 style="margin-top:6px">О чём спрашивают помощника</h3><div class="hbars">${r.faqTop.map(x => hb(esc(x.q), x.n, x.n / r.faqTop[0].n * 100)).join('')}</div>` : ''}</div></div>`;
+  return head + kpis + funnel + `<div class="two">${src}${svc}</div>` + ns + chanPanel(r) + when + who + look + linksPanel();
+}
+function chanPanel(r) {
+  const b = r.bookings; if (!b?.total) return '';
+  const max = Math.max(1, ...b.byChan.map(x => x.site + x.manual)), unk = b.byChan.find(x => x.chan === 'unknown');
+  return `<div class="panel"><h3>Новые записи по каналам<small>Все записи, созданные за период. С сайта канал определяется сам; для записей, внесённых вручную, отметьте «Откуда клиентка» в окне записи (✏️ изменить)</small></h3>
+    <div class="hbars">${b.byChan.map(x => hb(esc(chanName(x.chan)), `${x.site + x.manual}${x.site && x.manual ? ` · сайт ${x.site}, вручную ${x.manual}` : x.site ? ' · с сайта' : ' · вручную'}${x.revenue ? ' · ' + money(x.revenue) : ''}`, (x.site + x.manual) / max * 100)).join('')}</div>
+    ${unk && unk.manual ? `<p class="note-s">«Не указано»: ${unk.manual} ${plural(unk.manual)} внесено вручную без отметки — откройте запись и выберите, откуда клиентка.</p>` : ''}</div>`;
+}
+function linksPanel() {
+  return `<div class="panel"><h3>Ссылки с метками<small>Ставьте такую ссылку вместо обычной — в статистике будет видно, откуда пришла клиентка. Для каждой рекламы — своя метка, например ad_dec_lash</small></h3>
+    <div>${SITE_LINKS.map(([t, k]) => `<div class="lnk"><div><span>${esc(t)}</span><code>${esc(siteUrl.replace(/^https?:\/\//, ''))}/?from=<b>${k}</b></code></div><button class="mini" type="button" data-cplink="${esc(siteUrl)}/?from=${k}">Скопировать</button></div>`).join('')}
+    <div class="lnk"><input id="ownTag" maxlength="40" placeholder="своя метка: flyer_dec" autocomplete="off" aria-label="Своя метка для ссылки, латиницей"><button class="mini" type="button" id="ownTagBtn">Скопировать</button></div></div>
+    <p class="note-s">🙈 Свои заходы: на устройствах, где открыта админка, сайт вас уже не считает. Для других своих телефонов откройте на них <a href="#" data-cplink="${esc(siteUrl)}/?notrack=1">эту ссылку</a> — после неё заходы с них не попадут в статистику.</p></div>`;
+}
+$('siteStats').addEventListener('click', e => {
+  const v = e.target.closest('.vb'); // на телефоне подсказка у столбика — по нажатию
+  if (v) { document.querySelectorAll('.vb.on').forEach(x => x !== v && x.classList.remove('on')); v.classList.toggle('on'); return; }
+  const c = e.target.closest('[data-cplink]');
+  if (c) { e.preventDefault(); return shareOrCopy(c.dataset.cplink, 'Ссылка скопирована'); }
+  if (e.target.closest('#ownTagBtn')) {
+    const tag = $('ownTag').value.trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_.-]/g, '');
+    if (!tag) return toast('Метка — латиницей: например flyer_dec', 'bad');
+    shareOrCopy(`${siteUrl}/?from=${tag}`, 'Ссылка скопирована');
+  }
+});
 
 $('wdChart').addEventListener('click', e => { const v = e.target.closest('.vb'); document.querySelectorAll('.vb.on').forEach(x => x !== v && x.classList.remove('on')); v?.classList.toggle('on'); });
 
