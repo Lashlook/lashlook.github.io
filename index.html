@@ -582,6 +582,7 @@ footer .sig { font: 400 34px/1 var(--script); color: var(--pink); }
 .loyal .dots i { flex: 1; height: 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); position: relative; }
 .loyal .dots i.on { background: linear-gradient(90deg, var(--pink), #FF6FB0); border-color: transparent; box-shadow: 0 0 12px rgba(255,46,136,.6); }
 .loyal .dots i.gift::after { content: "🎁"; position: absolute; right: -2px; top: -20px; font-size: 14px; }
+.loyal .dots i.wgift::after { content: "🎡"; }
 .refbox { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; border: 1px dashed rgba(255,46,136,.55); background: radial-gradient(120% 140% at 100% 0%, rgba(255,46,136,.16), transparent 60%), var(--surface); font-size: 14px; line-height: 1.5; }
 .refbox h3 { margin: 0; font: 500 22px/1.2 var(--display); }
 .refbox input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-size: 15px; color: var(--pink-2); }
@@ -1233,6 +1234,96 @@ section.block.xm-host { padding-top: 104px; }
 .xm-ball.o { display: none; } @media (min-width: 1420px) { .xm-ball.o { display: block; } }
 @keyframes xmSway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .xm *, .xm-ball { animation: none !important; } }
+/* ---------- Колесо фортуны (wheelPromo / wheelHtml в скрипте): неоновое колесо-«глаз» — зрачок как в логотипе, сектора как ресницы ---------- */
+.wheel { position: relative; width: 100%; max-width: 380px; aspect-ratio: 254 / 258; margin-inline: auto; }
+.wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wrot { transform-box: fill-box; transform-origin: 50% 50%; }
+.wheel.idle .wrot { animation: wIdle 80s linear infinite; }
+@keyframes wIdle { to { transform: rotate(360deg); } }
+.w-halo { fill: none; stroke: rgba(255,46,136,.16); stroke-width: 22; filter: blur(9px); }
+.ws-s { fill: #141216; stroke: rgba(255,46,136,.32); stroke-width: .8; transition: fill .4s, opacity .4s; }
+.ws-s.alt { fill: #1D191F; }
+.ws-s.hot { fill: #2E0D1E; }
+.ws-v { font: 700 15px var(--display); fill: var(--ink); text-anchor: middle; }
+.ws-v.sm { font: 600 12.5px var(--body); }
+.ws-t { font: 500 8.6px var(--body); fill: var(--muted); text-anchor: middle; }
+.hot + g .ws-v { fill: var(--pink-2); }
+.hot + g .ws-t { fill: #E7BFD2; }
+.w-in { fill: none; stroke: rgba(255,46,136,.6); stroke-width: 1; }
+.w-band { fill: none; stroke: #100E11; stroke-width: 14; }
+.w-neon { fill: none; stroke: var(--pink); stroke-width: 1.8; filter: drop-shadow(0 0 3px var(--pink)) drop-shadow(0 0 9px rgba(255,46,136,.65)); }
+.w-b { fill: var(--tube); filter: drop-shadow(0 0 2.5px var(--pink)); animation: wBulb 1.6s steps(1) infinite; }
+.w-b.b2 { animation-delay: -.8s; }
+@keyframes wBulb { 50% { fill: #5A2140; filter: none; } }
+.wheel.go .w-b { animation-duration: .3s; }
+.wheel.won .w-b { animation-duration: .55s; }
+.w-hub { fill: #0A090B; stroke: var(--pink); stroke-width: 1.4; filter: drop-shadow(0 0 6px rgba(255,46,136,.75)); }
+.w-pupil { fill: #0A090B; }
+.w-glint { fill: #fff; }
+.w-ptr { fill: var(--pink); stroke: var(--tube); stroke-width: 1.3; filter: drop-shadow(0 0 5px var(--pink)); transform-box: fill-box; transform-origin: 50% 20%; }
+.w-ptr.tick { animation: wTick .14s ease-out; }
+@keyframes wTick { 45% { transform: rotate(-16deg); } }
+.wheel.won .ws-s:not(.win) { opacity: .5; }
+.ws-s.win { fill: var(--pink); animation: wWin .9s ease-in-out 2; }
+.win + g .ws-v, .win + g .ws-t { fill: var(--on-pink); }
+@keyframes wWin { 50% { fill: #FF8CC0; } }
+/* первый экран: маленькое колесо-значок */
+.wchip { display: inline-flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin-top: 16px; padding: 7px 18px 7px 7px; border-radius: 999px;
+  border: 1px solid rgba(255,46,136,.5); background: rgba(255,46,136,.08); color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.3; transition: border-color .2s, background .2s; }
+.wchip:hover { border-color: var(--pink); background: rgba(255,46,136,.14); }
+.wchip:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.wchip .wheel { width: 46px; flex: none; margin: 0; }
+.wchip .wheel.idle .wrot { animation-duration: 14s; }
+.wchip b { font-weight: 600; display: block; }
+.wchip small { color: var(--muted); font-size: 12.5px; }
+@media (max-width: 959px) {
+  .hero .wchip { grid-area: 6 / 1; } html.wh .hero .lead { grid-area: 7 / 1; } html.wh .hero .facts { grid-area: 8 / 1; }
+  html.ny.wh .hero .wchip { grid-area: 7 / 1; } html.ny.wh .hero .lead { grid-area: 8 / 1; } html.ny.wh .hero .facts { grid-area: 9 / 1; }
+}
+/* блок на главной */
+.wpromo { display: grid; gap: 26px; align-items: center; padding: 24px 20px; border-radius: var(--r-lg); border: 1px solid var(--line-2);
+  background: radial-gradient(90% 70% at 22% 40%, rgba(255,46,136,.13), transparent 62%), var(--surface); }
+@media (min-width: 760px) { .wpromo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 44px; padding: 36px; } }
+.wpromo .wheel { max-width: 400px; }
+.wp-text h2 { margin: 0 0 12px; font: 450 clamp(32px, 8.6vw, 46px)/1.04 var(--display); letter-spacing: -.01em; font-variation-settings: "opsz" 140; }
+.wp-text > p { color: var(--muted); max-width: 46ch; margin: 0 0 14px; line-height: 1.6; }
+.wp-text .wp-list { color: var(--ink); font-size: 14px; }
+.wp-list b { font-weight: 600; color: var(--pink-2); }
+.wsteps { list-style: none; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 6px; max-width: 340px; margin: 18px 0 8px; padding: 0; }
+.wsteps li { position: relative; height: 40px; border-radius: 12px; border: 1px dashed var(--line-2); display: grid; place-items: center; }
+.wsteps li i { font: 600 13px var(--body); font-style: normal; color: var(--muted); }
+.wsteps li.w { border: 1px solid var(--pink); background: var(--pink-soft); box-shadow: 0 0 16px -4px rgba(255,46,136,.7); }
+.wsteps li.w i { font-size: 0; }
+.wsteps li.w i::after { content: "🎡"; font-size: 18px; }
+.wsteps-cap { display: flex; justify-content: space-between; gap: 12px; max-width: 340px; margin-bottom: 16px; font-size: 12.5px; color: var(--muted); }
+.wsteps-cap span:last-child { text-align: right; }
+.wterms { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.wterms summary { cursor: pointer; width: fit-content; }
+.wterms summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 4px; }
+.wterms ul { margin: 10px 0 0; padding-left: 18px; line-height: 1.55; max-width: 60ch; }
+/* после записи: крутить */
+.wspin { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 24px 16px 22px; border-radius: var(--r-lg); border: 1px solid rgba(255,46,136,.5);
+  background: radial-gradient(80% 55% at 50% 45%, rgba(255,46,136,.16), transparent 70%), var(--surface); box-shadow: 0 30px 80px -50px rgba(255,46,136,.8); }
+.wspin h3 { font: 600 clamp(21px, 5.4vw, 26px)/1.2 var(--display); margin: 0; text-wrap: balance; }
+.wspin > p { margin: 0; color: var(--muted); font-size: 14px; max-width: 38ch; }
+.wspin .wheel { max-width: 340px; }
+.wspin #wBtn { min-width: 220px; }
+.wspin #wBtn:disabled { opacity: .75; cursor: default; }
+.wspin .wwon { width: 100%; text-align: left; }
+/* выигрыш */
+.wwon { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 16px 18px; border-radius: 18px;
+  background: linear-gradient(120deg, rgba(255,46,136,.22), rgba(255,46,136,.06)); border: 1px solid rgba(255,46,136,.5); font-size: 14px; line-height: 1.5; }
+.wwon.fresh { animation: rowIn .5s var(--ease) both; }
+.wwon.dead { background: var(--surface); border-color: var(--line-2); }
+.wwon .wi { font-size: 28px; line-height: 1; }
+.wwon .k { display: block; color: var(--muted); font-size: 13px; }
+.wwon .big { display: block; font: 700 21px/1.25 var(--display); color: var(--ink); margin: 2px 0 4px; }
+.wwon.fresh .big { color: var(--pink-2); }
+.wwon .wpay, .wwon .wcert, .wwon .wnote { display: block; margin-top: 4px; }
+.wwon .wpay s { color: var(--muted); }
+.wwon .wnote { color: var(--muted); }
+.wwon a { color: var(--pink-2); }
+@media (prefers-reduced-motion: reduce) { .wheel.idle .wrot, .w-b, .ws-s.win { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -2123,6 +2214,7 @@ function renderPerk() {
     box.innerHTML = pk ? `<div class="perk"><span class="pi">${esc([...pk.why][0])}</span><div><b>Ваша скидка −${pk.pct}%</b> — ${esc(pk.why.replace(/^\S+\s/, '').replace(' (по документу)', ''))}<br><s>${money(pk.base)}</s> → <b>${money(pk.price)}</b>${pk.why.startsWith('🎂') ? '<br><span class="doc">🪪 Скидка действует, если на визите покажете документ с датой рождения — удостоверение или паспорт. Без документа процедура по обычной цене.</span>' : ''}</div></div>` : '';
   }
   if (!p.blocked) box.insertAdjacentHTML('beforeend', ppNote(p));
+  if (!p.blocked && !(p.gift && !p.gift.error && p.gift.service)) box.insertAdjacentHTML('beforeend', wPerkHtml(p));
   if (p.knownBirthday) $('bdayField').hidden = true;
   const gm = $('giftMsg');
   if (!normCode($('gift').value)) { gm.textContent = ''; gm.className = 'fmsg'; }
@@ -2505,7 +2597,8 @@ function ticketHtml(b) {
         <div><div class="k">Когда</div><div class="big">${esc(fmtDay(b.date))}</div><div style="font:500 20px var(--display);color:var(--pink-2)">${b.time} – ${end}</div></div>
         <hr>
         <div class="row"><span class="k">Процедура</span><span class="v">${esc(b.service)}</span></div>
-        ${price ? `<div class="row"><span class="k">Стоимость</span><span class="v">${b.discount ? `<s>${money(b.base_price)}</s> ` : ''}${esc(price)}${b.discount ? ` <span class="disc">−${b.discount}%</span>` : ''}</span></div>` : ''}
+        ${price ? `<div class="row"><span class="k">Стоимость</span><span class="v">${b.discount || (b.wheel?.prize && b.base_price > b.price) ? `<s>${money(b.base_price)}</s> ` : ''}${esc(price)}${b.discount ? ` <span class="disc">−${b.discount}%</span>` : ''}</span></div>` : ''}
+        ${b.wheel?.prize && !['orphan', 'void'].includes(b.wheel.st) ? `<div class="row"><span class="k">${wT('Подарок', 'Сыйлық')}</span><span class="v">🎡 ${esc(wFull(b.wheel.prize))}</span></div>` : ''}
         ${b.discount && b.discount_why ? `<div class="row"><span class="k">Скидка</span><span class="v">${esc(b.discount_why.replace(' (по документу)', ''))}</span></div>` : ''}
         ${b.discount_kind === 'birthday' ? `<div class="doc">🪪 Возьмите удостоверение или паспорт — скидка ко дню рождения по документу</div>` : ''}
         ${b.gift ? `<div class="row"><span class="k">Сертификат</span><span class="v">🎁 ${esc(b.gift.code)}${!b.gift.amount ? ` · «${esc(b.gift.service)}» оплачена${b.gift.covers && b.price > b.gift.covers ? `, доплата ${money(b.price - b.gift.covers)}` : ''}` : ''}${b.gift.amount ? (b.status === 'came' ? ` · списано ${money(b.gift.charge)}` : ` · спишется ${money(b.gift.charge)}`) : ''}</span></div>
@@ -2520,6 +2613,11 @@ function ticketHtml(b) {
 function loyaltyHtml(b) {
   const L = b.loyalty; if (!L) return '';
   const done = L.visits % L.every, left = L.every - done;
+  if (L.wheel) return `<div class="loyal">
+      <div class="lt"><b>🎡 ${wT(`Каждый ${L.every}-й визит — колесо фортуны`, `Әр ${L.every}-ші келу — сәттілік дөңгелегі`)}</b><span>${done ? wT(`визитов: ${done} из ${L.every}`, `келу: ${L.every}-тен ${done}`) : L.visits ? wT(`новый круг · всего визитов ${L.visits}`, `жаңа айналым · барлығы ${L.visits} келу`) : wT('отсчёт начнётся после первого визита', 'санақ алғашқы келуден басталады')}</span></div>
+      <div class="dots">${Array.from({ length: L.every }, (_, i) => `<i class="${i < done ? 'on' : ''}${i === L.every - 1 ? ' gift wgift' : ''}"></i>`).join('')}</div>
+      <span style="font-size:13px;color:var(--muted)">${left === 1 ? wT('Следующий визит — с колесом фортуны: крутите сразу после записи 🎡', 'Келесі келу — сәттілік дөңгелегімен: жазылғаннан кейін бірден айналдырыңыз 🎡') : wT(`До колеса — ${left} ${left < 5 ? 'визита' : 'визитов'}`, `Дөңгелекке дейін — ${left} келу`)}</span>
+    </div>`;
   return `<div class="loyal">
       <div class="lt"><b>⭐ Каждый ${L.every}-й визит — скидка ${L.pct}%</b><span>${done ? `визитов: ${done} из ${L.every}` : L.visits ? `новый круг · всего визитов ${L.visits}` : 'отсчёт начнётся после первого визита'}</span></div>
       <div class="dots">${Array.from({ length: L.every }, (_, i) => `<i class="${i < done ? 'on' : ''}${i === L.every - 1 ? ' gift' : ''}"></i>`).join('')}</div>
@@ -2602,6 +2700,7 @@ function showDone(b, name, ask) {
       <h2>${esc(name.trim().split(' ')[0])}, вы<span class="script">записаны!</span></h2>
       ${ticketHtml(b)}
       ${ppHtml(b)}
+      ${wheelHtml(b)}
       <div class="notice">
         <div class="ic">💗</div>
         <div><b>Подтвердите, пожалуйста, запись</b> — по ссылке ниже или ответом мастеру в WhatsApp, не позднее чем <b>за 2 часа</b> до процедуры.
@@ -2634,6 +2733,7 @@ function showDone(b, name, ask) {
   if (!reduce) burst();
   personalStart(b.token);
   if (ask) heardInit(b.token);
+  wheelInit(b);
   $('nyUp')?.addEventListener('click', () => gsOpen(1, 'done'));
   initPush(b.token);
   initAcc(b.token);
@@ -2855,6 +2955,7 @@ async function manage(token) {
       <span class="status ${stCls}">${stTxt}</span>
       ${ticketHtml(b)}
       ${ppHtml(b)}
+      ${wheelHtml(b)}
       ${active && b.status === 'new' ? `<div class="notice"><div class="ic">💗</div><div>Подтвердите запись не позднее чем <b>за 2 часа</b> до процедуры — так мастер не отдаст ваше время другой клиентке.</div></div>` : ''}
       ${active ? `<div class="cta-row" id="mActs">
           ${b.status === 'new' ? '<button class="btn" type="button" id="mConfirm">Подтвердить запись</button>' : ''}
@@ -2873,6 +2974,7 @@ async function manage(token) {
       ${refHtml(b)}
       ${b.status !== 'cancelled' && !isApp ? appHtml() : ''}`;
   if (b.status !== 'cancelled') personalStart(token);
+  wheelInit(b);
   initAcc(token);
   if (!active) return;
   initPush(token);
@@ -3663,6 +3765,175 @@ function faqInit() {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pan.hidden) open(false); });
 }
+// ---------- Колесо фортуны: первая запись и каждый N-й визит (приз выбирает сервер — server.js, doSpin) ----------
+// Здесь только рисунок, блок на главной, подсказка в форме, кручение после записи и выигрыш на странице записи.
+const wT = (ru, kk) => (location.pathname.includes('/kk/') ? kk : ru);
+const wCfg = () => state.cfg?.wheel || null;
+function wSvcShort(n) {
+  const s = one(n); if (!s) return String(n || '').toLowerCase();
+  const t = String(s.title || s.name).toLowerCase();
+  if (s.category === 'Брови' && t.length <= 12) return ({ 'коррекция': wT('коррекция', 'түзету') })[t] || t;
+  return ({ 'Брови': wT('брови', 'қас'), 'Ламинирование': wT('ламинирование', 'ламинация'), 'Наращивание': wT('наращивание', 'ұзарту') })[s.category] || t;
+}
+// подпись сектора: крупно и мелко
+function wLab(p) {
+  if (p.pct || p.off) return [p.pct ? `−${p.pct}%` : `−${Number(p.off).toLocaleString(NUM)} ₸`, p.svc ? `+ ${wSvcShort(p.svc)}` : p.pct ? wT('скидка', 'жеңілдік') : wT('к оплате', 'төлемнен')];
+  return [wSvcShort(p.svc), wT('в подарок', 'сыйлыққа')];
+}
+function wFull(p) {
+  return [p.pct ? wT(`скидка ${p.pct}%`, `${p.pct}% жеңілдік`) : '', p.off ? wT(`−${money(p.off)} к оплате`, `төлемнен −${money(p.off)}`) : '',
+    p.svc ? wT(`«${p.svc}» в подарок`, `«${p.svc}» сыйлыққа`) : ''].filter(Boolean).join(' + ');
+}
+let wUid = 0;
+function wheelSvg(secs, mini) {
+  const id = 'wh' + (++wUid), n = secs.length, A = 360 / n, R = 96;
+  const pt = (a, r) => { const t = (a - 90) * Math.PI / 180; return `${(r * Math.cos(t)).toFixed(2)} ${(r * Math.sin(t)).toFixed(2)}`; };
+  let sec = '', bulbs = '';
+  secs.forEach((p, i) => {
+    const a0 = i * A, hot = !!p.svc || p.pct >= 30 || p.off >= 1500;
+    sec += `<path class="ws-s${i % 2 ? ' alt' : ''}${hot ? ' hot' : ''}" data-i="${i}" d="M0 0L${pt(a0, R)}A${R} ${R} 0 0 1 ${pt(a0 + A, R)}Z"/>`;
+    if (!mini) { const [l1, l2] = wLab(p); const mid = a0 + A / 2; sec += `<g transform="rotate(${mid.toFixed(2)})"><g transform="translate(0 -61) rotate(${mid > 180 ? 90 : -90})"><text class="ws-v${p.pct || p.off ? '' : ' sm'}" y="-1">${esc(l1)}</text><text class="ws-t" y="10">${esc(l2)}</text></g></g>`; }
+  });
+  if (!mini) for (let i = 0; i < 24; i++) bulbs += `<circle class="w-b${i % 2 ? ' b2' : ''}" cx="${(104 * Math.sin(i * Math.PI / 12)).toFixed(2)}" cy="${(-104 * Math.cos(i * Math.PI / 12)).toFixed(2)}" r="2.4"/>`;
+  return `<svg viewBox="-127 -131 254 258" aria-hidden="true" focusable="false"><defs><radialGradient id="${id}" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#FF9CC8"/><stop offset=".5" stop-color="#FF2E88"/><stop offset="1" stop-color="#7A0C40"/></radialGradient></defs>
+    <circle r="112" class="w-halo"/><g class="wrot">${sec}</g><circle r="96.5" class="w-in"/><circle r="104" class="w-band"/><circle r="111" class="w-neon"/>${bulbs}
+    <circle r="${mini ? 34 : 27}" class="w-hub"/><circle r="${mini ? 27 : 21}" fill="url(#${id})"/><circle r="${mini ? 11 : 8.5}" class="w-pupil"/><circle cx="${mini ? 6 : 4.5}" cy="${mini ? -7 : -5}" r="${mini ? 4.5 : 3}" class="w-glint"/>
+    ${mini ? '' : '<path class="w-ptr" d="M0 -93 L-10 -117 A11 11 0 1 1 10 -117 Z"/>'}</svg>`;
+}
+// длинные подписи (казахский, «ламинирование») сжимаем до ширины сектора
+function wFit(root) {
+  const go = () => root.querySelectorAll('.ws-v, .ws-t').forEach(t => { try { t.removeAttribute('textLength'); if (t.getComputedTextLength() > 58) { t.setAttribute('textLength', 58); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch {} });
+  go(); document.fonts?.ready.then(go);
+}
+// что вообще есть на колесе — одной строкой (честно, из настроек мастера)
+function wPrizeList(secs) {
+  const pc = secs.filter(p => p.pct).map(p => p.pct), of = secs.filter(p => p.off).map(p => p.off), sv = [...new Set(secs.filter(p => p.svc).map(p => p.svc))];
+  const rng = (a, f) => { const lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? f(lo) : `${f(lo).replace(/\s?₸$|%$/, '')}–${f(hi)}`; };
+  const ofs = [...new Set(of)].sort((a, b) => a - b), tg = v => '−' + Number(v).toLocaleString(NUM) + ' ₸';
+  const ofT = ofs.length > 2 ? wT(`до ${tg(ofs[ofs.length - 1])}`, `${tg(ofs[ofs.length - 1])} дейін`) : ofs.map(tg).join(wT(' и ', ' және '));
+  return [pc.length ? wT(`скидка ${rng(pc, v => v + '%')}`, `${rng(pc, v => v + '%')} жеңілдік`) : '', ofs.length ? wT(`${ofT} к оплате`, `төлемнен ${ofT}`) : '',
+    sv.length ? wT('в подарок: ', 'сыйлыққа: ') + sv.map(s => s.toLowerCase()).join(', ') : ''].filter(Boolean).join(' · ');
+}
+function wTerms(W) {
+  const N = W.every || 5;
+  return [wT(`Одно кручение на номер телефона — для первой записи${W.regular ? `, потом на каждом ${N}-м визите` : ''}.`, `Бір телефон нөміріне бір айналдыру — алғашқы жазылуға${W.regular ? `, кейін әр ${N}-ші келуге` : ''}.`),
+    wT('Приз выпадает случайно в момент кручения — перекрутить нельзя.', 'Сыйлық айналдырған сәтте кездейсоқ түседі — қайта айналдыруға болмайды.'),
+    wT('Скидка действует на эту запись и складывается с другими (всего не больше 60%).', 'Жеңілдік осы жазылуға жарамды және басқа жеңілдіктермен қосылады (барлығы 60%-дан аспайды).'),
+    wT(`Процедура в подарок приходит сертификатом после визита и действует ${W.months || 2} мес.`, `Сыйлық процедура келгеннен кейін сертификатпен келеді, ${W.months || 2} ай жарамды.`),
+    wT('Перенесли или отменили запись — выигрыш сохранится для следующей. Подарок действует, если вы придёте.', 'Жазылуды ауыстырсаңыз не тоқтатсаңыз — ұтыс келесісіне сақталады. Сыйлық келген жағдайда ғана жарамды.')];
+}
+// главная: маленькое колесо в первом экране + блок «Колесо фортуны» перед работами
+function wheelPromo() {
+  const W = wCfg(); if (!W || $('wheelSec') || !$('works')) return;
+  document.documentElement.classList.add('wh');
+  const N = W.every || 5, ev = d => { try { TR.ev('wheel', d); } catch {} };
+  const chip = document.createElement('a');
+  chip.className = 'wchip'; chip.href = '#wheelSec';
+  chip.innerHTML = `<span class="wheel mini idle">${wheelSvg(W.first, true)}</span><span><b>${wT('Первая запись — с колесом фортуны', 'Алғашқы жазылу — сәттілік дөңгелегімен')}</b><small>${wT('скидка или процедура в подарок', 'жеңілдік не процедура сыйлыққа')}</small></span>`;
+  chip.onclick = () => ev('chip');
+  ($('nyCard') || $('nextSlot') || $('top').querySelector('.cta-row'))?.after(chip);
+  const sec = document.createElement('section');
+  sec.className = 'block'; sec.id = 'wheelSec';
+  sec.innerHTML = `<div class="wpromo">
+      <div class="wheel idle">${wheelSvg(W.first)}</div>
+      <div class="wp-text">
+        <h2>${wT('Колесо фортуны', 'Сәттілік дөңгелегі')}</h2>
+        <p>${wT('Запишитесь онлайн — и сразу после записи крутите колесо. Что выпадет, добавим к вашей записи.', 'Онлайн жазылыңыз — жазылғаннан кейін бірден дөңгелекті айналдырыңыз. Не түссе, жазылуыңызға қосамыз.')}</p>
+        ${W.regular ? `<ol class="wsteps" style="--n:${N}" aria-label="${wT('Когда крутить колесо', 'Дөңгелекті қашан айналдыру')}">${Array.from({ length: N }, (_, i) => `<li class="${i === 0 || i === N - 1 ? 'w' : ''}"><i>${i + 1}</i></li>`).join('')}</ol>
+        <div class="wsteps-cap"><span>${wT('первая запись', 'алғашқы жазылу')}</span><span>${wT(`${N}-й визит и каждый ${N}-й дальше`, `${N}-ші келу және әр ${N}-ші`)}</span></div>` : ''}
+        <p class="wp-list"><b>${wT('На колесе', 'Дөңгелекте')}:</b> ${esc(wPrizeList(W.first))}</p>
+        <div class="cta-row"><a class="btn" href="#book" id="wGo">${wT('Записаться и крутить', 'Жазылып, айналдыру')}</a></div>
+        <details class="wterms"><summary>${wT('Условия', 'Шарттары')}</summary><ul>${wTerms(W).map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
+      </div></div>`;
+  $('works').before(sec);
+  $('wGo').onclick = () => ev('cta');
+  wFit(sec);
+}
+// подсказка в форме записи (сервер знает по номеру, положено ли колесо)
+function wPerkHtml(p) {
+  const W = wCfg(); if (!W) return '';
+  const s = p && 'spin' in p ? p.spin : 'first';
+  const t = s === 'first' ? [wT('После записи — колесо фортуны', 'Жазылғаннан кейін — сәттілік дөңгелегі'), wT('Для первой записи: скидка или процедура в подарок', 'Алғашқы жазылуға: жеңілдік не процедура сыйлыққа')]
+    : s === 'regular' ? [wT('Этот визит — с колесом фортуны', 'Бұл келу — сәттілік дөңгелегімен'), wT(`Каждый ${W.every}-й визит крутите колесо — сразу после записи`, `Әр ${W.every}-ші келуде — жазылғаннан кейін бірден айналдырыңыз`)]
+    : s === 'kept' ? [wT('Ваш выигрыш с колеса сохранён', 'Дөңгелектен ұтысыңыз сақталған'), wT('Он применится к этой записи сам', 'Ол осы жазылуға өзі қосылады')] : null;
+  return t ? `<div class="perk wperk"><span class="pi">🎡</span><div><b>${t[0]}</b><br>${t[1]}</div></div>` : '';
+}
+// после записи и на странице записи: колесо (если положено) или выигрыш
+function wheelHtml(b) {
+  const w = b.wheel; if (!w) return '';
+  if (w.prize) return wWonHtml(b);
+  return `<div class="wspin" id="wSpin">
+      <h3>${w.can === 'regular' ? wT(`${w.visit}-й визит — ваше колесо фортуны`, `${w.visit}-ші келу — сіздің сәттілік дөңгелегіңіз`) : wT('Подарок к записи — крутите колесо', 'Жазылуға сыйлық — дөңгелекті айналдырыңыз')}</h3>
+      <p>${wT('Одна попытка. Что выпадет — сразу добавим к этой записи.', 'Бір мүмкіндік. Не түссе — бірден осы жазылуға қосамыз.')}</p>
+      <div class="wheel">${wheelSvg(w.sectors)}</div>
+      <button type="button" class="btn" id="wBtn">${wT('Крутить колесо', 'Дөңгелекті айналдыру')}</button>
+      <div class="fmsg bad" id="wMsg" role="status"></div>
+    </div>`;
+}
+function wWonHtml(b, fresh) {
+  const w = b.wheel, p = w.prize, c = w.cert, dead = ['orphan', 'void'].includes(w.st);
+  const note = w.st === 'orphan' ? wT('Запись отменена — выигрыш сохранён и сам применится к вашей следующей записи.', 'Жазылу тоқтатылды — ұтыс сақталды, келесі жазылуыңызға өзі қосылады.')
+    : w.st === 'void' ? wT('Визит не состоялся — этот подарок сгорел.', 'Келу болмады — бұл сыйлық күйді.') : '';
+  const pay = !dead && (p.pct || p.off) && b.base_price > b.price ? `<span class="wpay">${wT('К оплате', 'Төлеуге')}: <s>${money(b.base_price)}</s> <b>${money(b.price)}</b></span>` : '';
+  const cert = !p.svc || dead ? '' : c ? `<span class="wcert">🎁 ${wT('Сертификат', 'Сертификат')} <b>${esc(c.code)}</b> — ${c.used ? wT('использован', 'пайдаланылды') : wT(`действует до ${esc(fmtShort(c.expires))}`, `${esc(fmtShort(c.expires))} дейін жарамды`)}${c.url && !c.used ? ` · <a href="${esc(c.url)}">${wT('открыть', 'ашу')}</a>` : ''}</span>`
+    : `<span class="wcert">🎁 ${wT(`Сертификат на «${esc(p.svc)}» придёт после визита — действует ${w.months} мес.`, `«${esc(p.svc)}» сертификаты келгеннен кейін келеді — ${w.months} ай жарамды.`)}</span>`;
+  return `<div class="wwon${fresh ? ' fresh' : ''}${dead ? ' dead' : ''}" id="wWon"><span class="wi" aria-hidden="true">🎡</span><div>
+      <span class="k">${fresh ? wT('Вы выиграли!', 'Сіз ұттыңыз!') : wT('Выигрыш колеса фортуны', 'Сәттілік дөңгелегінің ұтысы')}</span>
+      <b class="big">${esc(wFull(p))}</b>${pay}${cert}${note ? `<span class="wnote">${note}</span>` : ''}</div></div>`;
+}
+function wheelInit(b) {
+  const box = $('wSpin'); if (!box || !b.wheel?.sectors) return;
+  const wh = box.querySelector('.wheel'), rot = wh.querySelector('.wrot'), ptr = wh.querySelector('.w-ptr'), A = 360 / b.wheel.sectors.length;
+  wFit(wh);
+  let ang = 0, under = 0;
+  const setA = a => {
+    ang = a; rot.style.transform = `rotate(${a}deg)`;
+    const k = Math.floor((((-a) % 360) + 360) % 360 / A);
+    if (k !== under) { under = k; ptr.classList.remove('tick'); void ptr.getBoundingClientRect(); ptr.classList.add('tick'); }
+  };
+  $('wBtn').onclick = async () => {
+    const btn = $('wBtn'), msg = $('wMsg');
+    btn.disabled = true; btn.textContent = wT('Крутим…', 'Айналуда…'); msg.textContent = '';
+    wh.classList.add('go'); try { TR.ev('wheel', 'spin'); } catch {}
+    let res = null, err = null;
+    api(`/api/b/${encodeURIComponent(b.token)}/spin`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(r => res = r, e => err = e);
+    const V = 900, t0 = performance.now(); // разгон до 900°/с, пока сервер выбирает приз; потом плавная докрутка ровно до выпавшего сектора
+    await new Promise(done => {
+      let prev = t0, v = 0, stop = null;
+      (function f(t) {
+        const dt = Math.min(.05, (t - prev) / 1000); prev = t;
+        if (stop) { const k = Math.min(1, (t - stop.s) / stop.T); setA(stop.a0 + stop.D * (1 - Math.pow(1 - k, 4))); if (k >= 1) return done(); }
+        else if (err) { v *= .92; setA(ang + v * dt); if (v < 8) return done(); }
+        else {
+          v = Math.min(V, v + V * dt / .7); setA(ang + v * dt);
+          if (res && v >= V && t - t0 > 1000) {
+            const target = -(res.idx * A + A / 2) + (Math.random() - .5) * A * .6;
+            const D = (((target - ang) % 360) + 360) % 360 + 360 * 3;
+            stop = { a0: ang, D, T: 4 * D / V * 1000, s: t };
+          }
+        }
+        requestAnimationFrame(f);
+      })(t0);
+    });
+    wh.classList.remove('go');
+    if (err) {
+      if (err.status === 409) { try { const r = await api(`/api/b/${encodeURIComponent(b.token)}`); if (r.booking?.wheel?.prize) { box.outerHTML = wWonHtml(r.booking); return; } } catch {} }
+      btn.disabled = false; btn.textContent = wT('Крутить колесо', 'Дөңгелекті айналдыру');
+      msg.textContent = err instanceof TypeError ? wT('Нет связи — попробуйте ещё раз', 'Байланыс жоқ — қайта көріңіз') : err.message;
+      return;
+    }
+    wh.classList.add('won'); wh.querySelector(`.ws-s[data-i="${res.idx}"]`)?.classList.add('win');
+    navigator.vibrate?.(60); burst();
+    const nb = res.booking;
+    setTimeout(() => {
+      btn.remove(); msg.remove(); box.querySelector('p')?.remove();
+      box.insertAdjacentHTML('beforeend', wWonHtml(nb, true));
+      const tk = document.querySelector('.done .ticket');
+      if (tk) { const d = document.createElement('div'); d.innerHTML = ticketHtml(nb); tk.replaceWith(d.firstElementChild); }
+    }, 450);
+  };
+}
+
 function burst() {
   const c = document.createElement('canvas'); c.id = 'burst'; document.body.append(c);
   const x = c.getContext('2d'), dpr = devicePixelRatio || 1;
@@ -3773,6 +4044,7 @@ function goOffline() {
     try { seasonFx(); } catch {}
     if (state.cfg?.season === false && WORKS[0]?.f === 'winter') { WORKS.shift(); worksRender(); } // сезонное оформление выключено — без зимней работы
     try { nyPromo(); } catch {}
+    try { wheelPromo(); } catch (e) { console.error('Колесо:', e); }
     if (params.get('podarok')) setTimeout(() => gsOpen(1, 'link'), 400); // ссылка «сразу оформить сертификат» (рассылка мастера)
     try { faqInit(); } catch {}
     if (state.cfg.review) document.querySelectorAll('.rv-2gis a:not(.rv-g)').forEach(a => a.href = state.cfg.review);

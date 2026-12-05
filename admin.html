@@ -574,6 +574,18 @@ dialog { overflow: auto; overscroll-behavior: contain; }
 }
 @media (max-width: 380px) { .range { font-size: 15px; } }
 @keyframes sheetIn { from { transform: translateY(100%); } }
+
+/* колесо фортуны: редактор секторов */
+.wed { margin-top: 16px; display: grid; gap: 8px; }
+.wed h4 { margin: 0; font-size: 14px; }
+.wed h4 small { display: block; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.wed-row { display: grid; grid-template-columns: 1fr 1fr 2.2fr .9fr auto auto; gap: 6px; align-items: center; }
+.wed-row.head { font-size: 11.5px; color: var(--muted); }
+.wed-row input, .wed-row select { width: 100%; min-width: 0; }
+.wed-row .pr { font-size: 12px; color: var(--muted); min-width: 38px; text-align: right; }
+.wed-row button { padding: 6px 10px; }
+@media (max-width: 560px) { .wed-row { grid-template-columns: 1fr 1fr 1fr auto; } .wed-row select { grid-column: 1 / -1; order: -1; } .wed-row.head { display: none; } .wed-row .pr { display: none; } }
+.wed .add { justify-self: start; }
 </style>
 </head>
 <body>
@@ -743,6 +755,16 @@ dialog { overflow: auto; overscroll-behavior: contain; }
           <label>💗 Бонус за возвращение, % (0 — без бонуса)<input id="pCbPct" type="number" min="0" max="50" inputmode="numeric"></label>
           <label>✨ Напоминать клиентке о коррекции на телефон<select id="pCorr"><option value="1">Да, сама получит уведомление</option><option value="0">Нет, только мне в бот</option></select></label>
         </div>
+      </div>
+      <div class="panel" id="wheelPanel">
+        <h3>🎡 Колесо фортуны<small>Новая клиентка крутит колесо сразу после первой записи, постоянная — на каждом N-м визите (N — из «Скидка на каждый N-й визит»). Приз выбирает сервер по шансам, перекрутить нельзя. Скидка и −₸ — к этой записи, процедура — сертификатом, бот выпустит его, когда отметишь «Пришла». Не пришла — подарок сгорает</small></h3>
+        <div class="perk-grid">
+          <label>Колесо на сайте<select id="wOn"><option value="1">Да</option><option value="0">Нет — блок и кручение скрыты</option></select></label>
+          <label>Каждый N-й визит<select id="wLoyal"><option value="1">Колесо вместо скидки ⭐</option><option value="0">Обычная скидка ⭐, без колеса</option></select></label>
+          <label>Сертификат-выигрыш действует, мес.<input id="wMonths" type="number" min="1" max="12" inputmode="numeric"></label>
+        </div>
+        <div class="wed" id="wEdFirst"></div>
+        <div class="wed" id="wEdRegular"></div>
       </div>
       <div class="panel">
         <h3>Памятка после процедуры<small>Клиентка видит её после записи и по своей ссылке. Каждый пункт — с новой строки</small></h3>
@@ -1156,7 +1178,7 @@ function bookingRow(b, nowKey, nowMin) {
       <div class="bk-time"><b>${b.time}</b><span>до ${end}</span></div>
       <div class="bk-main">
         <div class="bk-name"><span>${esc(b.name)}</span><span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.chan ? `<span class="pill muted" title="Откуда клиентка">📍 ${esc(chanName(b.chan))}</span>` : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
-        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount ? `<s>${money(b.base_price)}</s> ` : ''}${esc(priceOf(b))}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}</div>
+        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price > b.price) ? `<s>${money(b.base_price)}</s> ` : ''}${esc(priceOf(b))}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
         ${b.discount_kind === 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<div class="bk-doc">🪪 Скидка на ДР — попросите показать документ с датой рождения <button class="mini bad" type="button" data-nodisc="${b.id}">Нет документа — убрать скидку</button></div>` : ''}
         ${b.discount && b.discount_kind !== 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<button class="linkish" type="button" data-nodisc="${b.id}">убрать скидку</button>` : ''}
         ${b.gift ? `<div class="bk-gift">🎁 Сертификат ${esc(b.giftFmt)}${!b.giftAmount ? (b.giftService ? ' — ' + esc(b.giftService) : '') : b.status === 'came' ? ` · списано ${money(b.giftCharge)}, осталось ${money(b.giftBalance)}` : ` · на нём ${money(b.giftBalance)} → спишется ${money(b.giftCharge)}${b.price > b.giftCharge ? `, доплата ${money(b.price - b.giftCharge)}` : ''}`}</div>` : ''}
@@ -2176,6 +2198,7 @@ async function loadSettings() {
     const P = setCfg.perks || {};
     [['pBdPct', 'birthdayPct'], ['pBdDays', 'birthdayDays'], ['pBdRemind', 'birthdayRemind'], ['pRefPct', 'referralPct'], ['pRefBonus', 'referrerPct'], ['pLoyN', 'loyaltyEvery'], ['pLoyPct', 'loyaltyPct'], ['pNoshow', 'noshowLimit'], ['pGiftM', 'giftMonths'], ['pCbDays', 'comebackDays'], ['pCbPct', 'comebackPct'], ['pCorr', 'correctionPush']]
       .forEach(([id, k]) => $(id).value = P[k] ?? '');
+    wheelEdLoad(setCfg.wheel);
     $('careEd').innerHTML = Object.entries(setCfg.aftercare || {}).map(([k, v]) => `<label>${esc(k)}<textarea class="care-t" data-cat="${esc(k)}" rows="6" maxlength="2000">${esc(v)}</textarea></label>`).join('') || '<p style="margin:0;color:var(--muted)">Добавьте услуги — для каждого раздела появится памятка</p>';
     $('setErr').textContent = '';
   } catch (err) { toast(err.message, 'bad'); }
@@ -2251,6 +2274,7 @@ $('setSave').onclick = async () => {
     week: Object.fromEntries(Object.entries(weekState).map(([d, ws]) => [d, mergeWins(ws)])), step: Number($('sStep').value), daysAhead: Number($('sAhead').value), bookUntil: $('sUntil').value, bookFrom: $('sFrom').value, season: $('sSeason').value === '1', nyGift: $('sNy').value === '1', prepay: { amount: Number($('sPpAmt').value) || 0, from: $('sPpFrom').value, to: $('sPpTo').value, newOnly: $('sPpNew').value === '1' },
     master: $('sMaster').value, whatsapp: $('sWa').value, reminderTime: $('sRemind').value, reviewUrl: $('sReview').value, kaspi: $('sKaspi').value,
     services: readSvcEd(),
+    wheel: wheelEdCollect(),
     perks: Object.fromEntries([['pBdPct', 'birthdayPct'], ['pBdDays', 'birthdayDays'], ['pBdRemind', 'birthdayRemind'], ['pRefPct', 'referralPct'], ['pRefBonus', 'referrerPct'], ['pLoyN', 'loyaltyEvery'], ['pLoyPct', 'loyaltyPct'], ['pNoshow', 'noshowLimit'], ['pGiftM', 'giftMonths'], ['pCbDays', 'comebackDays'], ['pCbPct', 'comebackPct'], ['pCorr', 'correctionPush']].map(([id, k]) => [k, $(id).value])),
     aftercare: Object.fromEntries([...document.querySelectorAll('.care-t')].map(t => [t.dataset.cat, t.value])),
   };
@@ -2295,6 +2319,52 @@ $('login').addEventListener('submit', async e => {
 $('logout').onclick = () => logout(true);
 if (token) showPanel();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- Колесо фортуны: редактор секторов (настройки) и метка у записи ----------
+function wheelTag(b) {
+  let p = null; try { p = b.prize ? JSON.parse(b.prize) : null; } catch {}
+  if (!p) return '';
+  const t = [p.pct ? `−${p.pct}%` : '', p.off ? `−${money(p.off)}` : '', p.svc ? `🎁 ${p.svc}` : ''].filter(Boolean).join(' + ');
+  return ` <span class="tag disc" title="Выигрыш колеса фортуны${p.svc ? ' — сертификат на процедуру выпустится, когда отметишь «Пришла»' : ''}">🎡 ${esc(t)}</span>`;
+}
+let wedSvcs = [];
+function wheelEdLoad(W) {
+  if (!W) return;
+  wedSvcs = W.services || [];
+  $('wOn').value = W.on ? '1' : '0'; $('wLoyal').value = W.loyal ? '1' : '0'; $('wMonths').value = W.certMonths || 2;
+  wedRender('wEdFirst', '🆕 Первая запись', 'Новая клиентка, один раз на номер', W.first || []);
+  wedRender('wEdRegular', '⭐ Каждый N-й визит', 'Чтобы не урезать прежнюю скидку, ставьте в каждом секторе скидку не меньше её', W.regular || []);
+}
+function wedRow(p) {
+  const opts = ['<option value="">— без процедуры —</option>', ...wedSvcs.map(n => `<option${n === p.svc ? ' selected' : ''}>${esc(n)}</option>`)].join('');
+  return `<div class="wed-row"><input type="number" min="0" max="90" placeholder="%" value="${p.pct || ''}" data-k="pct" aria-label="Скидка, %">
+    <input type="number" min="0" max="100000" step="50" placeholder="₸" value="${p.off || ''}" data-k="off" aria-label="Минус тенге">
+    <select data-k="svc" aria-label="Процедура в подарок">${opts}</select>
+    <input type="number" min="1" max="100" value="${p.w || 10}" data-k="w" aria-label="Шанс"><span class="pr"></span>
+    <button type="button" class="btn ghost" data-wdel aria-label="Убрать сектор">×</button></div>`;
+}
+function wedRender(id, title, hint, list) {
+  const box = $(id);
+  box.innerHTML = `<h4>${title}<small>${hint}. Шанс — вес сектора: чем больше, тем чаще выпадает; справа — сколько это в процентах. 4–12 секторов.</small></h4>
+    <div class="wed-row head"><span>Скидка %</span><span>−₸</span><span>Процедура в подарок</span><span>Шанс</span><span></span><span></span></div>
+    <div class="wed-list">${list.map(wedRow).join('')}</div><button type="button" class="btn ghost add">+ сектор</button>`;
+  const upd = () => {
+    const rows = [...box.querySelectorAll('.wed-list .wed-row')], ws = rows.map(r => Math.max(1, Number(r.querySelector('[data-k=w]').value) || 0)), sum = ws.reduce((a, b) => a + b, 0) || 1;
+    rows.forEach((r, i) => r.querySelector('.pr').textContent = Math.round(ws[i] / sum * 1000) / 10 + '%');
+    box.querySelector('.add').disabled = rows.length >= 12;
+  };
+  box.oninput = upd;
+  box.onclick = e => {
+    if (e.target.closest('[data-wdel]')) { if (box.querySelectorAll('.wed-list .wed-row').length > 4) e.target.closest('.wed-row').remove(); else toast('Минимум 4 сектора'); upd(); }
+    if (e.target.closest('.add')) { box.querySelector('.wed-list').insertAdjacentHTML('beforeend', wedRow({ w: 10 })); upd(); }
+  };
+  upd();
+}
+function wheelEdCollect() {
+  if (!$('wEdFirst').children.length) return undefined;
+  const rows = id => [...$(id).querySelectorAll('.wed-list .wed-row')].map(r => Object.fromEntries([...r.querySelectorAll('[data-k]')].map(x => [x.dataset.k, x.value])));
+  return { on: $('wOn').value === '1', loyal: $('wLoyal').value === '1', certMonths: Number($('wMonths').value) || 2, first: rows('wEdFirst'), regular: rows('wEdRegular') };
+}
 </script>
 </body>
 </html>
