@@ -2553,7 +2553,7 @@ function refreshPerks() {
     if (ph.length !== 11 && !normCode($('gift').value) && !state.ref) { state.perk = null; renderPerk(); return; }
     try {
       const r = await api('/api/perks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        ref: state.ref, phone: ph.length === 11 ? phone.value : '', service: state.service?.name || '', date: state.date || '', birthday: $('bday').value, gift: $('gift').value }) });
+        ref: state.ref, phone: ph.length === 11 ? phone.value : '', service: state.service?.name || '', date: state.date || '', birthday: $('bday').value, gift: $('gift').value, dev: wDev() }) });
       if (seq !== perkSeq) return;
       state.perk = { ...r, key }; renderPerk();
     } catch {}
@@ -2848,7 +2848,7 @@ $('form').addEventListener('submit', async e => {
   TR.ev('submit'); TR.flush();
   try {
     const body = { name: $('name').value, phone: phone.value, comment: $('comment').value, service: state.service.name, date: state.date, time: state.time, wish: hasLash() ? state.wish : null, prefs: state.prefs, hp_extra: $('hpExtra').value, t: Date.now() - T0,
-      birthday: $('bday').value, gift: $('gift').value, ref: state.ref, an: TR.an() };
+      birthday: $('bday').value, gift: $('gift').value, ref: state.ref, an: TR.an(), dev: wDev() };
     const { booking, ask } = await api('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (state.photo) {
       btn.innerHTML = '<span class="spin"></span>Жіберілуде фото';
@@ -4140,6 +4140,8 @@ function faqInit() {
 // Здесь только рисунок, блок на главной, подсказка в форме, кручение после записи и выигрыш на странице записи.
 const wT = (ru, kk) => (location.pathname.includes('/kk/') ? kk : ru);
 const wCfg = () => state.cfg?.wheel || null;
+// случайная метка браузера (не номер и не данные клиентки): колесо «первой записи» не выдаётся второй раз на новый номер с того же телефона
+function wDev() { try { let d = localStorage.getItem('bl_dev'); if (!/^[\w-]{16}$/.test(d || '')) { d = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_'[x & 63]).join('').slice(0, 16); localStorage.setItem('bl_dev', d); } return d; } catch { return ''; } }
 function wSvcShort(n) {
   const s = one(n); if (!s) return String(n || '').toLowerCase();
   const t = String(s.title || s.name).toLowerCase();
@@ -4187,7 +4189,7 @@ function wPrizeList(secs) {
 }
 function wTerms(W) {
   const N = W.every || 5;
-  return [wT(`Одно кручение на номер телефона — для первой записи${W.regular ? `, потом на каждом ${N}-м визите` : ''}.`, `Бір телефон нөміріне бір айналдыру — алғашқы жазылуға${W.regular ? `, кейін әр ${N}-ші келуге` : ''}.`),
+  return [wT(`Колесо крутят один раз — после первой записи${W.regular ? `, потом на каждом ${N}-м визите` : ''}.`, `Дөңгелек бір рет айналдырылады — алғашқы жазылудан кейін${W.regular ? `, кейін әр ${N}-ші келуде` : ''}.`),
     wT('Приз выпадает случайно в момент кручения — перекрутить нельзя.', 'Сыйлық айналдырған сәтте кездейсоқ түседі — қайта айналдыруға болмайды.'),
     wT('Скидка действует на эту запись и складывается с другими (всего не больше 60%).', 'Жеңілдік осы жазылуға жарамды және басқа жеңілдіктермен қосылады (барлығы 60%-дан аспайды).'),
     wT(`Процедура в подарок приходит сертификатом после визита и действует ${W.months || 2} мес.`, `Сыйлық процедура келгеннен кейін сертификатпен келеді, ${W.months || 2} ай жарамды.`),
@@ -4267,7 +4269,7 @@ function wheelInit(b) {
     btn.disabled = true; btn.textContent = wT('Крутим…', 'Айналуда…'); msg.textContent = '';
     wh.classList.add('go'); try { TR.ev('wheel', 'spin'); } catch {}
     let res = null, err = null;
-    api(`/api/b/${encodeURIComponent(b.token)}/spin`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(r => res = r, e => err = e);
+    api(`/api/b/${encodeURIComponent(b.token)}/spin`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dev: wDev() }) }).then(r => res = r, e => err = e);
     const V = 900, t0 = performance.now(); // разгон до 900°/с, пока сервер выбирает приз; потом плавная докрутка ровно до выпавшего сектора
     await new Promise(done => {
       let prev = t0, v = 0, stop = null;
