@@ -471,6 +471,13 @@ button.hrs:hover { border-color: var(--accent); color: var(--ink); }
 .win input { min-height: 46px; padding: 10px 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
 .win input { text-align: center; font-size: 16px; padding-inline: 6px; }
 .win input::-webkit-calendar-picker-indicator { display: none; }
+/* точное время записи на день */
+.htimes .chips:empty { display: none; }
+.htimes .chip.tm { display: inline-flex; align-items: center; gap: 6px; border-color: rgba(255,46,136,.6); background: var(--accent-soft); color: var(--accent-2); }
+.htimes .chip.tm i { font-style: normal; opacity: .7; font-size: 16px; line-height: 1; }
+.htimes .chip.tm.booked { opacity: .65; }
+.ht-add { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.ht-add input { width: 120px; min-height: 44px; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .win input::-webkit-date-and-time-value { text-align: center; }
 @media (max-width: 480px) { .wk-day { padding: 12px 10px; } }
 .win.bad input { border-color: var(--err); box-shadow: 0 0 0 3px rgba(255,138,128,.15); }
@@ -876,6 +883,11 @@ dialog { overflow: auto; overscroll-behavior: contain; }
     <div>
       <div class="chips-hint" style="margin-bottom:8px">Или отмечайте на сетке — нажмите или проведите пальцем</div>
       <div class="hgrid" id="hGrid"></div>
+    </div>
+    <div class="htimes">
+      <div class="chips-hint" style="margin-bottom:8px"><b>Точное время записи</b> — любое своё, например 15:30 или 18:45. Клиентки увидят его в записи, даже если оно вне окошек и не по сетке</div>
+      <div class="chips" id="hTimes"></div>
+      <div class="ht-add"><input type="time" id="hTimeIn" step="300" aria-label="Время записи"><button type="button" class="mini" id="hTimeAdd">+ Добавить время</button></div>
     </div>
     <div class="hsum" id="hSum"></div>
     <div class="modal-foot">
@@ -1878,9 +1890,9 @@ let weekHours = {}, weekBookings = [];
 const fmtWins = ws => ws.length ? ws.map(w => `${w.start}–${w.end}`).join(', ') : 'выходной';
 function hoursChip(key, future) {
   const h = weekHours[key]; if (!h) return '';
-  const label = fmtWins(h.windows);
+  const label = fmtWins(h.windows) + (h.times?.length ? ` + ${h.times.join(', ')}` : '');
   return future
-    ? `<button type="button" class="hrs${h.custom ? ' custom' : ''}${h.windows.length ? '' : ' off'}" data-hours="${key}" title="Изменить окошки на этот день">🕐 ${esc(label)}${h.custom ? ' ✎' : ''}</button>`
+    ? `<button type="button" class="hrs${h.custom ? ' custom' : ''}${h.windows.length || h.times?.length ? '' : ' off'}" data-hours="${key}" title="Изменить окошки на этот день">🕐 ${esc(label)}${h.custom ? ' ✎' : ''}</button>`
     : `<span class="hrs past">🕐 ${esc(label)}</span>`;
 }
 // мин ↔ «ЧЧ:ММ»
@@ -1931,7 +1943,7 @@ function winEditor(box, wins, onChange, opts = {}) {
 
 // Окно «Окошки на день»
 const dlgH = $('dlgHours');
-let hDate = '', hWins = [], hEd = null, hDefault = [];
+let hDate = '', hWins = [], hEd = null, hDefault = [], hTimes = [];
 const STEP = () => Number(cfg?.step) || 30;
 function usualFor(key) {
   const dow = new Date(key + 'T00:00').getDay();
@@ -1943,6 +1955,9 @@ function openHours(key) {
   $('hTitle').textContent = dayLong(key);
   hDefault = usualFor(key);
   hWins = (weekHours[key]?.windows || hDefault).map(w => ({ ...w }));
+  hTimes = [...(weekHours[key]?.times || [])];
+  $('hTimeIn').value = '';
+  drawTimes();
   hEd = winEditor($('hList'), hWins, () => { drawGrid(); drawSum(); }, { base: hDefault[0] || { start: cfg?.open || '10:00', end: cfg?.close || '20:00' }, emptyLabel: 'Добавить окошко (сейчас выходной)' });
   drawGrid(); drawSum();
   dlgH.showModal();
@@ -1975,9 +1990,10 @@ function drawSum() {
   const ws = mergeWins(hWins), st = STEP();
   const n = ws.reduce((s, w) => s + Math.floor((mm(w.end) - mm(w.start)) / st), 0);
   const total = ws.reduce((s, w) => s + mm(w.end) - mm(w.start), 0);
+  const tt = hTimes.length ? ` · точное время: <b>${hTimes.join(', ')}</b>` : '';
   $('hSum').innerHTML = ws.length
-    ? `Открыто: <b>${fmtWins(ws)}</b> · ${Math.floor(total / 60)} ч${total % 60 ? ' ' + total % 60 + ' мин' : ''} работы`
-    : 'В этот день <b>выходной</b> — онлайн-запись будет закрыта';
+    ? `Открыто: <b>${fmtWins(ws)}</b> · ${Math.floor(total / 60)} ч${total % 60 ? ' ' + total % 60 + ' мин' : ''} работы${tt}`
+    : hTimes.length ? `Окошек нет, запись только на точное время: <b>${hTimes.join(', ')}</b>` : 'В этот день <b>выходной</b> — онлайн-запись будет закрыта';
 }
 // нажатие и «закрашивание» пальцем по сетке
 // провели пальцем от одного времени до другого — выделяется весь промежуток (как в календаре)
@@ -2002,16 +2018,37 @@ $('hPresets').addEventListener('click', e => {
   const p = e.target.closest('[data-preset]')?.dataset.preset; if (!p) return;
   if (p === 'usual') hEd.set(hDefault);
   if (p === 'full') hEd.set([{ start: cfg?.open || '10:00', end: cfg?.close || '20:00' }]);
-  if (p === 'off') hEd.set([]);
+  if (p === 'off') { hEd.set([]); hTimes = []; drawTimes(); }
   hWins = hEd.get(); hWins._preset = p; drawGrid(); drawSum();
+});
+// Точное время записи: свои времена на день (не по сетке, можно вне окошек)
+function drawTimes() {
+  $('hTimes').innerHTML = hTimes.map(t => {
+    const b = weekBookings.find(x => x.date === hDate && x.status !== 'cancelled' && x.time === t);
+    return `<button type="button" class="chip tm${b ? ' booked' : ''}" data-tm="${t}" title="${b ? esc('Занято: ' + b.name) : 'Убрать это время'}">${t}${b ? ' · ' + esc(b.name.split(' ')[0]) : ''}<i>×</i></button>`;
+  }).join('');
+}
+function addTime() {
+  const t = $('hTimeIn').value;
+  if (!/^d{2}:d{2}$/.test(t)) { $('hErr').textContent = 'Выберите время, например 15:30'; return; }
+  $('hErr').textContent = '';
+  if (!hTimes.includes(t)) { hTimes.push(t); hTimes.sort(); }
+  $('hTimeIn').value = ''; drawTimes(); drawSum();
+}
+$('hTimeAdd').onclick = addTime;
+$('hTimeIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTime(); } });
+$('hTimes').addEventListener('click', e => {
+  const t = e.target.closest('[data-tm]')?.dataset.tm; if (!t) return;
+  hTimes = hTimes.filter(x => x !== t); drawTimes(); drawSum();
 });
 $('hSave').onclick = async () => {
   $('hErr').textContent = '';
+  if ($('hTimeIn').value) addTime(); // вписала время, но не нажала «Добавить»
   if (hWins.some(w => !(w.start && w.end && mm(w.end) > mm(w.start)))) { $('hErr').textContent = 'В каком-то окошке конец раньше начала — поправьте'; return; }
   const ws = mergeWins(hWins);
   const same = JSON.stringify(ws) === JSON.stringify(mergeWins(hDefault));
   try {
-    const r = await api('/api/admin/schedule', { method: 'POST', body: JSON.stringify({ date: hDate, windows: same ? null : ws }) });
+    const r = await api('/api/admin/schedule', { method: 'POST', body: JSON.stringify({ date: hDate, windows: same ? null : ws, times: hTimes }) });
     dlgH.close();
     toast(r.outside?.length ? `Сохранено. Вне окошек осталась запись: ${r.outside.join(', ')}` : 'Окошки сохранены — на сайте уже обновилось');
     load.sig = ''; load();
