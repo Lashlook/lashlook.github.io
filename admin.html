@@ -471,6 +471,15 @@ button.hrs:hover { border-color: var(--accent); color: var(--ink); }
 .win input { min-height: 46px; padding: 10px 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
 .win input { text-align: center; font-size: 16px; padding-inline: 6px; }
 .win input::-webkit-calendar-picker-indicator { display: none; }
+/* «Открыть окошко» */
+.man-list { display: grid; gap: 10px; }
+.man-list:empty { display: none; }
+.man-day { display: grid; gap: 6px; }
+.man-day b { font-size: 14px; color: var(--muted); font-weight: 600; }
+.man-day .chips { gap: 6px; }
+.man-day .chip { display: inline-flex; align-items: center; gap: 6px; border-color: rgba(255,46,136,.6); background: var(--accent-soft); color: var(--accent-2); }
+.man-day .chip.busy { opacity: .7; border-color: var(--line); background: var(--surface-2); color: inherit; cursor: default; }
+.man-day .chip i { font-style: normal; opacity: .7; font-size: 16px; line-height: 1; }
 /* точное время записи на день */
 .htimes .chips:empty { display: none; }
 .htimes .chip.tm { display: inline-flex; align-items: center; gap: 6px; border-color: rgba(255,46,136,.6); background: var(--accent-soft); color: var(--accent-2); }
@@ -630,6 +639,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
         <button class="btn shine" id="addBtn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           Добавить запись</button>
+        <button class="btn ghost" id="manBtn" type="button">🕐 Открыть окошко</button>
       </div>
     </header>
 
@@ -867,6 +877,23 @@ dialog { overflow: auto; overscroll-behavior: contain; }
       <button class="btn danger" type="button" id="force" hidden>Добавить всё равно</button>
       <button class="btn shine" type="submit" id="save">Сохранить</button>
     </div>
+  </form>
+</dialog>
+
+<!-- Открыть окошко: любой день + любое время -->
+<dialog id="dlgManual">
+  <form class="modal" id="manForm" novalidate>
+    <h3><span>свободное время</span>Открыть окошко</h3>
+    <p style="margin:0;color:var(--muted)">Любой день и любое время — даже выходной или дальше обычной записи. Клиентки сразу увидят его на сайте.</p>
+    <div class="row2">
+      <label for="manDate">День<input id="manDate" type="date" required></label>
+      <label for="manTime">Время<input id="manTime" type="time" step="300" required></label>
+    </div>
+    <div class="chips" id="manQuick"></div>
+    <div class="err" id="manErr"></div>
+    <button class="btn shine" type="submit" id="manAdd">Открыть это время</button>
+    <div class="man-list" id="manList"></div>
+    <div class="modal-foot"><button class="btn ghost" type="button" data-close>Готово</button></div>
   </form>
 </dialog>
 
@@ -2041,6 +2068,44 @@ $('hTimes').addEventListener('click', e => {
   const t = e.target.closest('[data-tm]')?.dataset.tm; if (!t) return;
   hTimes = hTimes.filter(x => x !== t); drawTimes(); drawSum();
 });
+// ---------- «Открыть окошко»: любой день + любое время ----------
+const dlgM = $('dlgManual');
+async function drawManual() {
+  try {
+    const r = await api('/api/admin/manual'), by = {};
+    for (const x of r.items) (by[x.date] ||= []).push(x);
+    $('manList').innerHTML = Object.keys(by).length ? '<div class="chips-hint">Открытые окошки (нажмите, чтобы убрать):</div>' + Object.entries(by).map(([d, xs]) => `<div class="man-day"><b>${esc(dayLong(d))}</b><div class="chips">${xs.map(x => x.busy
+      ? `<span class="chip busy" title="Занято">${x.time} · ${esc(x.busy.split(' ')[0])}</span>`
+      : `<button type="button" class="chip" data-md="${d}" data-mt="${x.time}" title="Убрать это окошко">${x.time}<i>×</i></button>`).join('')}</div></div>`).join('') : '';
+  } catch (err) { $('manErr').textContent = err.message; }
+}
+function openManual() {
+  const t = new Date(); $('manErr').textContent = '';
+  $('manDate').min = ymd(t); if (!$('manDate').value || $('manDate').value < ymd(t)) $('manDate').value = ymd(t);
+  const q = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(t, i));
+  $('manQuick').innerHTML = q.map((d, i) => `<button type="button" class="chip" data-qd="${ymd(d)}" aria-pressed="${ymd(d) === $('manDate').value}">${i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric' })}</button>`).join('');
+  drawManual(); dlgM.showModal();
+}
+$('manBtn').onclick = openManual;
+$('manQuick').onclick = e => { const b = e.target.closest('[data-qd]'); if (!b) return; $('manDate').value = b.dataset.qd; $('manQuick').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b))); };
+$('manDate').oninput = () => $('manQuick').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.qd === $('manDate').value)));
+$('manForm').onsubmit = async e => {
+  e.preventDefault(); $('manErr').textContent = '';
+  const date = $('manDate').value, time = $('manTime').value;
+  if (!date) { $('manErr').textContent = 'Выберите день'; return; }
+  if (!time) { $('manErr').textContent = 'Выберите время, например 15:30'; return; }
+  try {
+    await api('/api/admin/manual', { method: 'POST', body: JSON.stringify({ date, time }) });
+    toast(`Открыто: ${dayLong(date)}, ${time} — уже на сайте`);
+    $('manTime').value = ''; $('manTime').focus(); drawManual(); load.sig = ''; load();
+  } catch (err) { $('manErr').textContent = err.message; }
+};
+$('manList').onclick = async e => {
+  const b = e.target.closest('[data-md]'); if (!b) return;
+  try { await api('/api/admin/manual', { method: 'POST', body: JSON.stringify({ date: b.dataset.md, time: b.dataset.mt, del: true }) }); toast('Окошко убрано'); drawManual(); load.sig = ''; load(); }
+  catch (err) { $('manErr').textContent = err.message; }
+};
+
 $('hSave').onclick = async () => {
   $('hErr').textContent = '';
   if ($('hTimeIn').value) addTime(); // вписала время, но не нажала «Добавить»

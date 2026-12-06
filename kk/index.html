@@ -2266,11 +2266,11 @@ function pickedNote(t) { const n = $('pkNote'); if (!n) return; n.textContent = 
 function renderDays() {
   const box = $('days'); box.innerHTML = '';
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  for (let i = 0; i <= state.cfg.daysAhead; i++) {
+  for (let i = 0, n = daysSpan(); i <= n; i++) {
     const d = new Date(today); d.setDate(d.getDate() + i);
     const key = ymd(d);
-    if (gapDay(key)) continue;
-    const off = state.cfg.daysOff.includes(d.getDay()) || (state.cfg.closed || []).includes(key);
+    if (gapDay(key) || beyondDay(key, i)) continue;
+    const off = (state.cfg.daysOff.includes(d.getDay()) && !isExtra(key)) || (state.cfg.closed || []).includes(key);
     const wd = i === 0 ? 'Бүгін' : i === 1 ? 'Ертең' : d.toLocaleDateString(LOC, { weekday: 'short' });
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'day' + ([0, 6].includes(d.getDay()) ? ' we' : '') + (d.getDate() === 1 && i ? ' m1' : ''); b.disabled = off;
@@ -2405,7 +2405,7 @@ function localSlots(date, duration) {
   const step = offBusy?.step || state.cfg.step || 30, isToday = date === ymd(new Date()), now = new Date().getHours() * 60 + new Date().getMinutes(), out = [];
   const snap = offBusy?.days, d = snap ? snap[date] : null;
   if (snap && !d && date <= Object.keys(snap).sort().at(-1)) return []; // в снимке есть дни после этого — значит, в этот день мастер не работает
-  const wins = d ? d.w : dayWindows(date).map(w => [toMin(w.start), toMin(w.end)]), busy = d ? d.b : [];
+  const wins = d ? d.w : isExtra(date) ? [] : dayWindows(date).map(w => [toMin(w.start), toMin(w.end)]), busy = d ? d.b : [];
   for (const [ws, we] of wins)
     for (let m = ws; m + duration <= we; m += step)
       if (!isToday || m > now + 30) out.push({ time: toHHMM(m), free: !busy.some(([s, e]) => s < m + duration && m < e) });
@@ -2417,8 +2417,15 @@ function localSlots(date, duration) {
 }
 // день за пределами записи (прошёл или запись на него ещё не открыта)
 // «дыра» между обычным окном (baseAhead) и началом предзаписи (preFrom) — эти дни клиентке не показываем
-const gapDay = key => { const c = state.cfg; if (!c?.preFrom || !c.baseAhead) return false; const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() + c.baseAhead); return key > ymd(t) && key < c.preFrom; };
-const inWindow = key => { const t = new Date(); t.setHours(0, 0, 0, 0); const last = new Date(t); last.setDate(last.getDate() + (state.cfg?.daysAhead || 21)); return key >= ymd(t) && key <= ymd(last) && !gapDay(key); };
+// окошки, которые мастер открыла сама на конкретный день (работают и в выходной, и дальше обычной записи)
+const extraDays = () => state.cfg?.extra || Object.keys(offBusy?.days || {}).filter(k => offBusy.days[k].t?.length);
+const isExtra = key => extraDays().includes(key);
+// сколько дней показывать: обычная запись или до последнего открытого вручную окошка
+const daysSpan = () => { const t = new Date(); t.setHours(0, 0, 0, 0); const l = extraDays().slice().sort().at(-1); return Math.max(state.cfg.regAhead ?? state.cfg.daysAhead, l ? Math.round((new Date(l + 'T00:00') - t) / 86400000) : 0); };
+// день дальше обычной записи и без открытых вручную окошек — не показываем
+const beyondDay = (key, i) => i > (state.cfg.regAhead ?? state.cfg.daysAhead) && !isExtra(key);
+const gapDay = key => { if (isExtra(key)) return false; const c = state.cfg; if (!c?.preFrom || !c.baseAhead) return false; const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() + c.baseAhead); return key > ymd(t) && key < c.preFrom; };
+const inWindow = key => { const t = new Date(); t.setHours(0, 0, 0, 0); const last = new Date(t); last.setDate(last.getDate() + (state.cfg?.daysAhead || 21)); return key >= ymd(t) && (key <= ymd(last) || isExtra(key)) && !gapDay(key); };
 const WD_SHORT = ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'];
 function daysText(list) {
   // [1,2,3,0] → «пн–ср, вс»
@@ -3418,11 +3425,11 @@ async function manage(token) {
         if (sel.time && !free.some(s => s.time === sel.time)) { sel.time = null; upd(); }
       } catch { box.innerHTML = '<p class="empty">Не получилось загрузить время</p>'; }
     };
-    for (let i = 0; i <= state.cfg.daysAhead; i++) {
+    for (let i = 0, n = daysSpan(); i <= n; i++) {
       const d = new Date(today); d.setDate(d.getDate() + i);
       const key = ymd(d);
-      if (gapDay(key)) continue;
-      const off = state.cfg.daysOff.includes(d.getDay()) || (state.cfg.closed || []).includes(key);
+      if (gapDay(key) || beyondDay(key, i)) continue;
+      const off = (state.cfg.daysOff.includes(d.getDay()) && !isExtra(key)) || (state.cfg.closed || []).includes(key);
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'day' + ([0, 6].includes(d.getDay()) ? ' we' : ''); btn.disabled = off;
       btn.dataset.key = key;
       btn.innerHTML = `<span class="wd">${i === 0 ? 'Бүгін' : i === 1 ? 'Ертең' : d.toLocaleDateString(LOC, { weekday: 'short' })}</span><span class="dn">${d.getDate()}</span><span class="mo">${d.toLocaleDateString(LOC, { month: 'short' }).replace('.', '')}</span>`;
