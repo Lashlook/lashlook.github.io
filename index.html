@@ -1376,7 +1376,7 @@ section.block.xm-host { padding-top: 104px; }
 
 
   <form id="form" novalidate>
-    <input type="text" name="hp_extra" id="hpExtra" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="text" name="hp_extra" id="hpExtra" class="hp" tabindex="-1" autocomplete="new-password" aria-hidden="true" style="display:none">
     <section class="block reveal" id="book">
       <div class="sec-head"><span class="num">01</span><h2>Выберите процедуру</h2><p>Можно несколько за один визит — время и цена сложатся</p></div>
       <div class="tabs" id="tabs" role="tablist"><span class="tab-ind" id="tabInd"></span></div>
@@ -1911,6 +1911,11 @@ function renderDays() {
     b.onclick = () => {
       state.date = key; state.time = null; TR.ev('day', key);
       box.querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed', x === b));
+      // день выбрали раньше процедуры — говорим понятно, что делать дальше, а не «сначала выберите день»
+      if (!state.service) {
+        $('slots').innerHTML = '<div class="empty"><p>Теперь выберите процедуру — и покажу свободное время на этот день</p><button type="button" class="link wl-open to-svc" style="margin-top:6px;text-align:center">↑ Выбрать процедуру</button></div>';
+        $('slots').querySelector('.to-svc').onclick = () => $('book').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
       loadSlots(true); update();
     };
     box.append(b);
@@ -1949,6 +1954,16 @@ async function loadAvailability() {
       b.querySelector('.cnt').textContent = !state.service ? '' : full ? 'занято' : n === 1 ? '1 окно' : n < 5 ? `${n} окна` : `${n} окон`;
     });
     if (state.date && r.days[state.date] === 0) { state.date = null; state.time = null; $('days').querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed', 'false')); $('slots').innerHTML = '<p class="empty">На этот день мест нет — выберите другой</p>'; update(); }
+    // процедуру выбрали, а день ещё нет — сразу открываем ближайший день со свободным временем, чтобы время было видно без лишнего шага
+    else if (state.service && !state.date) {
+      const first = [...$('days').querySelectorAll('.day')].find(b => !b.disabled && r.days[b.dataset.key] > 0);
+      if (first) {
+        state.date = first.dataset.key; state.time = null; TR.ev('day', state.date);
+        $('days').querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed', x === first));
+        $('days').scrollTo({ left: Math.max(0, first.offsetLeft - $('days').offsetLeft - 4) });
+        loadSlots(false); update();
+      }
+    }
     if (!state.service) showNext(r.next);
     // на выбранную процедуру нет ни одного окошка во всей ленте — упущенный спрос, считаем
     else if (Object.keys(r.days).length && Object.values(r.days).every(n => !n) && loadAvailability.full !== state.service.name) { loadAvailability.full = state.service.name; TR.ev('noslots', state.service.name + '|all'); }
