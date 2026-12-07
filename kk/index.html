@@ -1989,13 +1989,19 @@ async function refreshApi() {
   return false;
 }
 const DEAD = [502, 503, 504, 520, 521, 522, 523, 524, 530];
+// для статистики: какой запрос и что ответил сервер (коды записей и сертификатов из адреса убираем)
+function apiTrack(path, status, msg) {
+  try { TR.ev('apierr', String(path).split('?')[0].replace(/\/(?=[^/]*[0-9A-Z])[A-Za-z0-9_-]{6,}(?=\/|$)/g, '/*') + '|' + status + '|' + String(msg).slice(0, 80)); } catch {}
+}
 async function api(path, opts) {
   let r;
   try { r = await fetch(API + path, opts); if (DEAD.includes(r.status) && await refreshApi()) r = await fetch(API + path, opts); }
-  catch (e) { if (await refreshApi()) r = await fetch(API + path, opts); else throw e; }
-  if (DEAD.includes(r.status)) throw new TypeError('Сервер недоступен'); // туннель не отвечает — как «нет связи»
+  catch (e) { if (await refreshApi()) r = await fetch(API + path, opts); else { apiTrack(path, 'net', ''); throw e; } }
+  if (DEAD.includes(r.status)) { apiTrack(path, 'net', ''); throw new TypeError('Сервер недоступен'); } // туннель не отвечает — как «нет связи»
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Ошибка'), { status: r.status, field: j.field, blocked: !!j.blocked, gone: j.gone || null });
+  if (!r.ok) { apiTrack(path, r.status, j.error || ''); throw Object.assign(new Error(j.error || 'Ошибка'), { status: r.status, field: j.field, blocked: !!j.blocked, gone: j.gone || null }); }
+  const cab = opts?.method === 'POST' && /^\/api\/b\/[^/]+\/(cancel|move|edit|confirm|receipt|photo|spin)/.exec(path);
+  if (cab) try { TR.ev('cab', cab[1]); } catch {}
   return j;
 }
 
@@ -2135,6 +2141,30 @@ const TR = (() => {
       if (!k) return;
       ev(k, a.closest('[id]')?.id || ''); flush(true);
     }, true);
+    // ошибки в коде страницы (не больше 5 за визит)
+    let jsN = 0;
+    const jsErr = t => { if (jsN++ < 5) ev('jserr', String(t).slice(0, 110)); };
+    addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
+    addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
+    // «злые» клики: 3+ нажатия за секунду в одно место — ждёт, что это кнопка, или кнопка тормозит
+    const what = el => { const x = el.closest('button,a,[role=button],label,.svc,.day,.slot,input,img') || el, t = (x.innerText || x.alt || x.placeholder || x.value || '').trim().replace(/\s+/g, ' ').slice(0, 30); return (x.id ? '#' + x.id : x.tagName.toLowerCase()) + (t ? ' «' + t + '»' : ''); };
+    let clk = [], raged = new Set();
+    document.addEventListener('click', e => {
+      const now = Date.now(); clk = clk.filter(c => now - c.t < 1000); clk.push({ t: now, x: e.clientX, y: e.clientY });
+      if (clk.length >= 3 && clk.every(c => Math.abs(c.x - e.clientX) < 30 && Math.abs(c.y - e.clientY) < 30)) { const w = what(e.target); if (!raged.has(w) && raged.size < 5) { raged.add(w); ev('rage', w); } clk = []; }
+    }, true);
+    // нажала серую «Записаться» — чего не хватило
+    let stuckSeen = '';
+    document.addEventListener('pointerdown', e => {
+      const b = document.getElementById('submit'); if (!b || !b.disabled || state.sending) return;
+      const r = b.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      const miss = [!state.service && 'service', !state.date && 'day', !state.time && 'time', !document.getElementById('name')?.value.trim() && 'name',
+        (document.getElementById('phone')?.value || '').replace(/\D/g, '').length !== 11 && 'phone'].filter(Boolean).join(',');
+      if (miss && miss !== stuckSeen) { stuckSeen = miss; ev('stuck', miss); }
+    }, true);
+    // ушла из поля телефона с неполным номером
+    let badSeen = 0;
+    document.getElementById('phone')?.addEventListener('blur', e => { const n = e.target.value.replace(/\D/g, '').length; if (n > 1 && n < 11 && badSeen++ < 2) ev('badphone', String(n)); });
     // начала заполнять контакты
     let formed = false;
     ['name', 'phone', 'comment'].forEach(id => document.getElementById(id)?.addEventListener('input', () => { if (!formed) { formed = true; ev('form'); } }, { once: true }));
@@ -2921,6 +2951,7 @@ $('form').addEventListener('submit', async e => {
     // тот же номер — имя владелицы номера не меняем (могла записать дочку или подругу)
     const same = meGet()?.phone && meGet().phone.replace(/\D/g, '').slice(-10) === phone.value.replace(/\D/g, '').slice(-10);
     meSave({ name: same && meGet().name ? meGet().name : body.name.trim(), phone: phone.value, bday: $('bday').value.length === 5 ? $('bday').value : (meGet()?.bday || ''), service: body.service, token: booking.token });
+    TR.ev('done', Math.round((Date.now() - T0) / 1000)); // от входа на сайт до «Вы записаны», с
     showDone(booking, body.name, ask);
   } catch (err) {
     state.sending = false;
@@ -4187,6 +4218,7 @@ function faqInit() {
     // спросили про отмену/перенос — этот ответ главный, «Как записаться?» не нужен
     const mv = FAQ.find(f => f.q === 'Как перенести или отменить?');
     if (!f0 && ranked.some(x => x[0] === mv && x[2] > 0)) hit = [mv, ...hit.filter(f => f !== mv && f.q !== 'Как записаться?')];
+    if (!f0) TR.ev('faqq', (hit.length ? '+' : '-') + text.replace(/\d/g, '#').slice(0, 100)); // для статистики: какие вопросы помощник не понял
     setTimeout(() => {
       if (hit.length) hit.slice(0, 2).forEach(f => say(A(f), 'bot'));
       else { // не поняли — не тупик: предлагаем самые похожие темы кнопками
@@ -4445,7 +4477,7 @@ function preNote() {
 }
 function goOffline() {
   if (state.offline) return;
-  state.offline = true;
+  state.offline = true; TR.ev('offline');
   // по снимку занятости видно и окошки, открытые вручную, и наценки — перерисовываем дни
   loadBusy().then(() => { try { renderDays(); } catch {} if (state.date && state.service) loadSlots(false); });
   $('submit').textContent = 'WhatsApp-қа жіберу';
@@ -4465,6 +4497,7 @@ function goOffline() {
       API = c.api;
     }
     state.cfg = await api('/api/config');
+    try { const nv = performance.getEntriesByType('navigation')[0]; TR.ev('perf', Math.round(nv?.domContentLoadedEventEnd || 0) + '|' + Math.round(performance.now())); } catch {}
     TR.resend(); // события, отложенные в прошлый раз без связи
     if (params.get('me')) {
       await rememberMe(params.get('me'));

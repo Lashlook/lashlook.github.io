@@ -449,6 +449,31 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .site-stats .hbar .l span:first-child { white-space: normal; }
 .lnk input { width: 100%; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
 .note-s { font-size: 12.5px; color: var(--muted); margin: 0; }
+.tips { display: grid; gap: 8px; }
+.tip { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; }
+.tip i { font-style: normal; flex: none; }
+.tip.bad { border-color: rgba(255,90,90,.45); background: rgba(255,90,90,.07); }
+.tip.warn { border-color: rgba(216,181,122,.45); background: rgba(216,181,122,.07); }
+.tip.good { border-color: rgba(80,200,140,.4); background: rgba(80,200,140,.06); }
+.trb { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.trb div { padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.trb b { display: block; font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.trb .hot b { color: #FF7A7A; }
+.qlist { display: grid; gap: 4px; margin: 6px 0 10px; padding: 0; list-style: none; font-size: 13.5px; }
+.qlist li { padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.03); display: flex; justify-content: space-between; gap: 10px; }
+.qlist small { color: var(--muted); white-space: nowrap; }
+.vflt { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.vflt .mini[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vis { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; }
+.vis summary { cursor: pointer; padding: 9px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13.5px; list-style: none; }
+.vis summary::-webkit-details-marker { display: none; }
+.vis summary small { color: var(--muted); }
+.vis .tag { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.06); }
+.vis .tag.ok { background: rgba(80,200,140,.18); color: #7BE0AE; } .vis .tag.bad { background: rgba(255,90,90,.16); color: #FF9A9A; }
+.vis ol { margin: 0; padding: 0 12px 10px 12px; list-style: none; display: grid; gap: 3px; font-size: 13px; }
+.vis ol li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; }
+.vis ol li span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.vis ol li em { color: var(--muted); font-style: normal; }
 .note-s a { color: var(--accent-2); }
 .chan-pick { display: grid; gap: 4px; }
 .chan-pick .lbl { display: grid; gap: 2px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -1839,13 +1864,15 @@ const hb = (label, value, w) => `<div class="hbar"><div class="l"><span>${label}
 let siteUrl = location.origin;
 
 let siteSeq = 0;
+let siteRange = null, visFilter = 'all';
 async function loadSite(from, to) {
-  const seq = ++siteSeq;
+  const seq = ++siteSeq; siteRange = { from, to };
   try {
     const r = await api(`/api/admin/site?from=${from}&to=${to}`);
     if (seq !== siteSeq) return; // успели переключить период — показываем последний
     siteUrl = (r.site || location.origin).replace(/\/$/, '');
     $('siteStats').innerHTML = siteHtml(r);
+    if (r.visitors) loadVisits();
   } catch { if (seq === siteSeq) $('siteStats').innerHTML = ''; }
 }
 function siteHtml(r) {
@@ -1909,7 +1936,73 @@ function siteHtml(r) {
   const look = `<div class="two"><div class="panel"><h3>Что смотрят и нажимают<small>Сколько человек дошли до блока или нажали кнопку</small></h3>${acts.length ? `<div class="hbars">${acts.map(([t, n]) => hb(t, ppl(n), n / amax * 100)).join('')}</div>` : '<div class="free" style="padding:0">Пока ничего</div>'}</div>
     <div class="panel"><h3>Где нажимают WhatsApp<small>${r.acts.wabook ? `Ещё ${r.acts.wabook} отправили заявку в WhatsApp, когда онлайн-запись не работала` : 'Какая кнопка приводит в WhatsApp'}</small></h3>${wa.length ? `<div class="hbars">${wa.map(([k, n]) => hb(esc(WA_PLACES[k] || k), n, n / wa[0][1] * 100)).join('')}</div>` : '<div class="free" style="padding:0">В WhatsApp с сайта не переходили</div>'}
     ${r.faqTop.length ? `<h3 style="margin-top:6px">О чём спрашивают помощника</h3><div class="hbars">${r.faqTop.map(x => hb(esc(x.q), x.n, x.n / r.faqTop[0].n * 100)).join('')}</div>` : ''}</div></div>`;
-  return head + kpis + funnel + `<div class="two">${src}${svc}</div>` + ns + chanPanel(r) + when + who + look + linksPanel();
+  return head + kpis + tipsHtml(r) + funnel + troubleHtml(r) + `<div class="two">${src}${svc}</div>` + ns + chanPanel(r) + when + who + look + convHtml(r) + visitsShell() + linksPanel();
+}
+// Что улучшить: подсказки сервера по цифрам периода
+function tipsHtml(r) {
+  if (!r.tips?.length) return '';
+  const IC = { bad: '🔴', warn: '🟡', good: '🟢' };
+  return `<div class="panel"><h3>Что улучшить<small>Подсказки по цифрам за этот период: красное — теряем клиенток, жёлтое — стоит посмотреть, зелёное — работает</small></h3>
+    <div class="tips">${r.tips.map(t => `<div class="tip ${t.lvl}"><i>${IC[t.lvl] || '•'}</i><span>${esc(t.text)}</span></div>`).join('')}</div></div>`;
+}
+// Где спотыкаются: ошибки, застревания, вопросы без ответа, на каком шаге уходят
+const LEFT_NAMES = { view: 'Посмотрели и ушли', service: 'После выбора процедуры', day: 'После выбора дня', time: 'После выбора времени', form: 'На форме (имя/телефон)', submit: 'После «Записаться»' };
+const CAB_NAMES = { cancel: 'Отменили запись', move: 'Перенесли', edit: 'Изменили запись', confirm: 'Подтвердили визит', receipt: 'Прислали чек предоплаты', photo: 'Прислали фото', spin: 'Крутили колесо' };
+function troubleHtml(r) {
+  const t = r.trouble || {}, cell = (n, label) => `<div class="${n ? 'hot' : ''}"><b>${n || 0}</b>${label}</div>`;
+  const list = (title, items, fmt) => items?.length ? `<h3 style="margin-top:8px">${title}</h3><ul class="qlist">${items.map(fmt).join('')}</ul>` : '';
+  const when = s => esc(dDay(s.slice(0, 10), { month: 'short' }) + ' ' + s.slice(11, 16));
+  const lmax = Math.max(1, ...Object.values(r.leftAt || {}));
+  const left = Object.entries(r.leftAt || {}).filter(([, n]) => n);
+  return `<div class="panel"><h3>Где спотыкаются<small>Что мешало записаться: ошибки, непонятные места, вопросы без ответа. По этому списку и стоит улучшать сайт</small></h3>
+    <div class="trb">${cell(t.stuck, 'жали серую «Записаться»')}${cell(t.badphone, 'неполный телефон')}${cell(t.apierr, 'получили ошибку')}${cell(t.jserr, 'ошибка в коде')}${cell(t.rage, '«злые» клики')}${cell(t.offline, 'запись не работала')}</div>
+    ${left.length ? `<h3>На каком шаге ушли<small>Те, кто пробыл на сайте от 10 секунд и не записался и не написал в WhatsApp</small></h3><div class="hbars">${left.map(([k, n]) => hb(LEFT_NAMES[k] || k, ppl(n), n / lmax * 100)).join('')}</div>` : ''}
+    ${list('Не заполнили перед «Записаться»', r.stuck, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
+    ${list('Ошибки, которые видели посетители', r.apiErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
+    ${list('Ошибки в коде страницы', r.jsErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
+    ${list('Много раз подряд жали', r.rage, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
+    ${r.faqAsk?.total ? `<h3 style="margin-top:8px">Помощник не понял вопрос<small>Своих вопросов задали ${r.faqAsk.total}, без ответа — ${r.faqAsk.miss}. Цифры в тексте скрыты</small></h3>${r.faqMiss.length ? `<ul class="qlist">${r.faqMiss.map(x => `<li><span>«${esc(x.q)}»</span><small>${when(x.at)}</small></li>`).join('')}</ul>` : '<p class="note-s">Все вопросы помощник понял 💗</p>'}` : ''}
+    ${list('В «Моей записи»', r.cab, x => `<li><span>${esc(CAB_NAMES[x.k] || x.k)}</span><small>${x.n} ${plural(x.n, ['раз', 'раза', 'раз'])}</small></li>`)}
+    ${r.perf?.n ? `<p class="note-s">⚡ Скорость: страница открывается обычно за ${(r.perf.open / 1000).toFixed(1)} с, расписание приходит за ${(r.perf.data / 1000).toFixed(1)} с${r.perf.slow ? ` · дольше 4 с — у ${pctS(r.perf.slow, r.perf.n)}` : ''}${r.doneSec ? ` · запись от входа до «Вы записаны» — обычно ${esc(durS(r.doneSec))}` : ''}</p>` : ''}</div>`;
+}
+// конверсия по группам
+function convHtml(r) {
+  const g = r.groups; if (!g) return '';
+  const N = { m: 'Телефон', d: 'Компьютер', t: 'Планшет', ru: 'Русский', kk: 'Қазақша', new: 'Новые', ret: 'Уже заходили', ios: 'iPhone', android: 'Android', win: 'Windows', mac: 'Mac', other: 'Другое' };
+  const rows = (title, o) => Object.entries(o || {}).filter(([, x]) => x.people).sort((a, b) => b[1].people - a[1].people).map(([k, x]) => `<tr><td>${title} · ${esc(N[k] || k)}</td><td class="num">${x.people}</td><td class="num">${x.booked} <small>${pctS(x.booked, x.people)}</small></td></tr>`).join('');
+  return `<div class="panel"><h3>Кто записывается лучше<small>Доля записавшихся по устройству, системе, языку и «новые / уже заходили» — если где-то сильно ниже, там что-то мешает</small></h3>
+    <table class="tbl"><tr><th>Группа</th><th class="num">Людей</th><th class="num">Записались</th></tr>${rows('Устройство', g.dev)}${rows('Система', g.os)}${rows('Язык', g.lang)}${rows('Посетители', g.ret)}</table></div>`;
+}
+// Путь посетителей: последние визиты по шагам
+function visitsShell() {
+  const F = [['all', 'Все'], ['lost', 'Не дошли до записи'], ['trouble', 'Со сложностями'], ['booked', 'Записались']];
+  return `<div class="panel"><h3>Путь посетителей<small>Последние визиты по шагам: что нажимали, где застряли. Без имён и телефонов: каждая строка — анонимный посетитель</small></h3>
+    <div class="vflt">${F.map(([k, t]) => `<button class="mini" type="button" data-vflt="${k}" aria-pressed="${visFilter === k}">${t}</button>`).join('')}</div><div id="visList"><div class="free" style="padding:0">Загружаю…</div></div></div>`;
+}
+const DEV_N = { m: '📱', d: '💻', t: '📱' }, OS_N = { ios: 'iPhone', android: 'Android', win: 'Windows', mac: 'Mac', other: '' };
+async function loadVisits() {
+  const box = $('visList'); if (!box || !siteRange) return;
+  try {
+    const r = await api(`/api/admin/site/visits?from=${siteRange.from}&to=${siteRange.to}&f=${visFilter}`);
+    if (!$('visList')) return;
+    const N = r.names || {};
+    const det = (ev, d) => {
+      if (!d) return '';
+      if (ev === 'faqq') return `«${d.slice(1)}»${d[0] === '-' ? ' — не понял' : ''}`;
+      if (ev === 'apierr') { const [p, st, ...m] = d.split('|'); return `${m.join('|') || 'ошибка'} (${st})`; }
+      if (ev === 'stuck') return 'не хватало: ' + d.split(',').map(x => ({ service: 'процедуры', day: 'дня', time: 'времени', name: 'имени', phone: 'телефона' }[x] || x)).join(', ');
+      if (ev === 'badphone') return `${d} цифр из 11`;
+      if (ev === 'done') return `за ${durS(Number(d))}`;
+      if (ev === 'cab') return CAB_NAMES[d] || d;
+      if (ev === 'noslots') { const [n, dt] = d.split('|'); return n + (dt === 'all' ? ' · все дни заняты' : dt ? ' · ' + dt : ''); }
+      if (ev === 'wa') return WA_PLACES[d] || d;
+      return d;
+    };
+    box.innerHTML = r.items.length ? r.items.map(v => `<details class="vis"><summary>${v.booked ? '<span class="tag ok">записалась</span>' : ''}${v.trouble ? '<span class="tag bad">сложности</span>' : ''}
+      <b>${esc(v.at.slice(11, 16))}</b> <small>${esc(dDay(v.at.slice(0, 10), { month: 'short' }))}</small> · ${DEV_N[v.dev] || ''} ${esc(OS_N[v.os] || '')} · ${esc(v.src)}${v.camp ? ` <small>${esc(v.camp)}</small>` : ''}${v.lang === 'kk' ? ' · kk' : ''}${v.ret ? ' · <small>уже заходила</small>' : ''} · <small>${esc(durS(v.dur))}, долистала до ${v.depth}%</small></summary>
+      <ol>${v.events.length ? v.events.map(([t, ev, d]) => `<li><span>+${t < 60 ? t + ' с' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')}</span><span>${esc(N[ev] || ev)}${d ? ` <em>${esc(det(ev, d))}</em>` : ''}</span></li>`).join('') : '<li><span></span><span><em>только смотрела страницу</em></span></li>'}</ol></details>`).join('')
+      : '<div class="free" style="padding:0">Таких визитов за период нет</div>';
+  } catch { if ($('visList')) $('visList').innerHTML = '<div class="free" style="padding:0">Не получилось загрузить</div>'; }
 }
 function chanPanel(r) {
   const b = r.bookings; if (!b?.total) return '';
@@ -1926,6 +2019,8 @@ function linksPanel() {
     <p class="note-s">🙈 Свои заходы не считаются: телефон или компьютер, на котором хоть раз открывали админку, сайт больше не учитывает — даже после выхода из неё.</p></div>`;
 }
 $('siteStats').addEventListener('click', e => {
+  const vf = e.target.closest('[data-vflt]');
+  if (vf) { visFilter = vf.dataset.vflt; document.querySelectorAll('[data-vflt]').forEach(b => b.setAttribute('aria-pressed', b === vf)); $('visList').innerHTML = '<div class="free" style="padding:0">Загружаю…</div>'; return loadVisits(); }
   const v = e.target.closest('.vb'); // на телефоне подсказка у столбика — по нажатию
   if (v) { document.querySelectorAll('.vb.on').forEach(x => x !== v && x.classList.remove('on')); v.classList.toggle('on'); return; }
   const c = e.target.closest('[data-cplink]');
