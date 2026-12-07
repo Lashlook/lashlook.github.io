@@ -708,6 +708,9 @@ details.care li::marker { color: var(--pink); }
 /* дни: есть места / всё занято */
 .day .cnt { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; color: #6FE3A0; margin-top: 3px; min-height: 12px; }
 .day.full .cnt { color: var(--muted); }
+.day .fee { font-size: 9.5px; font-weight: 700; color: #FFB84D; line-height: 1; margin-top: 1px; }
+.day[aria-pressed="true"] .fee { color: #fff; }
+.fee-note { margin-top: 12px; border-color: rgba(255,184,77,.45); }
 .day.full { opacity: .45; }
 .day.full .dn { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); }
 .day[aria-pressed="true"] .cnt { color: #fff; }
@@ -1387,6 +1390,7 @@ section.block.xm-host { padding-top: 104px; }
     <section class="block reveal" id="timeSec">
       <div class="sec-head"><span class="num">03</span><h2>Свободное время</h2></div>
       <div id="slots"><p class="empty">Сначала выберите процедуру и день</p></div>
+      <div id="feeNote"></div>
     </section>
 
     <section class="block reveal">
@@ -1903,7 +1907,7 @@ function renderDays() {
     const wd = i === 0 ? 'Сег' : i === 1 ? 'Завт' : d.toLocaleDateString('ru-RU', { weekday: 'short' });
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'day' + ([0, 6].includes(d.getDay()) ? ' we' : '') + (d.getDate() === 1 && i ? ' m1' : ''); b.disabled = off;
-    b.innerHTML = `<span class="wd">${wd}</span><span class="dn">${d.getDate()}</span><span class="mo">${d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '')}</span><span class="cnt"></span>`;
+    b.innerHTML = `<span class="wd">${wd}</span><span class="dn">${d.getDate()}</span><span class="mo">${d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '')}</span><span class="cnt"></span>${off ? '' : feeTag(key)}`;
     b.dataset.key = key;
     b.setAttribute('aria-pressed', state.date === key);
     b.insertAdjacentHTML('beforeend', `<span class="vh">${esc(fmtDay(key))}${off ? ', выходной' : ''}</span>`); // полная дата — для экранного диктора
@@ -2047,6 +2051,12 @@ function localSlots(date, duration) {
 // день за пределами записи (прошёл или запись на него ещё не открыта)
 // «дыра» между обычным окном (baseAhead) и началом предзаписи (preFrom) — эти дни клиентке не показываем
 // окошки, которые мастер открыла сама на конкретный день (работают и в выходной, и дальше обычной записи)
+// наценка мастера на день (вышла в свой отдых за доплату), ₸
+const feeOf = key => (key && (state.cfg?.fees?.[key] || offBusy?.days?.[key]?.f)) || 0;
+const feeTag = key => feeOf(key) ? `<span class="fee">+${(feeOf(key) / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}к</span>` : '';
+const feeText = key => location.pathname.includes('/kk/')
+  ? `Бұл күні шебер демалыс күні шығады — бағаға <b>+${money(feeOf(key))}</b> қосылады.`
+  : `В этот день мастер выходит в свой выходной — к стоимости <b>+${money(feeOf(key))}</b>.`;
 const extraDays = () => state.cfg?.extra || Object.keys(offBusy?.days || {}).filter(k => offBusy.days[k].t?.length);
 const isExtra = key => extraDays().includes(key);
 // сколько дней показывать: обычная запись или до последнего открытого вручную окошка
@@ -2095,7 +2105,7 @@ function waitBlock() {
 function waText() {
   const s = state.service, end = toHHMM(toMin(state.time) + s.duration);
   const ruDay = cap(new Date(state.date + 'T00:00').toLocaleDateString('ru' + '-RU', { weekday: 'long', day: 'numeric', month: 'long' }));
-  return `Здравствуйте! Хочу записаться в browlash.look 💗\n\n💅 ${s.name}${s.price ? ' — ' + s.price : ''}\n📅 ${ruDay}, ${state.time}–${end}\n👤 ${$('name').value.trim()}\n📞 ${phone.value}` +
+  return `Здравствуйте! Хочу записаться в browlash.look 💗\n\n💅 ${s.name}${s.price ? ' — ' + (feeOf(state.date) ? money(svcPrice(s) + feeOf(state.date)) + ` (с наценкой за день +${money(feeOf(state.date))})` : s.price) : ''}\n📅 ${ruDay}, ${state.time}–${end}\n👤 ${$('name').value.trim()}\n📞 ${phone.value}` +
     ($('comment').value.trim() ? `\n💬 ${$('comment').value.trim()}` : '') +
     (normCode($('gift').value) ? `\n🎁 Сертификат: ${$('gift').value.trim()}` : '') +
     ($('bday').value.length === 5 ? `\n🎂 День рождения: ${$('bday').value}` : '') + (hasLash() && wishText(state.wish) ? `\n✨ Ресницы: ${wishText(state.wish)}` : '') + (state.prefs?.length ? `\n💬 К визиту: ${state.prefs.join(', ')}` : '') + `\n\nПодскажите, пожалуйста, свободно ли это время?`;
@@ -2157,10 +2167,11 @@ function update() {
   syncWish();
   const s = state.service;
   $('bar').classList.toggle('show', !!s);
-  if (!s) { $('sumMain').textContent = 'Выберите процедуру'; $('sumSub').textContent = ''; $('sumList').textContent = ''; $('need').textContent = ''; $('submit').disabled = true; update.ok = false; refreshPerks(); return; }
+  if (!s) { $('feeNote').innerHTML = ''; $('sumMain').textContent = 'Выберите процедуру'; $('sumSub').textContent = ''; $('sumList').textContent = ''; $('need').textContent = ''; $('submit').disabled = true; update.ok = false; refreshPerks(); return; }
   $('sumList').innerHTML = s.parts ? s.parts.map(x => esc(x.name)).join('<br>') : '';
   $('sumMain').textContent = s.parts ? `${s.parts.length} ${s.parts.length < 5 ? 'процедуры' : 'процедур'} · ${dur(s.duration)}` : s.name;
   $('sumSub').innerHTML = sumHtml(); bumpPrice();
+  $('feeNote').innerHTML = feeOf(state.date) ? `<div class="notice soft fee-note"><div class="ic">💸</div><div>${feeText(state.date)}</div></div>` : '';
   const ok = !!(state.date && state.time && $('name').value.trim() && phone.value.replace(/\D/g, '').length === 11);
   if (!state.sending) $('submit').disabled = !ok;
   // всё заполнено — глазок распахивается и смотрит на кнопку, кнопка вспыхивает (один раз)
@@ -2257,12 +2268,13 @@ function sumHtml() {
   const s = state.service; if (!s) return '';
   const when = `<span class="when">${state.date ? fmtShort(state.date) + (state.time ? `, ${state.time}–${toHHMM(toMin(state.time) + s.duration)}` : ' · выберите время') : 'выберите день'}</span>`;
   const pk = perkFor(), g = state.perk && state.perk.key === perkKey() && state.perk.gift && !state.perk.gift.error ? state.perk.gift : null;
-  const base = svcPrice(s), cost = pk ? pk.price : base;
+  const fee = feeOf(state.date), base = svcPrice(s) + fee, cost = (pk ? pk.price + fee : base);
   if (g && g.service) { const rest = Math.max(0, base - svcPrice(one(g.service))); return `<s>${money(base)}</s> <span class="pr">${money(rest)}</span> ${rest ? 'доплата' : 'по сертификату'}${when}`; }
   if (g && g.amount && cost) {
     const pay = Math.max(0, cost - g.balance);
     return `<s>${money(cost)}</s> <span class="pr">${money(pay)}</span> ${pay ? 'доплата' : 'по сертификату'}${when}`;
   }
+  if (fee && base > fee) return (pk ? `<s>${money(pk.base + fee)}</s> ` : '') + `<span class="pr">${money(cost)}</span> <small>(+${money(fee)})</small>` + when;
   return (pk ? `<s>${money(pk.base)}</s> <span class="pr">${money(pk.price)}</span>` : s.price ? `<span class="pr">${esc(s.price)}</span>` : '') + when;
 }
 // день рождения: ДД.ММ
@@ -2608,7 +2620,8 @@ function ticketHtml(b) {
         <div><div class="k">Когда</div><div class="big">${esc(fmtDay(b.date))}</div><div style="font:500 20px var(--display);color:var(--pink-2)">${b.time} – ${end}</div></div>
         <hr>
         <div class="row"><span class="k">Процедура</span><span class="v">${esc(b.service)}</span></div>
-        ${price ? `<div class="row"><span class="k">Стоимость</span><span class="v">${b.discount || (b.wheel?.prize && b.base_price > b.price) ? `<s>${money(b.base_price)}</s> ` : ''}${esc(price)}${b.discount ? ` <span class="disc">−${b.discount}%</span>` : ''}</span></div>` : ''}
+        ${price ? `<div class="row"><span class="k">Стоимость</span><span class="v">${b.discount || (b.wheel?.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}${esc(price)}${b.discount ? ` <span class="disc">−${b.discount}%</span>` : ''}</span></div>` : ''}
+        ${b.fee ? `<div class="row"><span class="k">${location.pathname.includes('/kk/') ? 'Күнге үстеме' : 'Наценка за день'}</span><span class="v">+${money(b.fee)} · ${location.pathname.includes('/kk/') ? 'бағаға кірді' : 'уже в стоимости'}</span></div>` : ''}
         ${b.wheel?.prize && !['orphan', 'void'].includes(b.wheel.st) ? `<div class="row"><span class="k">${wT('Подарок', 'Сыйлық')}</span><span class="v">🎡 ${esc(wFull(b.wheel.prize))}</span></div>` : ''}
         ${b.discount && b.discount_why ? `<div class="row"><span class="k">Скидка</span><span class="v">${esc(b.discount_why.replace(' (по документу)', ''))}</span></div>` : ''}
         ${b.discount_kind === 'birthday' ? `<div class="doc">🪪 Возьмите удостоверение или паспорт — скидка ко дню рождения по документу</div>` : ''}
@@ -3061,7 +3074,7 @@ async function manage(token) {
       const off = (state.cfg.daysOff.includes(d.getDay()) && !isExtra(key)) || (state.cfg.closed || []).includes(key);
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'day' + ([0, 6].includes(d.getDay()) ? ' we' : ''); btn.disabled = off;
       btn.dataset.key = key;
-      btn.innerHTML = `<span class="wd">${i === 0 ? 'Сег' : i === 1 ? 'Завт' : d.toLocaleDateString('ru-RU', { weekday: 'short' })}</span><span class="dn">${d.getDate()}</span><span class="mo">${d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '')}</span>`;
+      btn.innerHTML = `<span class="wd">${i === 0 ? 'Сег' : i === 1 ? 'Завт' : d.toLocaleDateString('ru-RU', { weekday: 'short' })}</span><span class="dn">${d.getDate()}</span><span class="mo">${d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '')}</span>${off ? '' : feeTag(key)}`;
       btn.setAttribute('aria-pressed', 'false');
       btn.onclick = () => {
         sel.date = key; sel.time = null; curDay = btn;
@@ -3887,7 +3900,7 @@ function wWonHtml(b, fresh) {
   const w = b.wheel, p = w.prize, c = w.cert, dead = ['orphan', 'void'].includes(w.st);
   const note = w.st === 'orphan' ? wT('Запись отменена — выигрыш сохранён и сам применится к вашей следующей записи.', 'Жазылу тоқтатылды — ұтыс сақталды, келесі жазылуыңызға өзі қосылады.')
     : w.st === 'void' ? wT('Визит не состоялся — этот подарок сгорел.', 'Келу болмады — бұл сыйлық күйді.') : '';
-  const pay = !dead && (p.pct || p.off) && b.base_price > b.price ? `<span class="wpay">${wT('К оплате', 'Төлеуге')}: <s>${money(b.base_price)}</s> <b>${money(b.price)}</b></span>` : '';
+  const pay = !dead && (p.pct || p.off) && b.base_price + (b.fee || 0) > b.price ? `<span class="wpay">${wT('К оплате', 'Төлеуге')}: <s>${money(b.base_price + (b.fee || 0))}</s> <b>${money(b.price)}</b></span>` : '';
   const cert = !p.svc || dead ? '' : c ? `<span class="wcert">🎁 ${wT('Сертификат', 'Сертификат')} <b>${esc(c.code)}</b> — ${c.used ? wT('использован', 'пайдаланылды') : wT(`действует до ${esc(fmtShort(c.expires))}`, `${esc(fmtShort(c.expires))} дейін жарамды`)}${c.url && !c.used ? ` · <a href="${esc(c.url)}">${wT('открыть', 'ашу')}</a>` : ''}</span>`
     : `<span class="wcert">🎁 ${wT(`Сертификат на «${esc(p.svc)}» придёт после визита — действует ${w.months} мес.`, `«${esc(p.svc)}» сертификаты келгеннен кейін келеді — ${w.months} ай жарамды.`)}</span>`;
   return `<div class="wwon${fresh ? ' fresh' : ''}${dead ? ' dead' : ''}" id="wWon"><span class="wi" aria-hidden="true">🎡</span><div>

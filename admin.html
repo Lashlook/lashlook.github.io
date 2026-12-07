@@ -640,6 +640,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           Добавить запись</button>
         <button class="btn ghost" id="manBtn" type="button">🕐 Открыть окошко</button>
+        <button class="btn ghost" id="feeBtn" type="button">💸 Наценка на день</button>
       </div>
     </header>
 
@@ -893,6 +894,23 @@ dialog { overflow: auto; overscroll-behavior: contain; }
     <div class="err" id="manErr"></div>
     <button class="btn shine" type="submit" id="manAdd">Открыть это время</button>
     <div class="man-list" id="manList"></div>
+    <div class="modal-foot"><button class="btn ghost" type="button" data-close>Готово</button></div>
+  </form>
+</dialog>
+
+<!-- Наценка на день: вышла в свой отдых за доплату -->
+<dialog id="dlgFee">
+  <form class="modal" id="feeForm" novalidate>
+    <h3><span>доплата за выход</span>Наценка на день</h3>
+    <p style="margin:0;color:var(--muted)">Собралась отдыхать, но выйдешь, если доплатят? Поставь наценку — к каждой записи с сайта на этот день прибавится эта сумма. Клиентки видят её на дне и в цене. Уже сделанные записи не меняются.</p>
+    <div class="row2">
+      <label for="feeDate">День<input id="feeDate" type="date" required></label>
+      <label for="feeSum">Наценка, ₸<input id="feeSum" type="number" inputmode="numeric" min="0" max="50000" step="500" placeholder="2000" required></label>
+    </div>
+    <div class="chips" id="feeQuick"><button type="button" class="chip" data-fs="1000">+1 000</button><button type="button" class="chip" data-fs="2000">+2 000</button><button type="button" class="chip" data-fs="3000">+3 000</button><button type="button" class="chip" data-fs="5000">+5 000</button></div>
+    <div class="err" id="feeErr"></div>
+    <button class="btn shine" type="submit">Поставить наценку</button>
+    <div class="man-list" id="feeList"></div>
     <div class="modal-foot"><button class="btn ghost" type="button" data-close>Готово</button></div>
   </form>
 </dialog>
@@ -1217,7 +1235,7 @@ function bookingRow(b, nowKey, nowMin) {
       <div class="bk-time"><b>${b.time}</b><span>до ${end}</span></div>
       <div class="bk-main">
         <div class="bk-name"><span>${esc(b.name)}</span><span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.chan ? `<span class="pill muted" title="Откуда клиентка">📍 ${esc(chanName(b.chan))}</span>` : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
-        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price > b.price) ? `<s>${money(b.base_price)}</s> ` : ''}${esc(priceOf(b))}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
+        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}${esc(priceOf(b))}${b.fee ? ` · 💸 +${money(b.fee)} за день` : ''}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
         ${b.discount_kind === 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<div class="bk-doc">🪪 Скидка на ДР — попросите показать документ с датой рождения <button class="mini bad" type="button" data-nodisc="${b.id}">Нет документа — убрать скидку</button></div>` : ''}
         ${b.discount && b.discount_kind !== 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<button class="linkish" type="button" data-nodisc="${b.id}">убрать скидку</button>` : ''}
         ${b.gift ? `<div class="bk-gift">🎁 Сертификат ${esc(b.giftFmt)}${!b.giftAmount ? (b.giftService ? ' — ' + esc(b.giftService) : '') : b.status === 'came' ? ` · списано ${money(b.giftCharge)}, осталось ${money(b.giftBalance)}` : ` · на нём ${money(b.giftBalance)} → спишется ${money(b.giftCharge)}${b.price > b.giftCharge ? `, доплата ${money(b.price - b.giftCharge)}` : ''}`}</div>` : ''}
@@ -2104,6 +2122,37 @@ $('manList').onclick = async e => {
   const b = e.target.closest('[data-md]'); if (!b) return;
   try { await api('/api/admin/manual', { method: 'POST', body: JSON.stringify({ date: b.dataset.md, time: b.dataset.mt, del: true }) }); toast('Окошко убрано'); drawManual(); load.sig = ''; load(); }
   catch (err) { $('manErr').textContent = err.message; }
+};
+
+// ---------- Наценка на день ----------
+const dlgF = $('dlgFee'), fmtT = n => Number(n).toLocaleString('ru-RU') + ' ₸';
+async function drawFees() {
+  try {
+    const r = await api('/api/admin/fees');
+    $('feeList').innerHTML = r.items.length ? '<div class="chips-hint">Дни с наценкой (нажмите, чтобы убрать):</div><div class="man-day"><div class="chips">' + r.items.map(x =>
+      `<button type="button" class="chip" data-fd="${x.date}" title="Убрать наценку">${esc(dayLong(x.date))} · +${fmtT(x.fee)}${x.booked ? ` · записей ${x.booked}` : ''}<i>×</i></button>`).join('') + '</div></div>' : '';
+  } catch (err) { $('feeErr').textContent = err.message; }
+}
+$('feeBtn').onclick = () => {
+  const t = new Date(); $('feeErr').textContent = '';
+  $('feeDate').min = ymd(t); if (!$('feeDate').value || $('feeDate').value < ymd(t)) $('feeDate').value = ymd(t);
+  drawFees(); dlgF.showModal();
+};
+$('feeQuick').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) $('feeSum').value = b.dataset.fs; };
+$('feeForm').onsubmit = async e => {
+  e.preventDefault(); $('feeErr').textContent = '';
+  const date = $('feeDate').value, fee = Number($('feeSum').value);
+  if (!date) { $('feeErr').textContent = 'Выберите день'; return; }
+  if (!(fee > 0)) { $('feeErr').textContent = 'Впишите сумму, например 2000'; return; }
+  try {
+    await api('/api/admin/fees', { method: 'POST', body: JSON.stringify({ date, fee }) });
+    toast(`${dayLong(date)}: +${fmtT(fee)} к цене — уже на сайте`); $('feeSum').value = ''; drawFees();
+  } catch (err) { $('feeErr').textContent = err.message; }
+};
+$('feeList').onclick = async e => {
+  const b = e.target.closest('[data-fd]'); if (!b) return;
+  try { await api('/api/admin/fees', { method: 'POST', body: JSON.stringify({ date: b.dataset.fd, fee: 0 }) }); toast('Наценка убрана'); drawFees(); }
+  catch (err) { $('feeErr').textContent = err.message; }
 };
 
 $('hSave').onclick = async () => {
