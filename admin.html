@@ -1338,12 +1338,18 @@ $('days').addEventListener('click', async e => {
   if (t.dataset.wdone) { try { await api('/api/admin/waitlist/' + t.dataset.wdone, { method: 'DELETE' }); toast('Убрано из листа ожидания'); } catch (err) { toast(err.message, 'bad'); } load.sig = ''; load(); return; }
   if (t.dataset.break) return openBlock(t.dataset.break);
   if (t.dataset.closeDay) {
+    if (!confirm('Закрыть этот день для онлайн-записи?\nУже записанные клиентки останутся — их нужно предупредить самой.')) return;
     try { await api('/api/admin/blocks', { method: 'POST', body: JSON.stringify({ date: t.dataset.closeDay, allDay: true }) }); toast('День закрыт для записи'); load.sig = ''; load(); } catch (err) { toast(err.message, 'bad'); }
     return;
   }
   if (t.dataset.unblock) { try { await api('/api/admin/blocks/' + t.dataset.unblock, { method: 'DELETE' }); toast('Время снова открыто'); } catch (err) { toast(err.message, 'bad'); } load.sig = ''; load(); return; }
   if (t.dataset.st) {
-    try { await api(`/api/admin/bookings/${t.dataset.id}/status`, { method: 'POST', body: JSON.stringify({ status: t.dataset.st }) }); toast('Статус: ' + ST[t.dataset.st]); load.sig = ''; load(); } catch (err) { toast(err.message, 'bad'); }
+    const setSt = force => api(`/api/admin/bookings/${t.dataset.id}/status`, { method: 'POST', body: JSON.stringify({ status: t.dataset.st, force }) });
+    try {
+      try { await setSt(false); }
+      catch (err) { if (err.status !== 409 || !err.data?.conflict || !confirm(err.message + '\n\nВсё равно вернуть запись?')) throw err; await setSt(true); }
+      toast('Статус: ' + ST[t.dataset.st]); load.sig = ''; load();
+    } catch (err) { toast(err.message, 'bad'); }
     return;
   }
   if (t.dataset.del) {
@@ -2145,8 +2151,9 @@ $('feeForm').onsubmit = async e => {
   if (!date) { $('feeErr').textContent = 'Выберите день'; return; }
   if (!(fee > 0)) { $('feeErr').textContent = 'Впишите сумму, например 2000'; return; }
   try {
-    await api('/api/admin/fees', { method: 'POST', body: JSON.stringify({ date, fee }) });
-    toast(`${dayLong(date)}: +${fmtT(fee)} к цене — уже на сайте`); $('feeSum').value = ''; drawFees();
+    const r = await api('/api/admin/fees', { method: 'POST', body: JSON.stringify({ date, fee }) });
+    if (r.warn) $('feeErr').textContent = '⚠ ' + r.warn; else toast(`${dayLong(date)}: +${fmtT(fee)} к цене — уже на сайте`);
+    $('feeSum').value = ''; drawFees();
   } catch (err) { $('feeErr').textContent = err.message; }
 };
 $('feeList').onclick = async e => {
@@ -2263,7 +2270,7 @@ $('restartBtn').onclick = async () => {
 // даже если в сообщение попадёт чужой текст, он не превратится в код на странице.
 const tgHtml = t => String(t ?? '').replace(/<(?!\/?(?:b|i|u|s|code|pre)>)/g, '&lt;').replace(/\n/g, '<br>');
 let feedLast = Number(store.get('feedSeen') || 0), feedMax = 0, feedTimer = null;
-const FEED_ICON = t => /Чек по заявке/.test(t) ? '🧾' : /Заявка на сертификат|сертификат|Сертификат/.test(t) ? '🎁' : /Новая запись/.test(t) ? '🆕' : /отменил|удалена|отменена/.test(t) ? '❌' : /подтвердила/.test(t) ? '✅' : /перенесла/.test(t) ? '🔁' : /отзыв/i.test(t) ? '💌' : /коррекц/i.test(t) ? '✨' : /ожидани|Освободил|Открылось/.test(t) ? '⏳' : /Напомни/.test(t) ? '🔔' : /не подтвердила/.test(t) ? '⏰' : /Отметь/.test(t) ? '📝' : '💬';
+const FEED_ICON = t => /Чек по заявке/.test(t) ? '🧾' : /Заявка на сертификат|сертификат|Сертификат/.test(t) ? '🎁' : /Новая запись/.test(t) ? '🆕' : /отменил|удалена|отменена/.test(t) ? '❌' : /не подтвердила/.test(t) ? '⏰' : /подтвердила/.test(t) ? '✅' : /перенесла/.test(t) ? '🔁' : /отзыв/i.test(t) ? '💌' : /коррекц/i.test(t) ? '✨' : /ожидани|Освободил|Открылось/.test(t) ? '⏳' : /Напомни/.test(t) ? '🔔' : /не подтвердила/.test(t) ? '⏰' : /Отметь/.test(t) ? '📝' : '💬';
 function feedTime(ts) {
   const d = new Date(ts.replace(' ', 'T')), today = ymd(new Date()), k = ymd(d);
   const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;

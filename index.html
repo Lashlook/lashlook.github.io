@@ -2055,8 +2055,8 @@ function localSlots(date, duration) {
 const feeOf = key => (key && (state.cfg?.fees?.[key] || offBusy?.days?.[key]?.f)) || 0;
 const feeTag = key => feeOf(key) ? `<span class="fee">+${(feeOf(key) / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}к</span>` : '';
 const feeText = key => location.pathname.includes('/kk/')
-  ? `Бұл күні шебер демалыс күні шығады — бағаға <b>+${money(feeOf(key))}</b> қосылады.`
-  : `В этот день мастер выходит в свой выходной — к стоимости <b>+${money(feeOf(key))}</b>.`;
+  ? `Бұл күні шебер демалыс күні жұмыс істейді — бағаға <b>+${money(feeOf(key))}</b> қосылады.`
+  : `В этот день мастер работает в свой выходной — к стоимости <b>+${money(feeOf(key))}</b>.`;
 const extraDays = () => state.cfg?.extra || Object.keys(offBusy?.days || {}).filter(k => offBusy.days[k].t?.length);
 const isExtra = key => extraDays().includes(key);
 // сколько дней показывать: обычная запись или до последнего открытого вручную окошка
@@ -2095,7 +2095,7 @@ function waitBlock() {
     try {
       await api('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: ph, service: state.service.name, date: state.date, part: state.part, comment: $('comment').value }) });
       TR.ev('waitlist', state.service.name + '|' + state.date);
-      el.innerHTML = `<div class="notice"><div class="ic">⏳</div><div><b>Вы в листе ожидания на ${esc(fmtDay(state.date).toLowerCase())}.</b> Если освободится время, мастер напишет вам в WhatsApp.</div></div>`;
+      el.innerHTML = `<div class="notice"><div class="ic">⏳</div><div><b>Вы в листе ожидания на ${esc(((d) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ` (${WD_SHORT[d.getDay()]})`)(new Date(state.date + 'T00:00')))}.</b> Если освободится время, мастер напишет вам в WhatsApp.</div></div>`;
     } catch (err) { msg.textContent = err instanceof TypeError ? 'Нет связи — напишите мастеру в WhatsApp' : err.message; }
   };
   return el;
@@ -2126,20 +2126,26 @@ function sendWhatsApp() {
 }
 
 // ---------- Телефон ----------
+// цифры номера (11, с ведущей 7). «+7» в начале поля — это префикс; после него набрали «8 701…» или вставили «7 701…» целиком —
+// лишнюю первую цифру убираем (коды казахстанских номеров начинаются с 7, на 8 — никогда)
+function phoneDigits(v) {
+  v = String(v || '').trim();
+  let r = (/^\+7/.test(v) ? v.slice(2) : v).replace(/\D/g, '');
+  if (r[0] === '8') r = r.slice(1);
+  else if (r.length >= 11 && r[0] === '7' && !v.includes('(')) r = r.slice(1); // уже отформатированный номер + лишняя цифра в конце — не сдвигаем
+  return r ? '7' + r.slice(0, 10) : '';
+}
+const phoneFmt = d => { const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
+  return '+7' + (p[0] ? ` (${p[0]}` : ' ') + (p[0].length === 3 ? ')' : '') + (p[1] ? ` ${p[1]}` : '') + (p[2] ? `-${p[2]}` : '') + (p[3] ? `-${p[3]}` : ''); };
 const phone = $('phone');
 phone.addEventListener('focus', () => { if (!phone.value) phone.value = '+7 '; });
 phone.addEventListener('blur', () => { if (phone.value.trim() === '+7') phone.value = ''; });
 phone.addEventListener('input', e => {
-  let d = phone.value.replace(/\D/g, '');
-  if (d.length === 10 && !phone.value.trim().startsWith('+')) d = '7' + d; // вставили «777 123 45 67» без +7
-  if (d[0] === '8') d = '7' + d.slice(1);
-  if (d && d[0] !== '7') d = '7' + d;
-  d = d.slice(0, 11);
+  let d = phoneDigits(phone.value);
   // стёрли скобку/дефис/пробел — стираем и цифру перед ним
   if (e.inputType?.startsWith('delete') && d.length === (phone._n || 0) && d.length > 1) d = d.slice(0, -1);
   phone._n = d.length;
-  const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
-  phone.value = !d ? '+7 ' : '+7' + (p[0] ? ` (${p[0]}` : ' ') + (p[0].length === 3 ? ')' : '') + (p[1] ? ` ${p[1]}` : '') + (p[2] ? `-${p[2]}` : '') + (p[3] ? `-${p[3]}` : '');
+  phone.value = !d ? '+7 ' : phoneFmt(d);
   update();
 });
 $('name').addEventListener('input', update);
@@ -2171,6 +2177,7 @@ function update() {
   $('sumList').innerHTML = s.parts ? s.parts.map(x => esc(x.name)).join('<br>') : '';
   $('sumMain').textContent = s.parts ? `${s.parts.length} ${s.parts.length < 5 ? 'процедуры' : 'процедур'} · ${dur(s.duration)}` : s.name;
   $('sumSub').innerHTML = sumHtml(); bumpPrice();
+  if (!state.date && /Сначала выберите процедуру/.test($('slots').textContent)) $('slots').innerHTML = '<p class="empty">Выберите день</p>';
   $('feeNote').innerHTML = feeOf(state.date) ? `<div class="notice soft fee-note"><div class="ic">💸</div><div>${feeText(state.date)}</div></div>` : '';
   const ok = !!(state.date && state.time && $('name').value.trim() && phone.value.replace(/\D/g, '').length === 11);
   if (!state.sending) $('submit').disabled = !ok;
@@ -2206,6 +2213,7 @@ function refreshPerks() {
       const r = await api('/api/perks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         ref: state.ref, phone: ph.length === 11 ? phone.value : '', service: state.service?.name || '', date: state.date || '', birthday: $('bday').value, gift: $('gift').value, dev: wDev() }) });
       if (seq !== perkSeq) return;
+      if (state.hardBlock && state.hardBlock.key === key) Object.assign(r, { blocked: true, why: state.hardBlock.why }); // сервер уже отказал в записи — поздний ответ проверки не возвращает кнопку «Записаться»
       state.perk = { ...r, key }; renderPerk();
     } catch {}
   }, 380);
@@ -2213,8 +2221,10 @@ function refreshPerks() {
 // предоплата к праздникам: сумма на выбранную дату (сервер уточняет по номеру — «только новые клиентки»)
 function ppAmount(p = state.perk) {
   const c = state.cfg?.prepay, d = state.date;
-  if (!c || !d || d < c.from || d > c.to || perkFor()?.price === 0) return 0;
-  const a = p && p.key === perkKey() && 'prepay' in p ? p.prepay : c.amount, price = perkFor()?.price ?? svcPrice(state.service);
+  if (!c || !d || d < c.from || d > c.to || perkFor()?.price === 0 || (p?.gift && !p.gift.error && p.gift.service)) return 0; // процедура по сертификату — без предоплаты
+  const a = p && p.key === perkKey() && 'prepay' in p ? p.prepay : c.amount;
+  let price = (perkFor()?.price ?? svcPrice(state.service)) + feeOf(d);
+  if (p?.gift && !p.gift.error && p.gift.amount) { price = Math.max(0, price - p.gift.balance); if (!price) return 0; } // сертификат на сумму покрывает часть — предоплата только с доплаты
   return price ? Math.min(a, price) : a;
 }
 function ppNote(p) {
@@ -2226,7 +2236,7 @@ function renderPerk() {
   const p = state.perk || {}, box = $('perkBox');
   state.blocked = !!p.blocked;
   if (p.blocked) {
-    box.innerHTML = `<div class="notice"><div class="ic">💬</div><div><b>Для этого номера запись — через мастера.</b> Напишите в WhatsApp, она подберёт удобное время.
+    box.innerHTML = `<div class="notice"><div class="ic">💬</div><div><b>${esc(p.why || 'Для этого номера запись — через мастера.')}</b> Напишите в WhatsApp, она подберёт удобное время.
       <div class="cta-row" style="margin-top:10px"><button type="button" class="btn sm" id="blockedWa">Написать в WhatsApp</button></div></div></div>`;
     $('blockedWa').onclick = () => { if (state.service && state.date && state.time) sendWhatsApp(); else { TR.ev('wa', 'blocked'); TR.flush(true); location.href = `https://wa.me/${waNum()}`; } };
     $('submit').textContent = 'Написать в WhatsApp';
@@ -2242,8 +2252,8 @@ function renderPerk() {
   if (!normCode($('gift').value)) { gm.textContent = ''; gm.className = 'fmsg'; }
   else if (p.gift?.error) { gm.textContent = (p.gift.mismatch ? '⚠ ' : '') + p.gift.error; gm.className = 'fmsg bad'; }
   else if (p.gift) {
-    const g = p.gift, cost = perkFor()?.price ?? svcPrice(state.service);
-    const rest = !g.amount && state.service ? Math.max(0, svcPrice(state.service) - svcPrice(one(g.service))) : 0;
+    const g = p.gift, cost = (perkFor()?.price ?? svcPrice(state.service)) + feeOf(state.date); // с наценкой дня — как посчитает сервер
+    const rest = !g.amount && state.service ? Math.max(0, svcPrice(state.service) - svcPrice(one(g.service))) + feeOf(state.date) : 0;
     gm.textContent = !g.amount ? `✓ Сертификат ${g.code} на «${g.service}» — эта процедура уже оплачена 💗${rest ? ` Остальное — ${money(rest)} на месте` : ''}`
       : `✓ Сертификат ${g.code}: на нём ${money(g.balance)}${g.balance < g.amount ? ' (из ' + money(g.amount) + ')' : ''}` +
         (cost ? (cost > g.balance ? ` — спишется всё, доплата ${money(cost - g.balance)} на месте` : ` — спишется ${money(cost)}, останется ${money(g.balance - cost)} на следующий раз`) : '');
@@ -2274,7 +2284,8 @@ function sumHtml() {
     const pay = Math.max(0, cost - g.balance);
     return `<s>${money(cost)}</s> <span class="pr">${money(pay)}</span> ${pay ? 'доплата' : 'по сертификату'}${when}`;
   }
-  if (fee && base > fee) return (pk ? `<s>${money(pk.base + fee)}</s> ` : '') + `<span class="pr">${money(cost)}</span> <small>(+${money(fee)})</small>` + when;
+  if (fee && !svcPrice(s)) return `<small>+${money(fee)} за день</small>` + when;
+  if (fee) return (pk ? `<s>${money(pk.base + fee)}</s> ` : '') + `<span class="pr">${money(cost)}</span> <small>(+${money(fee)})</small>` + when;
   return (pk ? `<s>${money(pk.base)}</s> <span class="pr">${money(pk.price)}</span>` : s.price ? `<span class="pr">${esc(s.price)}</span>` : '') + when;
 }
 // день рождения: ДД.ММ
@@ -2514,7 +2525,7 @@ $('form').addEventListener('submit', async e => {
   } catch (err) {
     state.sending = false;
     TR.ev('fail', err instanceof TypeError ? 'net' : err.field === 'gift' ? 'gift' : String(err.status || 'err'));
-    if (err.status === 403 || err.blocked) { state.perk = { blocked: true, key: perkKey() }; renderPerk(); btn.textContent = 'Написать в WhatsApp'; btn.disabled = false; $('msg').textContent = err.message; return; }
+    if (err.status === 403 || err.blocked) { state.hardBlock = { key: perkKey(), why: err.status === 403 ? '' : err.message }; state.perk = { blocked: true, why: state.hardBlock.why, key: perkKey() }; renderPerk(); btn.textContent = 'Написать в WhatsApp'; btn.disabled = false; $('msg').textContent = err.message; return; }
     if (err.field === 'gift') { $('giftMsg').textContent = err.message; $('giftMsg').className = 'fmsg bad'; }
     if (err.status === 409) { state.time = null; loadSlots(); }
     if (err instanceof TypeError) { goOffline(); btn.textContent = 'Отправить в WhatsApp'; update(); $('msg').textContent = 'Сервер записи недоступен — отправьте заявку мастеру в WhatsApp, это займёт секунду'; return; }
@@ -2649,7 +2660,7 @@ function loyaltyHtml(b) {
     </div>`;
 }
 function refHtml(b) {
-  const R = b.ref; if (!R) return '';
+  const R = b.ref; if (!R || b.status === 'cancelled') return '';
   const url = R.url || (location.origin + location.pathname + '?r=' + R.code);
   const text = `Записывайся к моему мастеру по ресницам и бровям 💗 По этой ссылке скидка ${R.friendPct}% на первый визит: ${url}`;
   return `<div class="refbox" id="ref">
@@ -2666,7 +2677,7 @@ function ppHtml(b) {
   if (p.st === 'paid') return `<div class="notice soft pp"><div class="ic">💳</div><div><b>Предоплата ${money(p.amount)} получена</b> — спасибо! На месте останется ${money(Math.max(0, (b.price || 0) - p.amount))}.</div></div>`;
   return `<div class="notice pp" data-pp="${esc(b.token)}"><div class="ic">💳</div><div>
     <b>${p.st === 'receipt' ? 'Чек получен — мастер проверит перевод' : 'Внесите предоплату ' + money(p.amount)}</b>
-    ${p.st === 'receipt' ? `<br>Как только оплата придёт, запись подтвердится автоматически 💗` : `<br>Переведите <b>${money(p.amount)}</b> на Kaspi: <b class="pp-k">${esc(p.kaspi || 'номер уточнит мастер')}</b>. Она вычтется из стоимости процедуры. Затем прикрепите скриншот или PDF чека.`}
+    ${p.st === 'receipt' ? `<br>Как только оплата придёт, запись подтвердится автоматически 💗` : `<br>Переведите <b>${money(p.amount)}</b> на Kaspi: <b class="pp-k">${esc(p.kaspi || 'номер уточнит мастер')}</b>${/\.$/.test(p.kaspi || '') ? '' : '.'} Она вычтется из стоимости процедуры. Затем прикрепите скриншот или PDF чека.`}
     <div class="cta-row" style="margin-top:10px">${p.kaspi ? copyBtn(String(p.kaspi).replace(/\s*\(.*$/, '')).replace('Скопировать ссылку', 'Скопировать номер') : ''}
       <label class="btn sm pp-up"><input type="file" accept="image/*,application/pdf,.pdf" hidden data-pp-in>${p.st === 'receipt' ? 'Заменить чек' : '🧾 Прикрепить чек'}</label></div>
     <div class="fmsg" data-pp-msg role="status"></div></div></div>`;
@@ -2684,7 +2695,7 @@ document.addEventListener('change', async e => {
   } catch (err) { msg.className = 'fmsg bad'; msg.textContent = err instanceof TypeError ? 'Нет связи — попробуйте ещё раз или отправьте чек мастеру в WhatsApp' : err.message; inp.value = ''; }
 });
 function careHtml(b, open) {
-  if (!b.aftercare) return '';
+  if (!b.aftercare || ['cancelled', 'noshow'].includes(b.status)) return '';
   return `<details class="care"${open ? ' open' : ''}><summary>💗 Памятка: уход после процедуры</summary><ul>${b.aftercare.split('\n').filter(Boolean).map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) navigator.share({ text: b.dataset.share }).catch(() => {}); });
@@ -3038,8 +3049,13 @@ async function manage(token) {
     const sel = { service: b.service, date: null, time: null };
     const wish0 = JSON.stringify({ effect: '', curl: '', length: '', color: '', ...(b.wish || {}) });
     state.wish = JSON.parse(wish0); state.sel = picked.slice();
-    const sumLine = () => { const v = findSvc(sel.service); $('mSvcSum').textContent = v ? `${dur(v.duration)}${v.price ? ' · ' + v.price : ''}` : ''; };
+    // цена с наценкой дня: при переносе — наценка нового дня (сервер посчитает так же)
+    const sumLine = () => { const v = findSvc(sel.service); if (!v) { $('mSvcSum').textContent = ''; return; }
+      const nf = sel.date && sel.date !== b.date ? feeOf(sel.date) : (b.fee || 0), was = b.fee || 0;
+      $('mSvcSum').textContent = `${dur(v.duration)}${v.price || nf ? ' · ' + money(svcPrice(v) + nf) : ''}${nf ? ` (с наценкой за день +${money(nf)})` : ''}` +
+        (nf !== was ? (nf > was ? ' — в этот день мастер работает в свой выходной, цена выше' : ' — наценка за день снимется') : ''); };
     const upd = () => {
+      sumLine();
       const svcCh = partsOf(sel.service).sort().join(SEP) !== partsOf(b.service).sort().join(SEP) || JSON.stringify(state.wish) !== wish0, com = $('mCom').value.trim() !== (b.comment || '').trim();
       const go = $('mGo');
       if (sel.date && !sel.time) { go.disabled = true; go.textContent = 'Выберите время'; return; }
@@ -3113,7 +3129,7 @@ async function wlPage(tok) {
   const when = `${fmtShort(o.date)}, ${o.time}`;
   if (!o.free) { box.innerHTML = `<h2>Окошко<span class="script">уже забрали</span></h2><p class="lead">${esc(when)} — это время уже занято 😔 Вы остаётесь в листе ожидания: если освободится ещё, сразу пришлём уведомление.</p><a class="btn" href="./#book">Посмотреть другие окошки</a><a class="btn ghost" href="${wa}" target="_blank" rel="noopener">Написать мастеру</a>`; return; }
   box.innerHTML = `<h2>Освободилось<span class="script">ваше окошко</span></h2>
-    <div class="wl-card"><b>${esc(when)}</b><span>${esc(o.service)}${o.price ? ' · ' + money(o.price) : ''}</span><small>${o.name ? esc(o.name) + ', в' : 'В'}ы были в листе ожидания на этот день. Кто первая нажмёт — того и время 💗</small></div>
+    <div class="wl-card"><b>${esc(when)}</b><span>${esc(o.service)}${o.price ? ' · ' + money(o.price) : ''}${o.fee ? ` (с наценкой за день +${money(o.fee)})` : ''}</span><small>${o.name ? esc(o.name) + ', в' : 'В'}ы были в листе ожидания на этот день. Кто первая нажмёт — того и время 💗</small></div>
     <button type="button" class="btn" id="wlGo">Забрать окошко</button><p class="fmsg" id="wlMsg" role="status"></p>
     <a class="btn ghost" href="./#book">Нет, выберу другое время</a>`;
   $('wlGo').onclick = async () => {
@@ -3395,10 +3411,9 @@ function gsRender(step) {
       <div class="gs-err" id="gsErr"></div>
       <div class="gs-row"><button type="button" class="btn ghost" id="gsBack">Назад</button><button type="button" class="btn" id="gsSend">Перейти к оплате</button></div>`;
     const ph = $('gsPhone');
-    const mask = e => { let d = ph.value.replace(/\D/g, ''); if (d[0] === '8') d = '7' + d.slice(1); if (d && d[0] !== '7') d = '7' + d; d = d.slice(0, 11);
+    const mask = e => { let d = phoneDigits(ph.value);
       if (e?.inputType?.startsWith('delete') && d.length === (ph._n || 0) && d.length > 1) d = d.slice(0, -1); ph._n = d.length;
-      const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
-      ph.value = !d ? '' : '+7' + (p[0] ? ` (${p[0]}` : ' ') + (p[0].length === 3 ? ')' : '') + (p[1] ? ` ${p[1]}` : '') + (p[2] ? `-${p[2]}` : '') + (p[3] ? `-${p[3]}` : ''); };
+      ph.value = !d ? '' : phoneFmt(d); };
     ph.addEventListener('input', mask); ph.addEventListener('focus', () => { if (!ph.value) ph.value = '+7 '; });
     ph.value = gs.phone || me?.phone || ''; if (ph.value) mask();
     $('gsBack').onclick = () => gsRender(1);
@@ -3646,7 +3661,7 @@ const FAQ = [
   { q: 'Противопоказания', chip: 1, qk: 'Қарсы көрсетілімдер', ak: () => 'Процедураны <b>көздің қабынуы, конъюнктивит, арпа</b> кезінде, көзге жақында жасалған операциядан кейін, желімге қатты аллергия болса кейінге қалдырған дұрыс.<br>Жүктілік пен емізу — қатаң тыйым емес, бірақ гормондар кірпіктің сақталуына әсер етуі мүмкін. Күмәніңіз болса — <a href="#" data-faq-wa>шеберден сұраңыз</a>.', re: /противопок|нельзя|аллерг|беремен|кормлю|гв\b|конъюнктив|болит глаз|чувствит|химиотерап|қарсы көрсет|болмайды|аллерг|жүкті|емізу/i, a: () => 'Процедуру лучше перенести при <b>воспалении глаз, конъюнктивите, ячмене</b>, после недавних операций на глазах, при сильной аллергии на клей или составы.<br>Беременность и кормление — не строгий запрет, но гормоны могут влиять на носку. Если сомневаетесь — <a href="#" data-faq-wa>спросите мастера</a>, она подскажет.' },
   { q: 'Когда коррекция?', chip: 1, qk: 'Түзету қашан?', ak: () => 'Ұзартылған кірпік 3–5 аптаға сақталады, <b>түзетуді 3–4 аптадан кейін</b> жасаған дұрыс. Ламинация — 6–8 апта. Уақыты келгенде еске саламыз 💗', re: /коррекц|сколько держ|носк|держатся|продерж|как часто|түзету|қанша уақыт сақтал|ұсталады/i, a: () => 'Наращивание держится 3–5 недель, <b>коррекцию лучше делать через 3–4 недели</b>. Ламинирование — 6–8 недель. Мы напомним, когда будет пора 💗' },
   { q: 'Сколько длится?', qk: 'Қанша уақыт созылады?', re: /длит|долго|сколько времени|сколько час|по времени|ұзақтығы|созылады|неше сағат/i, a: () => state.cfg.services.map(s => `${esc(s.title || s.name)} — ${dur(s.duration)}`).join('<br>') },
-  { q: 'Как перенести или отменить?', chip: 1, qk: 'Қалай ауыстыру не тоқтату?', ak: () => 'Жазылуыңызды сілтеме бойынша ашыңыз (ол жазылғаннан кейінгі хабарламада не жоғарыдағы «Менің жазылуларым» бөлімінде) — онда <b>«Өзгерту»</b> және <b>«Тоқтату»</b> батырмалары бар. Келуге 2 сағаттан аз қалса — <a href="#" data-faq-wa>шеберге жазыңыз</a>.', re: /перенес|отмен|опозда|не успева|не смогу|изменить запис|ауыстыр|тоқтат|кешік|үлгермей/i, a: () => 'Откройте свою запись по ссылке (она есть в сообщении после записи или в «Мои записи» вверху) — там кнопки <b>«Изменить»</b> и <b>«Отменить»</b>. Если до визита меньше 2 часов — лучше <a href="#" data-faq-wa>напишите мастеру</a>.' },
+  { q: 'Как перенести или отменить?', chip: 1, qk: 'Қалай ауыстыру не тоқтату?', ak: () => 'Жазылуыңызды сілтеме бойынша ашыңыз (ол жазылғаннан кейінгі хабарламада не жоғарыдағы «Менің жазылуларым» бөлімінде) — онда <b>«Өзгерту»</b> және <b>«Тоқтату»</b> батырмалары бар. Келуге 2 сағаттан аз қалса — <a href="#" data-faq-wa>шеберге жазыңыз</a>.', re: /перенес|отмен|опозда|не успева|не смогу|изменить запис|ауыстыр|тоқтат|болдырма|бас тарт|кешік|үлгермей/i, a: () => 'Откройте свою запись по ссылке (она есть в сообщении после записи или в «Мои записи» вверху) — там кнопки <b>«Изменить»</b> и <b>«Отменить»</b>. Если до визита меньше 2 часов — лучше <a href="#" data-faq-wa>напишите мастеру</a>.' },
   { q: 'Как оплатить?', chip: 1, qk: 'Қалай төлеуге болады?', ak: () => 'Төлем — <b>процедурадан кейін орнында</b>' + (state.cfg.kaspi ? `, Kaspi-ге аударуға болады: ${esc(state.cfg.kaspi)}` : '') + '. Басқа тәсіл — <a href="#" data-faq-wa>шебермен нақтылаңыз</a>.' + (state.cfg.prepay ? ` Мереке күндері (${fmtShort(state.cfg.prepay.from).split(', ')[1]} – ${fmtShort(state.cfg.prepay.to).split(', ')[1]}) — ${money(state.cfg.prepay.amount)} алдын ала төлем, ол құннан шегеріледі.` : ''), re: /оплат|kaspi|каспи|налич|картой|перевод|предоплат|төле|каспи|қолма-қол/i, a: () => 'Оплата — <b>на месте после процедуры</b>' + (state.cfg.kaspi ? `, можно переводом на Kaspi: ${esc(state.cfg.kaspi)}` : '') + '. Другой способ — <a href="#" data-faq-wa>уточните у мастера</a>.' + (state.cfg.prepay ? ` На праздничные даты (${fmtShort(state.cfg.prepay.from).split(', ')[1]} – ${fmtShort(state.cfg.prepay.to).split(', ')[1]}) — предоплата ${money(state.cfg.prepay.amount)}, она вычитается из стоимости.` : '') },
   { q: 'Есть сертификаты?', qk: 'Сертификат бар ма?', ak: () => 'Иә! Сомаға не процедураға сыйлық сертификатын сайттың өзінде рәсімдеуге болады — төмендегі <a href="#giftSec" data-faq-close>«Сыйлық сертификаты»</a> бөлімі 🎁', re: /сертифик|подар|подруге|маме|сертификат|сыйлық|сыйға/i, a: () => 'Да! Подарочный сертификат на сумму или процедуру можно оформить прямо на сайте — блок <a href="#giftSec" data-faq-close>«Подарочный сертификат»</a> ниже 🎁' },
   { q: 'Какой изгиб выбрать?', qk: 'Қандай иілім таңдау керек?', ak: () => 'Өзіңіз таңдауыңыз міндетті емес — шебер көз пішініне қарай таңдайды. Қаласаңыз, жазылу формасында суреттері бар <b>«Кірпік мәліметтері»</b> бар. Салбыраған қабаққа L, LC, M иілімдері сай келеді.', re: /изгиб|эффект|длин|какие ресниц|лисий|кукольн|натурал|нависш|иілім|эффект|ұзындығ|салбыраған/i, a: () => 'Не обязательно выбирать самой — мастер подберёт по форме глаз. Если хочется — в форме записи есть <b>«Детали ресниц»</b> с картинками эффектов и изгибов. При нависшем веке подойдут изгибы L, LC, M.' },
@@ -3766,7 +3781,9 @@ function faqInit() {
     // самый точный ответ — у кого совпало больше текста; второй показываем, только если он почти так же точен
     const ranked = FAQ.map(f => { const e = exact(norm, f); return [f, Math.max(e, fuzzy(norm, f)), e]; }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
     let hit = f0 ? [f0] : ranked.filter((x, i, a) => (x[2] > 0 || x[1] >= 3) && (i === 0 || x[1] >= a[0][1] * .8)).map(x => x[0]);
-    if (hit.length > 1 && hit.some(f => f.q === 'Как перенести или отменить?')) hit = hit.filter(f => f.q !== 'Как записаться?');
+    // спросили про отмену/перенос — этот ответ главный, «Как записаться?» не нужен
+    const mv = FAQ.find(f => f.q === 'Как перенести или отменить?');
+    if (!f0 && ranked.some(x => x[0] === mv && x[2] > 0)) hit = [mv, ...hit.filter(f => f !== mv && f.q !== 'Как записаться?')];
     setTimeout(() => {
       if (hit.length) hit.slice(0, 2).forEach(f => say(A(f), 'bot'));
       else { // не поняли — не тупик: предлагаем самые похожие темы кнопками
@@ -4026,7 +4043,8 @@ function preNote() {
 function goOffline() {
   if (state.offline) return;
   state.offline = true;
-  loadBusy().then(() => { if (state.date && state.service) loadSlots(false); });
+  // по снимку занятости видно и окошки, открытые вручную, и наценки — перерисовываем дни
+  loadBusy().then(() => { try { renderDays(); } catch {} if (state.date && state.service) loadSlots(false); });
   $('submit').textContent = 'Отправить в WhatsApp';
   if (!document.getElementById('offNote')) {
     const n = document.createElement('div'); n.id = 'offNote'; n.className = 'notice';
