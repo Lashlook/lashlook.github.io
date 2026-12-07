@@ -743,6 +743,9 @@ dialog { overflow: auto; overscroll-behavior: contain; }
           <label for="sPpFrom">💳 Предоплата — с даты<input id="sPpFrom" type="date"></label>
           <label for="sPpTo">💳 Предоплата — по дату<input id="sPpTo" type="date"></label>
           <label for="sPpNew">💳 С кого брать<select id="sPpNew"><option value="0">Со всех</option><option value="1">Только с новых клиенток</option></select></label>
+          <label for="sTfAmt">🌙 Наценка за раннее/позднее окошко, ₸ (0 — без наценки; клиентка видит её на времени и в цене)<input id="sTfAmt" type="number" min="0" max="50000" step="500" inputmode="numeric"></label>
+          <label for="sTfEarly">🌅 Раннее окошко — начало раньше<input id="sTfEarly" type="time"></label>
+          <label for="sTfLate">🌙 Позднее окошко — начало с<input id="sTfLate" type="time"></label>
         </div>
       </div>
       <div class="panel">
@@ -1235,7 +1238,7 @@ function bookingRow(b, nowKey, nowMin) {
       <div class="bk-time"><b>${b.time}</b><span>до ${end}</span></div>
       <div class="bk-main">
         <div class="bk-name"><span>${esc(b.name)}</span><span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.chan ? `<span class="pill muted" title="Откуда клиентка">📍 ${esc(chanName(b.chan))}</span>` : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
-        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}${esc(priceOf(b))}${b.fee ? ` · 💸 +${money(b.fee)} за день` : ''}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
+        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}${esc(priceOf(b))}${b.fee ? (b.fee - (b.tfee || 0) > 0 ? ` · 💸 +${money(b.fee - (b.tfee || 0))} за день` : '') + (b.tfee ? ` · 🌙 +${money(b.tfee)} за окошко` : '') : ''}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
         ${b.discount_kind === 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<div class="bk-doc">🪪 Скидка на ДР — попросите показать документ с датой рождения <button class="mini bad" type="button" data-nodisc="${b.id}">Нет документа — убрать скидку</button></div>` : ''}
         ${b.discount && b.discount_kind !== 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<button class="linkish" type="button" data-nodisc="${b.id}">убрать скидку</button>` : ''}
         ${b.gift ? `<div class="bk-gift">🎁 Сертификат ${esc(b.giftFmt)}${!b.giftAmount ? (b.giftService ? ' — ' + esc(b.giftService) : '') : b.status === 'came' ? ` · списано ${money(b.giftCharge)}, осталось ${money(b.giftBalance)}` : ` · на нём ${money(b.giftBalance)} → спишется ${money(b.giftCharge)}${b.price > b.giftCharge ? `, доплата ${money(b.price - b.giftCharge)}` : ''}`}</div>` : ''}
@@ -2348,7 +2351,7 @@ async function loadSettings() {
   try {
     setCfg = await api('/api/admin/settings');
     renderWeekEd();
-    $('sStep').value = String(setCfg.step || 30); $('sAhead').value = setCfg.daysAhead || 21; $('sUntil').value = setCfg.bookUntil || ''; $('sFrom').value = setCfg.bookFrom || ''; $('sSeason').value = setCfg.season === false ? '0' : '1'; $('sNy').value = setCfg.nyGift === false ? '0' : '1'; $('sNyRow').hidden = Date.now() >= Date.parse('2027-01-01T00:00:00+05:00'); { const pp = setCfg.prepay || {}; $('sPpAmt').value = pp.amount || ''; $('sPpFrom').value = pp.from || ''; $('sPpTo').value = pp.to || ''; $('sPpNew').value = pp.newOnly ? '1' : '0'; }
+    $('sStep').value = String(setCfg.step || 30); $('sAhead').value = setCfg.daysAhead || 21; $('sUntil').value = setCfg.bookUntil || ''; $('sFrom').value = setCfg.bookFrom || ''; $('sSeason').value = setCfg.season === false ? '0' : '1'; $('sNy').value = setCfg.nyGift === false ? '0' : '1'; $('sNyRow').hidden = Date.now() >= Date.parse('2027-01-01T00:00:00+05:00'); { const pp = setCfg.prepay || {}; $('sPpAmt').value = pp.amount || ''; $('sPpFrom').value = pp.from || ''; $('sPpTo').value = pp.to || ''; $('sPpNew').value = pp.newOnly ? '1' : '0'; } { const tf = setCfg.timeFee || {}; $('sTfAmt').value = tf.amount || ''; $('sTfEarly').value = tf.early || ''; $('sTfLate').value = tf.late || ''; }
     $('sMaster').value = setCfg.master || ''; $('sWa').value = setCfg.whatsapp ? fmtPhone(setCfg.whatsapp) : '';
     $('sRemind').value = setCfg.reminderTime || '19:00'; $('sReview').value = setCfg.reviewUrl || ''; $('sKaspi').value = setCfg.kaspi || '';
 
@@ -2429,7 +2432,7 @@ $('svcAdd').onclick = () => {
 $('setSave').onclick = async () => {
   $('setErr').textContent = '';
   const body = {
-    week: Object.fromEntries(Object.entries(weekState).map(([d, ws]) => [d, mergeWins(ws)])), step: Number($('sStep').value), daysAhead: Number($('sAhead').value), bookUntil: $('sUntil').value, bookFrom: $('sFrom').value, season: $('sSeason').value === '1', nyGift: $('sNy').value === '1', prepay: { amount: Number($('sPpAmt').value) || 0, from: $('sPpFrom').value, to: $('sPpTo').value, newOnly: $('sPpNew').value === '1' },
+    week: Object.fromEntries(Object.entries(weekState).map(([d, ws]) => [d, mergeWins(ws)])), step: Number($('sStep').value), daysAhead: Number($('sAhead').value), bookUntil: $('sUntil').value, bookFrom: $('sFrom').value, season: $('sSeason').value === '1', nyGift: $('sNy').value === '1', prepay: { amount: Number($('sPpAmt').value) || 0, from: $('sPpFrom').value, to: $('sPpTo').value, newOnly: $('sPpNew').value === '1' }, timeFee: { amount: Number($('sTfAmt').value) || 0, early: $('sTfEarly').value, late: $('sTfLate').value },
     master: $('sMaster').value, whatsapp: $('sWa').value, reminderTime: $('sRemind').value, reviewUrl: $('sReview').value, kaspi: $('sKaspi').value,
     services: readSvcEd(),
     wheel: wheelEdCollect(),
