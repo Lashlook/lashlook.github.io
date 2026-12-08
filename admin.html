@@ -1960,6 +1960,7 @@ function troubleHtml(r) {
     ${list('Не заполнили перед «Записаться»', r.stuck, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
     ${list('Ошибки, которые видели посетители', r.apiErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
     ${list('Ошибки в коде страницы', r.jsErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
+    ${r.jsFixed ? `<p class="note-s">✓ ${r.jsFixed} ${plural(r.jsFixed, ['ошибка', 'ошибки', 'ошибок'])} в коде — со старой версии сайта, после исправления их больше нет. Если ошибка вернётся — снова появится здесь.</p>` : ''}
     ${list('Много раз подряд жали', r.rage, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
     ${r.faqAsk?.total ? `<h3 style="margin-top:8px">Помощник не понял вопрос<small>Своих вопросов задали ${r.faqAsk.total}, без ответа — ${r.faqAsk.miss}. Цифры в тексте скрыты</small></h3>${r.faqMiss.length ? `<ul class="qlist">${r.faqMiss.map(x => `<li><span>«${esc(x.q)}»</span><small>${when(x.at)}</small></li>`).join('')}</ul>` : '<p class="note-s">Все вопросы помощник понял 💗</p>'}` : ''}
     ${list('В «Моей записи»', r.cab, x => `<li><span>${esc(CAB_NAMES[x.k] || x.k)}</span><small>${x.n} ${plural(x.n, ['раз', 'раза', 'раз'])}</small></li>`)}

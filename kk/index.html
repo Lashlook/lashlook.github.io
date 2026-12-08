@@ -2158,7 +2158,9 @@ const TR = (() => {
     }, true);
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
-    const jsErr = t => { if (jsN++ < 5) ev('jserr', String(t).slice(0, 110)); };
+    // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
+    const CODEV = 'd3d6a68d';
+    const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
     // «злые» клики: 3+ нажатия за секунду в одно место — ждёт, что это кнопка, или кнопка тормозит
