@@ -452,9 +452,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .tips { display: grid; gap: 8px; }
 .tip { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; }
 .tip i { font-style: normal; flex: none; }
-.tip.bad { border-color: rgba(255,90,90,.45); background: rgba(255,90,90,.07); }
-.tip.warn { border-color: rgba(216,181,122,.45); background: rgba(216,181,122,.07); }
-.tip.good { border-color: rgba(80,200,140,.4); background: rgba(80,200,140,.06); }
+.tip span { min-width: 0; overflow-wrap: anywhere; } /* длинная подсказка переносится, а не вылезает за панель */
+.tip.t-bad { border-color: rgba(255,90,90,.45); background: rgba(255,90,90,.07); }
+.tip.t-warn { border-color: rgba(216,181,122,.45); background: rgba(216,181,122,.07); }
+.tip.t-good { border-color: rgba(80,200,140,.4); background: rgba(80,200,140,.06); }
 .trb { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .trb div { padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .trb b { display: block; font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -1943,7 +1944,7 @@ function tipsHtml(r) {
   if (!r.tips?.length) return '';
   const IC = { bad: '🔴', warn: '🟡', good: '🟢' };
   return `<div class="panel"><h3>Что улучшить<small>Подсказки по цифрам за этот период: красное — теряем клиенток, жёлтое — стоит посмотреть, зелёное — работает</small></h3>
-    <div class="tips">${r.tips.map(t => `<div class="tip ${t.lvl}"><i>${IC[t.lvl] || '•'}</i><span>${esc(t.text)}</span></div>`).join('')}</div></div>`;
+    <div class="tips">${r.tips.map(t => `<div class="tip t-${t.lvl}"><i>${IC[t.lvl] || '•'}</i><span>${esc(t.text)}</span></div>`).join('')}</div></div>`;
 }
 // Где спотыкаются: ошибки, застревания, вопросы без ответа, на каком шаге уходят
 const LEFT_NAMES = { view: 'Посмотрели и ушли', service: 'После выбора процедуры', day: 'После выбора дня', time: 'После выбора времени', form: 'На форме (имя/телефон)', submit: 'После «Записаться»' };
