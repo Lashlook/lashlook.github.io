@@ -3688,7 +3688,8 @@ function xmasDecor() {
     b.innerHTML = XM.BALLS.map(([t, o, x, d]) => svg(t).replace('<svg ', `<svg class="xm-ball ${o}" style="left:${x};--d:${d}" `)).join(''); document.body.prepend(b); }
 }
 function seasonFx() {
-  const kind = seasonNow(); if (!kind || state.cfg?.season === false || document.getElementById('seasonFx')) return;
+  const kind = seasonNow(); if (!kind || state.cfg?.season === false) return;
+  if (document.getElementById('seasonFx')) { if (kind === 'winter') try { xmasDecor() } catch {} return; } // уже идёт (запущен до ответа сервера) — только докинуть украшения
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.dataset.season = kind;
   if (kind === 'winter') { // гирлянда под шапкой
@@ -4147,12 +4148,14 @@ function goOffline() {
 // ---------- Старт ----------
 (async function init() {
   const params = new URLSearchParams(location.search);
+  // снег и украшения — сразу, не ждём сервер (туннель бывает медленным); выключены в настройках — уберём после ответа
+  try { if (JSON.parse(document.getElementById('cfgData')?.textContent || 'null')?.season !== false) seasonFx(); } catch {}
   try {
     if (location.hostname.endsWith('github.io')) {
       const c = await fetch('config.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
       API = c.api;
     }
-    state.cfg = await api('/api/config');
+    state.cfg = await api('/api/config', { signal: AbortSignal.timeout?.(10000) }); // сервер молчит 10 с — не висим, уходим в запись через WhatsApp
     try { const nv = performance.getEntriesByType('navigation')[0]; TR.ev('perf', Math.round(nv?.domContentLoadedEventEnd || 0) + '|' + Math.round(performance.now())); } catch {}
     TR.resend(); // события, отложенные в прошлый раз без связи
     if (params.get('me')) {
@@ -4178,6 +4181,7 @@ function goOffline() {
     $('hours').textContent = hoursText(state.cfg);
     preNote();
     try { seasonFx(); } catch {}
+    if (state.cfg?.season === false) { document.querySelectorAll('#seasonFx,.garland,.xm,.xm-balls,.hw-web').forEach(e => e.remove()); delete document.documentElement.dataset.season; }
     if (state.cfg?.season === false && WORKS[0]?.f === 'winter') { WORKS.shift(); worksRender(); } // сезонное оформление выключено — без зимней работы
     try { nyPromo(); } catch {}
     try { wheelPromo(); } catch (e) { console.error('Колесо:', e); }
