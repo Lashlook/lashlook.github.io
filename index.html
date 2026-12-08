@@ -2234,7 +2234,7 @@ phone.addEventListener('input', e => {
 });
 $('name').addEventListener('input', update);
 // на телефоне прячем нижнюю плашку, пока открыта клавиатура
-document.addEventListener('focusin', e => { if (e.target.matches('input, textarea') && matchMedia('(pointer: coarse)').matches) $('bar').classList.add('kb'); });
+document.addEventListener('focusin', e => { if (e.target.matches?.('input, textarea') && matchMedia('(pointer: coarse)').matches) $('bar').classList.add('kb'); });
 document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input, textarea')) $('bar').classList.remove('kb'); }, 50));
 
 // цена в плашке не прыгает, а «досчитывается» до новой суммы
