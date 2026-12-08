@@ -4132,9 +4132,31 @@ function preNote() {
       $('book').querySelector('.sec-head').after(pn);
     }
 }
+// связь вернулась (туннель поднялся после перезапуска ПК) — раз в 15 с проверяем сервер и включаем обычную запись без перезагрузки страницы;
+// выбранные процедура, день и время остаются
+let reviveT = 0;
+function reviveLoop() {
+  if (reviveT) return;
+  reviveT = setInterval(async () => {
+    if (!state.offline || document.hidden) return;
+    try {
+      await refreshApi();
+      const r = await fetch(API + '/api/config', { cache: 'no-store', signal: AbortSignal.timeout?.(8000) });
+      if (!r.ok) return;
+      const c = await r.json(); if (!c?.services?.length) return;
+      clearInterval(reviveT); reviveT = 0;
+      state.cfg = c; state.offline = false; TR.ev('online'); try { TR.resend(); } catch {}
+      document.getElementById('offNote')?.remove();
+      if ($('submit').textContent === 'Отправить в WhatsApp') $('submit').textContent = 'Записаться';
+      if (c.season === false) document.querySelectorAll('#seasonFx,.garland,.xm,.xm-balls,.hw-web').forEach(e => e.remove());
+      try { renderDays(); } catch {} try { loadAvailability(); } catch {} if (state.date && state.service) loadSlots(false);
+    } catch {}
+  }, 15000);
+}
 function goOffline() {
   if (state.offline) return;
   state.offline = true; TR.ev('offline');
+  reviveLoop();
   // по снимку занятости видно и окошки, открытые вручную, и наценки — перерисовываем дни
   loadBusy().then(() => { try { renderDays(); } catch {} if (state.date && state.service) loadSlots(false); });
   $('submit').textContent = 'Отправить в WhatsApp';
