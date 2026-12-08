@@ -1139,18 +1139,21 @@ async function shareOrCopy(url, okMsg) {
 let API = '';
 const apiReady = (async () => {
   if (!location.hostname.endsWith('github.io')) return;
-  try { API = (await fetch('config.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json())).api || ''; } catch {}
+  try { const c = await fetch('config.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); API = c.api || ''; API2 = c.api2 || ''; } catch {}
 })();
+var API2 = '', lastApi = ''; // запасной постоянный адрес (Tailscale Funnel); var — apiReady пишет в него раньше этой строки
 // после перезапуска компьютера у сервера новый адрес — берём свежий из config.json и повторяем
 async function refreshApi() {
   if (!location.hostname.endsWith('github.io')) return false;
-  try { const n = (await fetch('config.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json())).api || ''; if (n && n !== API) { API = n; return true; } } catch {}
+  try { const c = await fetch('config.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(5000) }).then(r => r.json()); const n = c.api || ''; API2 = c.api2 || API2; if (n && n !== API && n !== lastApi) { lastApi = API; API = n; return true; } } catch {}
+  const alt = API === API2 ? lastApi : API2; // свежей ссылки нет — между основным и запасным
+  if (alt && alt !== API) { lastApi = API; API = alt; return true; }
   return false;
 }
 const DEAD = [502, 503, 504, 520, 521, 522, 523, 524, 530];
 async function api(url, opts = {}) {
   await apiReady;
-  const go = () => fetch(API + url, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } });
+  const go = () => fetch(API + url, { ...opts, signal: opts.signal || AbortSignal.timeout?.(String(opts.body || '').length > 200000 ? 60000 : 15000), headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } }); // завис — не ждём вечно, пробуем запасной адрес
   let r;
   try { r = await go(); if (DEAD.includes(r.status) && await refreshApi()) r = await go(); }
   catch { if (await refreshApi()) { try { r = await go(); } catch {} } }

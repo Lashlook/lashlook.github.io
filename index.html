@@ -1622,12 +1622,17 @@ document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.clas
 setTimeout(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')), 4000); // страховка
 
 // после перезапуска компьютера у сервера новый адрес — берём свежий из config.json и повторяем
+// не отвечает — пробуем запасной постоянный адрес (Tailscale Funnel), и так по кругу
+let API2 = '', lastApi = '';
 async function refreshApi() {
   if (!location.hostname.endsWith('github.io')) return false;
   try {
-    const n = (await fetch((location.pathname.includes('/kk/') ? '../' : '') + 'config.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json())).api || '';
-    if (n && n !== API) { API = n; return true; }
+    const c = await fetch((location.pathname.includes('/kk/') ? '../' : '') + 'config.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(5000) }).then(r => r.json());
+    const n = c.api || ''; API2 = c.api2 || API2;
+    if (n && n !== API && n !== lastApi) { lastApi = API; API = n; return true; }
   } catch {}
+  const alt = API === API2 ? lastApi : API2; // свежей ссылки нет — переключаемся между основным и запасным
+  if (alt && alt !== API) { lastApi = API; API = alt; return true; }
   return false;
 }
 const DEAD = [502, 503, 504, 520, 521, 522, 523, 524, 530];
@@ -1637,8 +1642,10 @@ function apiTrack(path, status, msg) {
 }
 async function api(path, opts) {
   let r;
-  try { r = await fetch(API + path, opts); if (DEAD.includes(r.status) && await refreshApi()) r = await fetch(API + path, opts); }
-  catch (e) { if (await refreshApi()) r = await fetch(API + path, opts); else { apiTrack(path, 'net', ''); throw e; } }
+  // каждая попытка — со своим таймаутом (opts.timeout, мс): общий AbortSignal после первой попытки уже сработал бы
+  const go = () => { const { timeout, ...o } = opts || {}; return fetch(API + path, timeout ? { ...o, signal: AbortSignal.timeout?.(timeout) } : o); };
+  try { r = await go(); if (DEAD.includes(r.status) && await refreshApi()) r = await go(); }
+  catch (e) { if (await refreshApi()) { try { r = await go(); } catch (e2) { apiTrack(path, 'net', ''); throw e2; } } else { apiTrack(path, 'net', ''); throw e; } }
   if (DEAD.includes(r.status)) { apiTrack(path, 'net', ''); throw new TypeError('Сервер недоступен'); } // туннель не отвечает — как «нет связи»
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { apiTrack(path, r.status, j.error || ''); throw Object.assign(new Error(j.error || 'Ошибка'), { status: r.status, field: j.field, blocked: !!j.blocked, gone: j.gone || null }); }
@@ -1786,7 +1793,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = 'd3d6a68d';
+    const CODEV = '8103249c';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -4177,9 +4184,9 @@ function goOffline() {
   try {
     if (location.hostname.endsWith('github.io')) {
       const c = await fetch('config.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
-      API = c.api;
+      API = c.api; API2 = c.api2 || '';
     }
-    state.cfg = await api('/api/config', { signal: AbortSignal.timeout?.(10000) }); // сервер молчит 10 с — не висим, уходим в запись через WhatsApp
+    state.cfg = await api('/api/config', { timeout: 6000 }); // сервер молчит 10 с — не висим, уходим в запись через WhatsApp
     try { const nv = performance.getEntriesByType('navigation')[0]; TR.ev('perf', Math.round(nv?.domContentLoadedEventEnd || 0) + '|' + Math.round(performance.now())); } catch {}
     TR.resend(); // события, отложенные в прошлый раз без связи
     if (params.get('me')) {
