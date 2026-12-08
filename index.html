@@ -400,6 +400,9 @@ footer .sig { font: 400 34px/1 var(--script); color: var(--pink); }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .need { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; text-align: center; }
 .need:empty, .bar.kb .need { display: none; }
+@keyframes missFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,45,135,0); } 30%, 70% { box-shadow: 0 0 0 3px rgba(255,45,135,.85), 0 0 24px rgba(255,45,135,.45); } }
+.miss-flash { animation: missFlash 1.2s ease-in-out 1; border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) { .miss-flash { animation: none; outline: 2px solid #ff2d87; } }
 .sum-list { display: none !important; }
 .btn .spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -1299,6 +1302,8 @@ section.block.xm-host { padding-top: 104px; }
 @media (max-width: 959px) {
   .hero .wchip { grid-area: 6 / 1; } html.wh .hero .lead { grid-area: 7 / 1; } html.wh .hero .facts { grid-area: 8 / 1; }
   html.ny.wh .hero .wchip { grid-area: 7 / 1; } html.ny.wh .hero .lead { grid-area: 8 / 1; } html.ny.wh .hero .facts { grid-area: 9 / 1; }
+  /* пришла с рекламы: колесо выше подарочного баннера */
+  html.adf.ny.wh .hero .wchip { grid-area: 6 / 1; } html.adf.ny.wh .hero .ny-card { grid-area: 7 / 1; }
 }
 /* блок на главной */
 .wpromo { display: grid; gap: 26px; align-items: center; padding: 24px 20px; border-radius: var(--r-lg); border: 1px solid var(--line-2);
@@ -1793,7 +1798,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = '70433c8e';
+    const CODEV = '4eff5dc8';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -1812,6 +1817,15 @@ const TR = (() => {
       const miss = [!state.service && 'service', !state.date && 'day', !state.time && 'time', !document.getElementById('name')?.value.trim() && 'name',
         (document.getElementById('phone')?.value || '').replace(/\D/g, '').length !== 11 && 'phone'].filter(Boolean).join(',');
       if (miss && miss !== stuckSeen) { stuckSeen = miss; ev('stuck', miss); }
+      // не просто молчим: ведём к первому незаполненному шагу и подсвечиваем его
+      const first = miss.split(',')[0], tgt = { service: '#book', day: '#days', time: '#timeSec', name: '#name', phone: '#phone' }[first];
+      const el = tgt && document.querySelector(tgt);
+      if (el) {
+        const box = el.closest('.field') || el.closest('section') || el;
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { el.scrollIntoView(); }
+        box.classList.remove('miss-flash'); void box.offsetWidth; box.classList.add('miss-flash');
+        setTimeout(() => { box.classList.remove('miss-flash'); if (first === 'name' || first === 'phone') try { el.focus({ preventScroll: true }); } catch {} }, 1300);
+      }
     }, true);
     // ушла из поля телефона с неполным номером
     let badSeen = 0;
@@ -2286,7 +2300,7 @@ function update() {
   update.ok = ok;
   // что ещё осталось, чтобы кнопка ожила
   const ph = phone.value.replace(/\D/g, '').length === 11, nm = !!$('name').value.trim();
-  $('need').textContent = ok || !state.date || !state.time ? '' : !nm && !ph ? 'Осталось: имя и телефон ↓' : !nm ? 'Осталось: имя ↓' : 'Осталось: номер телефона ↓';
+  $('need').textContent = ok ? '' : !state.date ? 'Осталось: выбрать день ↑' : !state.time ? 'Осталось: выбрать время ↑' : !nm && !ph ? 'Осталось: имя и телефон ↓' : !nm ? 'Осталось: имя ↓' : 'Осталось: номер телефона ↓';
   $('msg').textContent = '';
   refreshPerks();
 }
@@ -3976,7 +3990,10 @@ function wheelPromo() {
   chip.className = 'wchip'; chip.href = '#wheelSec';
   chip.innerHTML = `<span class="wheel mini idle">${wheelSvg(W.first, true)}</span><span><b>${wT('Первая запись — с колесом фортуны', 'Алғашқы жазылу — сәттілік дөңгелегімен')}</b><small>${wT('скидка или процедура в подарок', 'жеңілдік не процедура сыйлыққа')}</small></span>`;
   chip.onclick = () => ev('chip');
-  ($('nyCard') || $('nextSlot') || $('top').querySelector('.cta-row'))?.after(chip);
+  // пришла с рекламы — колесо (главный повод записаться новой клиентке) выше праздничного баннера, сразу под кнопкой и ближайшим окошком
+  const fromAd = (() => { try { return TR.an()?.c === 'ad'; } catch { return false; } })();
+  if (fromAd) document.documentElement.classList.add('adf');
+  (fromAd ? ($('nextSlot') || $('top').querySelector('.cta-row')) : ($('nyCard') || $('nextSlot') || $('top').querySelector('.cta-row')))?.after(chip);
   const sec = document.createElement('section');
   sec.className = 'block'; sec.id = 'wheelSec';
   sec.innerHTML = `<div class="wpromo">
