@@ -2563,6 +2563,7 @@ function logout(manual) {
   if (manual === true && token) api('/api/logout', { method: 'POST' }).catch(() => {});
   token = ''; store.set('lashlookToken', null); clearInterval(timer);
   $('panel').hidden = true; $('loginWrap').hidden = false;
+  if (manual !== true) tgLogin(); // ключ истёк, а админку открыли из Telegram — входим заново сами
 }
 $('login').addEventListener('submit', async e => {
   e.preventDefault(); $('loginErr').textContent = '';
@@ -2573,7 +2574,28 @@ $('login').addEventListener('submit', async e => {
   } catch (err) { $('loginErr').textContent = err instanceof TypeError ? 'Нет связи с сервером — компьютер мастера выключен?' : err.message; }
 });
 $('logout').onclick = () => logout(true);
-if (token) showPanel();
+// ---------- Открыли из Telegram (мини-приложение бота): вход без пароля — Telegram подписывает, кто открыл, сервер проверяет подпись ----------
+const TG_INIT = (() => { try {
+  const d = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
+  if (d) { sessionStorage.setItem('tgInit', d); history.replaceState(null, '', location.pathname + location.search); }
+  return d || sessionStorage.getItem('tgInit') || '';
+} catch { return ''; } })();
+if (TG_INIT) {
+  document.documentElement.classList.add('in-tg');
+  const sc = document.createElement('script'); sc.src = 'https://telegram.org/js/telegram-web-app.js';
+  sc.onload = () => { try { const W = Telegram.WebApp; W.ready(); W.expand(); W.setHeaderColor?.('#0A090B'); W.setBackgroundColor?.('#0A090B'); W.disableVerticalSwipes?.(); } catch {} };
+  document.head.append(sc);
+}
+let tgTried = false;
+async function tgLogin() {
+  if (!TG_INIT || tgTried) return false; tgTried = true;
+  $('loginErr').textContent = 'Входим через Telegram…';
+  try {
+    const j = await api('/api/tg-login', { method: 'POST', body: JSON.stringify({ initData: TG_INIT }) });
+    token = j.token; store.set('lashlookToken', token); store.set('bl_nt', '1'); $('loginErr').textContent = ''; showPanel(); return true;
+  } catch (err) { $('loginErr').textContent = err instanceof TypeError ? 'Нет связи с сервером — компьютер мастера выключен?' : err.message; return false; }
+}
+if (token) showPanel(); else tgLogin();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ---------- Колесо фортуны: редактор секторов (настройки) и метка у записи ----------
