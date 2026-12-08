@@ -2166,7 +2166,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = '8103249c';
+    const CODEV = '70433c8e';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -2391,7 +2391,8 @@ async function loadAvailability() {
       if (n === undefined) return;
       const full = n === 0;
       b.classList.toggle('full', full); b.disabled = full;
-      b.querySelector('.cnt').textContent = !state.service ? '' : full ? 'бос емес' : `${n} бос`;
+      const ft = r.first?.[b.dataset.key]; // самое раннее свободное время — видно сразу, без перебора дней
+      b.querySelector('.cnt').textContent = !state.service ? '' : full ? 'бос емес' : ft || `${n} бос`;
     });
     if (state.date && r.days[state.date] === 0) { state.date = null; state.time = null; $('days').querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed', 'false')); $('slots').innerHTML = '<p class="empty">На этот день мест нет — выберите другой</p>'; update(); }
     // процедуру выбрали, а день ещё нет — сразу открываем ближайший день со свободным временем, чтобы время было видно без лишнего шага
