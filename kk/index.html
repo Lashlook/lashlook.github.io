@@ -1005,6 +1005,10 @@ body { font: 16px/1.55 var(--body); font-optical-sizing: auto; -webkit-font-smoo
 .btn .spin { border-color: rgba(27,4,16,.25); border-top-color: var(--on-pink); }
 .btn.ghost .spin { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
 #submit.ready { animation: readyPop .7s var(--ease); }
+/* не всё заполнено: вместо серой «Записаться» — следующий шаг, кнопка-указатель (нажатие ведёт к шагу) */
+#submit[disabled][data-step] { font-size: 0 !important; background: var(--pink-soft); color: var(--pink-2); border: 1.5px solid var(--pink); cursor: pointer; }
+#submit[disabled][data-step]::before { content: attr(data-step); font-size: 15px; font-weight: 600; letter-spacing: 0; }
+#submit[disabled][data-step] + .need { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } /* то же говорит кнопка; для экранных чтилок остаётся */
 
 /* ---------- Герой ---------- */
 .hero { padding-block: 14px 0; }
@@ -1310,6 +1314,12 @@ section.block.xm-host { padding-top: 104px; }
   background: radial-gradient(90% 70% at 22% 40%, rgba(255,46,136,.13), transparent 62%), var(--surface); }
 @media (min-width: 760px) { .wpromo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 44px; padding: 36px; } }
 .wpromo .wheel { max-width: 400px; }
+.wpromo .wheel.idle { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wheel.nudge { animation: wNudge .7s var(--ease); }
+@keyframes wNudge { 20% { transform: rotate(-9deg); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-3deg); } }
+.wpromo .wtip { color: var(--pink-2); font-weight: 600; margin: 4px 0 12px; animation: wTip .35s var(--ease); }
+@keyframes wTip { from { opacity: 0; transform: translateY(6px); } }
+.wpromo .btn.ready { animation: readyPop .7s var(--ease); }
 .wp-text h2 { margin: 0 0 12px; font: 450 clamp(32px, 8.6vw, 46px)/1.04 var(--display); letter-spacing: -.01em; font-variation-settings: "opsz" 140; }
 .wp-text > p { color: var(--muted); max-width: 46ch; margin: 0 0 14px; line-height: 1.6; }
 .wp-text .wp-list { color: var(--ink); font-size: 14px; }
@@ -2171,7 +2181,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = '9a547319';
+    const CODEV = 'e075fc54';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -2654,7 +2664,7 @@ function update() {
   syncWish();
   const s = state.service;
   $('bar').classList.toggle('show', !!s);
-  if (!s) { $('feeNote').innerHTML = ''; $('sumMain').textContent = 'Процедураны таңдаңыз'; $('sumSub').textContent = ''; $('sumList').textContent = ''; $('need').textContent = ''; $('submit').disabled = true; update.ok = false; refreshPerks(); return; }
+  if (!s) { delete $('submit').dataset.step; $('feeNote').innerHTML = ''; $('sumMain').textContent = 'Процедураны таңдаңыз'; $('sumSub').textContent = ''; $('sumList').textContent = ''; $('need').textContent = ''; $('submit').disabled = true; update.ok = false; refreshPerks(); return; }
   $('sumList').innerHTML = s.parts ? s.parts.map(x => esc(x.name)).join('<br>') : '';
   $('sumMain').textContent = s.parts ? `${s.parts.length} ${s.parts.length < 5 ? 'процедуры' : 'процедур'} · ${dur(s.duration)}` : s.name;
   $('sumSub').innerHTML = sumHtml(); bumpPrice();
@@ -2674,6 +2684,11 @@ function update() {
   // что ещё осталось, чтобы кнопка ожила
   const ph = phone.value.replace(/\D/g, '').length === 11, nm = !!$('name').value.trim();
   $('need').textContent = ok ? '' : !state.date ? 'Осталось: выбрать день ↑' : !state.time ? 'Осталось: выбрать время ↑' : !nm && !ph ? 'Осталось: имя и телефон ↓' : !nm ? 'Осталось: имя ↓' : 'Осталось: номер телефона ↓';
+  // серую «Записаться» жали, думая, что уже записались (выбрали процедуру — и всё): кнопка сама говорит следующий шаг и ведёт к нему
+  const kk = location.pathname.includes('/kk/');
+  const step = ok || state.sending ? '' : !state.date ? (kk ? 'Күнді таңдаңыз ↑' : 'Выберите день ↑') : !state.time ? (kk ? 'Уақытты таңдаңыз ↑' : 'Выберите время ↑')
+    : !nm && !ph ? (kk ? 'Аты мен телефон ↓' : 'Имя и телефон ↓') : !nm ? (kk ? 'Атыңыз ↓' : 'Ваше имя ↓') : (kk ? 'Телефон нөмірі ↓' : 'Номер телефона ↓');
+  if (step) $('submit').dataset.step = step; else delete $('submit').dataset.step;
   $('msg').textContent = '';
   refreshPerks();
 }
@@ -2989,7 +3004,7 @@ $('form').addEventListener('submit', async e => {
   e.preventDefault();
   if (state.offline || state.blocked) return sendWhatsApp();
   if (state.sending) return;
-  const btn = $('submit'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Жіберілуде'; state.sending = true;
+  const btn = $('submit'); delete btn.dataset.step; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Жіберілуде'; state.sending = true;
   TR.ev('submit'); TR.flush();
   try {
     const body = { name: $('name').value, phone: phone.value, comment: $('comment').value, service: state.service.name, date: state.date, time: state.time, wish: hasLash() ? state.wish : null, prefs: state.prefs, hp_extra: $('hpExtra').value, t: Date.now() - T0,
@@ -4382,6 +4397,20 @@ function wheelPromo() {
       </div></div>`;
   $('works').before(sec);
   $('wGo').onclick = () => ev('cta');
+  // колесо жмут пальцем, а оно до записи не крутится: покачиваем и подсказываем, что крутить — после записи
+  const wh = sec.querySelector('.wheel.idle');
+  if (wh) {
+    wh.setAttribute('role', 'button'); wh.setAttribute('aria-label', wT('Как покрутить колесо', 'Дөңгелекті қалай айналдыру'));
+    wh.onclick = () => {
+      ev('tap');
+      wh.classList.remove('nudge'); void wh.offsetWidth; wh.classList.add('nudge');
+      let tip = sec.querySelector('.wtip');
+      if (!tip) { tip = document.createElement('p'); tip.className = 'wtip'; tip.setAttribute('aria-live', 'polite'); $('wGo').closest('.cta-row').before(tip); }
+      tip.textContent = wT('Колесо крутится сразу после онлайн-записи — запишитесь, и оно ваше 👇', 'Дөңгелек онлайн жазылғаннан кейін бірден айналады — жазылыңыз 👇');
+      const go = $('wGo'); go.classList.remove('ready'); void go.offsetWidth; go.classList.add('ready');
+      try { go.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+    };
+  }
   wFit(sec);
 }
 // подсказка в форме записи (сервер знает по номеру, положено ли колесо)
