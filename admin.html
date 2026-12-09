@@ -474,6 +474,9 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .vis ol { margin: 0; padding: 0 12px 10px 12px; list-style: none; display: grid; gap: 3px; font-size: 13px; }
 .vis ol li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; }
 .vis ol li span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.vis ol li.fixed { opacity: .45; }
+.vis ol li.fixed em { text-decoration: line-through; }
+.vis .fx { color: #7fd6a0; white-space: nowrap; }
 .vis ol li em { color: var(--muted); font-style: normal; }
 .note-s a { color: var(--accent-2); }
 .chan-pick { display: grid; gap: 4px; }
@@ -1953,6 +1956,15 @@ function tipsHtml(r) {
 // Где спотыкаются: ошибки, застревания, вопросы без ответа, на каком шаге уходят
 const LEFT_NAMES = { view: 'Посмотрели и ушли', service: 'После выбора процедуры', day: 'После выбора дня', time: 'После выбора времени', form: 'На форме (имя/телефон)', submit: 'После «Записаться»' };
 const CAB_NAMES = { cancel: 'Отменили запись', move: 'Перенесли', edit: 'Изменили запись', confirm: 'Подтвердили визит', receipt: 'Прислали чек предоплаты', photo: 'Прислали фото', spin: 'Крутили колесо' };
+// что уже починено — одной строкой, чтобы старые ошибки не мозолили глаза (повторятся — вернутся в списки сами)
+function fixedNote(r) {
+  const f = r.fixed || { js: r.jsFixed || 0 }, parts = [];
+  if (f.js) parts.push(`${f.js} ${plural(f.js, ['ошибка', 'ошибки', 'ошибок'])} в коде`);
+  if (f.api) parts.push(`ошибки сервера у ${ppl(f.api)}`);
+  if (f.net) parts.push(`сбои связи у ${ppl(f.net)}`);
+  if (f.ui) parts.push(`неудобства на сайте у ${ppl(f.ui)}`);
+  return parts.length ? `<p class="note-s">✓ Уже исправлено и скрыто: ${parts.join(', ')}. Если что-то повторится — снова появится здесь.</p>` : '';
+}
 function troubleHtml(r) {
   const t = r.trouble || {}, cell = (n, label) => `<div class="${n ? 'hot' : ''}"><b>${n || 0}</b>${label}</div>`;
   const list = (title, items, fmt) => items?.length ? `<h3 style="margin-top:8px">${title}</h3><ul class="qlist">${items.map(fmt).join('')}</ul>` : '';
@@ -1965,7 +1977,7 @@ function troubleHtml(r) {
     ${list('Не заполнили перед «Записаться»', r.stuck, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
     ${list('Ошибки, которые видели посетители', r.apiErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
     ${list('Ошибки в коде страницы', r.jsErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
-    ${r.jsFixed ? `<p class="note-s">✓ ${r.jsFixed} ${plural(r.jsFixed, ['ошибка', 'ошибки', 'ошибок'])} в коде — со старой версии сайта, после исправления их больше нет. Если ошибка вернётся — снова появится здесь.</p>` : ''}
+    ${fixedNote(r)}
     ${list('Много раз подряд жали', r.rage, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
     ${r.faqAsk?.total ? `<h3 style="margin-top:8px">Помощник не понял вопрос<small>Своих вопросов задали ${r.faqAsk.total}, без ответа — ${r.faqAsk.miss}. Цифры в тексте скрыты</small></h3>${r.faqMiss.length ? `<ul class="qlist">${r.faqMiss.map(x => `<li><span>«${esc(x.q)}»</span><small>${when(x.at)}</small></li>`).join('')}</ul>` : '<p class="note-s">Все вопросы помощник понял 💗</p>'}` : ''}
     ${list('В «Моей записи»', r.cab, x => `<li><span>${esc(CAB_NAMES[x.k] || x.k)}</span><small>${x.n} ${plural(x.n, ['раз', 'раза', 'раз'])}</small></li>`)}
@@ -2006,7 +2018,7 @@ async function loadVisits() {
     };
     box.innerHTML = r.items.length ? r.items.map(v => `<details class="vis"><summary>${v.booked ? '<span class="tag ok">записалась</span>' : ''}${v.trouble ? '<span class="tag bad">сложности</span>' : ''}
       <b>${esc(v.at.slice(11, 16))}</b> <small>${esc(dDay(v.at.slice(0, 10), { month: 'short' }))}</small> · ${DEV_N[v.dev] || ''} ${esc(OS_N[v.os] || '')} · ${esc(v.src)}${v.camp ? ` <small>${esc(v.camp)}</small>` : ''}${v.lang === 'kk' ? ' · kk' : ''}${v.ret ? ' · <small>уже заходила</small>' : ''} · <small>${esc(durS(v.dur))}, долистала до ${v.depth}%</small></summary>
-      <ol>${v.events.length ? v.events.map(([t, ev, d]) => `<li><span>+${t < 60 ? t + ' с' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')}</span><span>${esc(N[ev] || ev)}${d ? ` <em>${esc(det(ev, d))}</em>` : ''}</span></li>`).join('') : '<li><span></span><span><em>только смотрела страницу</em></span></li>'}</ol></details>`).join('')
+      <ol>${v.events.length ? v.events.map(([t, ev, d, fx]) => `<li${fx ? ' class="fixed" title="Уже исправлено — в статистике не считается"' : ''}><span>+${t < 60 ? t + ' с' : Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')}</span><span>${esc(N[ev] || ev)}${d ? ` <em>${esc(det(ev, d))}</em>` : ''}${fx ? ' <small class="fx">✓ исправлено</small>' : ''}</span></li>`).join('') : '<li><span></span><span><em>только смотрела страницу</em></span></li>'}</ol></details>`).join('')
       : '<div class="free" style="padding:0">Таких визитов за период нет</div>';
   } catch { if ($('visList')) $('visList').innerHTML = '<div class="free" style="padding:0">Не получилось загрузить</div>'; }
 }
