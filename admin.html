@@ -428,6 +428,17 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .tbl td { padding: 9px 8px 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .tbl .num { text-align: right; white-space: nowrap; }
 .tbl small { color: var(--muted); }
+.tbl td:first-child { overflow-wrap: anywhere; }
+.tbl th { vertical-align: bottom; line-height: 1.25; }
+.tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; padding: 0 2px; }
+.tscroll + .tscroll { margin-top: 16px; }
+/* на телефоне таблицы источников раньше уходили за край экрана: подписи колонок мельче, ячейки теснее */
+@media (max-width: 520px) {
+  .tbl { font-size: 13px; }
+  .tbl th { font-size: 10px; letter-spacing: .05em; padding-right: 6px; }
+  .tbl td { padding-right: 6px; }
+  .tbl th.num { white-space: normal; }
+}
 .vbars.nx { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 160px; }
 .vbars.nx .lb { font-size: 10px; letter-spacing: 0; }
 .vb .dot { position: absolute; left: 50%; bottom: calc(var(--h) + 32px); transform: translateX(-50%); width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
@@ -1909,8 +1920,8 @@ function siteHtml(r) {
     ${other ? `<p class="note-s">Кроме главной, открывали: ${esc(other)}.</p>` : ''}</div>`;
   // откуда приходят
   const src = `<div class="panel"><h3>Откуда приходят<small>По ссылке с меткой, из приложения (Instagram, 2ГИС…) или с другого сайта; «прямой заход» — ввели адрес, закладка или ссылку прислали в мессенджере</small></h3>
-    <table class="tbl"><tr><th>Откуда</th><th class="num">Людей</th><th class="num">Записались</th><th class="num">WhatsApp</th></tr>${r.sources.map(s => `<tr><td>${esc(chanName(s.src))}</td><td class="num">${s.people}</td><td class="num">${s.booked}${s.booked ? ` <small>${pctS(s.booked, s.people)}</small>` : ''}</td><td class="num">${s.wa}</td></tr>`).join('')}</table>
-    ${r.campaigns.length ? `<table class="tbl"><tr><th>Ссылка с меткой</th><th class="num">Людей</th><th class="num">Записались</th></tr>${r.campaigns.map(c => `<tr><td>${esc(chanName(c.src))} <small>· ${esc(c.camp)}</small></td><td class="num">${c.people}</td><td class="num">${c.booked}</td></tr>`).join('')}</table>` : ''}
+    <div class="tscroll"><table class="tbl"><tr><th>Откуда</th><th class="num">Людей</th><th class="num">Записи</th><th class="num">WhatsApp</th></tr>${r.sources.map(s => `<tr><td>${esc(chanName(s.src))}</td><td class="num">${s.people}</td><td class="num">${s.booked}${s.booked ? ` <small>${pctS(s.booked, s.people)}</small>` : ''}</td><td class="num">${s.wa}</td></tr>`).join('')}</table></div>
+    ${r.campaigns.length ? `<div class="tscroll"><table class="tbl"><tr><th>Ссылка с меткой</th><th class="num">Людей</th><th class="num">Записи</th></tr>${r.campaigns.map(c => `<tr><td>${esc(chanName(c.src))} <small>· ${esc(c.camp)}</small></td><td class="num">${c.people}</td><td class="num">${c.booked}</td></tr>`).join('')}</table></div>` : ''}
     ${r.refs.length ? `<p class="note-s">Другие сайты: ${r.refs.map(x => `${esc(x.ref)} (${x.people})`).join(', ')}</p>` : ''}</div>`;
   // что выбирают и где не хватает времени
   const smax = Math.max(1, ...r.services.map(x => x.people));
