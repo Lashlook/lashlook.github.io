@@ -1809,7 +1809,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = 'e075fc54';
+    const CODEV = '33a11e6e';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -1880,11 +1880,29 @@ function findSvc(name) {
     price: total ? money(total) : '', category: ps[0].category || 'Услуги', parts: ps };
 }
 const selOf = svc => svc ? (svc.parts ? svc.parts.map(x => x.name) : [svc.name]) : [];
+// Несовместимые процедуры: любая из a с любой из b в один визит не выбирается (например «3D + Мокрый эффект» — это два варианта
+// одного наращивания, а время считалось на 4 часа). При выборе новой — конфликтующая убирается, клиентке показывается почему.
+const EXT = ['Классическое наращивание', 'Наращивание 2D', 'Наращивание 3D', 'Наращивание 4D', 'Наращивание 5D', 'Мокрый эффект', 'Креативное наращивание'];
+const LASH_LAM = ['Ламинирование ресниц без окрашивания', 'Ламинирование ресниц с окрашиванием'];
+const BROW_LAM = ['Ламинирование бровей без окрашивания', 'Ламинирование бровей с окрашиванием'];
+const CONFLICTS = [
+  { a: EXT, b: EXT, msg: 'Это разные варианты наращивания — за один визит выбирается один. Оставили последний выбранный.' },
+  { a: ['Коррекция'], b: EXT, msg: 'Коррекция — это обновление уже наращенных ресниц. Новое наращивание и коррекцию вместе не выбирают.' },
+  { a: [...EXT, 'Коррекция'], b: LASH_LAM, msg: 'Наращивание и ламинирование ресниц не делают в один визит — оставили последнее выбранное.' },
+  { a: LASH_LAM, b: LASH_LAM, msg: 'Выберите один вариант ламинирования ресниц: с окрашиванием или без.' },
+  { a: ['Окрашивание ресниц'], b: LASH_LAM, msg: 'Нужно ламинирование и окрашивание ресниц? Выберите «Ламинирование с окрашиванием» — это одна процедура.' },
+  { a: ['Коррекция бровей'], b: ['Окрашивание и коррекция бровей'], msg: '«Окрашивание + коррекция» уже включает коррекцию бровей.' },
+  { a: BROW_LAM, b: BROW_LAM, msg: 'Выберите один вариант ламинирования бровей: с окрашиванием или без.' },
+  { a: BROW_LAM, b: ['Окрашивание и коррекция бровей'], msg: 'Нужно ламинирование и окрашивание бровей? Выберите «Ламинирование с окрашиванием», а коррекцию добавьте отдельно.' },
+];
+const clash = (x, y) => x !== y && CONFLICTS.find(r => (r.a.includes(x) && r.b.includes(y)) || (r.a.includes(y) && r.b.includes(x)));
+// оставить совместимый набор: при конфликте выигрывает более поздняя процедура
+function compatible(names) { const out = []; let msg = ''; for (const n of names) { const bad = out.filter(x => clash(x, n)); if (bad.length) msg = clash(bad[0], n).msg; out.splice(0, out.length, ...out.filter(x => !bad.includes(x)), n); } return { names: out, msg }; }
 state.sel = [];
 // выбрать набор процедур (из прайса, ссылки, сертификата, «повторить»)
 function setSel(names, opts = {}) {
   document.getElementById('againNote')?.remove();
-  state.sel = [...new Set(names)].filter(one).slice(0, MAX_SVC);
+  state.sel = compatible([...new Set(names)].filter(one)).names.slice(0, MAX_SVC);
   state.service = state.sel.length ? findSvc(state.sel.join(SEP)) : null;
   if (state.sel.length) TR.ev('service', state.sel.join(SEP));
   state.time = null;
@@ -1938,10 +1956,11 @@ function renderServices(animate) {
       <span class="sub">${dur(s.duration)}${s.note ? ' · ' + esc(s.note) : ''}${reelId(s.video) ? ' · <span class="has-vid">▶ видео</span>' : ''}</span>`;
     b.setAttribute('aria-pressed', state.sel.includes(s.name));
     b.onclick = () => {
-      const on = state.sel.includes(s.name);
-      if (!on && state.sel.length >= MAX_SVC) { pickedNote(`За один визит — до ${MAX_SVC} процедур`); return; }
+      const on = state.sel.includes(s.name), next = on ? null : compatible([...state.sel, s.name]);
+      if (!on && next.names.length > MAX_SVC) { pickedNote(`За один визит — до ${MAX_SVC} процедур`); return; }
       if (!on) { b.classList.remove('flick'); void b.offsetWidth; b.classList.add('flick'); eyeWink(); }
-      setSel(on ? state.sel.filter(x => x !== s.name) : [...state.sel, s.name], { from: on ? null : b });
+      setSel(on ? state.sel.filter(x => x !== s.name) : next.names, { from: on ? null : b });
+      if (next?.msg) { pickedNote(next.msg); TR.ev('clash', [...state.sel].join(SEP)); }
     };
     box.append(b);
   });
