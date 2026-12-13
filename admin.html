@@ -1983,9 +1983,9 @@ function troubleHtml(r) {
   const lmax = Math.max(1, ...Object.values(r.leftAt || {}));
   const left = Object.entries(r.leftAt || {}).filter(([, n]) => n);
   return `<div class="panel"><h3>Где спотыкаются<small>Что мешало записаться: ошибки, непонятные места, вопросы без ответа. По этому списку и стоит улучшать сайт</small></h3>
-    <div class="trb">${cell(t.stuck, 'жали серую «Записаться»')}${cell(t.badphone, 'неполный телефон')}${cell(t.apierr, 'получили ошибку')}${cell(t.jserr, 'ошибка в коде')}${cell(t.rage, '«злые» клики')}${cell(t.offline, 'запись не работала')}</div>
+    <div class="trb">${cell(t.stuck, 'нажали подсказку и не записались')}${cell(t.badphone, 'неполный телефон')}${cell(t.apierr, 'получили ошибку')}${cell(t.jserr, 'ошибка в коде')}${cell(t.rage, '«злые» клики')}${cell(t.offline, 'запись не работала')}</div>
     ${left.length ? `<h3>На каком шаге ушли<small>Те, кто пробыл на сайте от 10 секунд и не записался и не написал в WhatsApp</small></h3><div class="hbars">${left.map(([k, n]) => hb(LEFT_NAMES[k] || k, ppl(n), n / lmax * 100)).join('')}</div>` : ''}
-    ${list('Не заполнили перед «Записаться»', r.stuck, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
+    ${list('Нажали подсказку и ушли: чего не хватало', r.stuck, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)}</small></li>`)}
     ${list('Ошибки, которые видели посетители', r.apiErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
     ${list('Ошибки в коде страницы', r.jsErrors, x => `<li><span>${esc(x.k)}</span><small>${ppl(x.people)} · ${when(x.last)}</small></li>`)}
     ${fixedNote(r)}
