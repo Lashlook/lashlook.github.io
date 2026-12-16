@@ -1367,7 +1367,7 @@ function renderSearch(list) {
 }
 
 $('days').addEventListener('click', async e => {
-  const t = e.target.closest('button'); if (!t) return;
+  const t = e.target.closest('button, a[data-prc], a[data-ppaid]'); if (!t) return;
   if (t.dataset.add) return openAdd(t.dataset.add);
   if (t.dataset.edit) return openEdit(Number(t.dataset.edit));
   if (t.dataset.tech) return openTech(Number(t.dataset.tech));
