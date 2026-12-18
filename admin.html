@@ -696,6 +696,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
 
     <!-- Журнал -->
     <div class="view" id="v-journal">
+      <p id="dayPlan" aria-live="polite" style="margin:12px 0;font-weight:600"></p>
       <div class="stats">
         <div class="stat"><span class="k">Сегодня</span><span class="v" id="sToday">—</span></div>
         <div class="stat"><span class="k">За 7 дней</span><span class="v" id="sWeek">—</span></div>
@@ -1240,7 +1241,7 @@ async function load() {
       api(qv ? `/api/admin/bookings?q=${encodeURIComponent(qv)}` : `/api/admin/bookings?from=${from}&to=${to}`),
       api(`/api/admin/bookings?from=${ymd(new Date())}&to=${ymd(addDays(new Date(), 60))}`),
     ]);
-    const sig = JSON.stringify([qv, from, week, ahead.bookings.map(b => [b.id, b.status, b.date, b.time]), new Date().getHours() * 60 + new Date().getMinutes() >> 4]);
+    const sig = JSON.stringify([qv, from, week, ahead.bookings.map(b => [b.id, b.status, b.date, b.time, b.price, b.duration]), new Date().getHours() * 60 + new Date().getMinutes() >> 4]);
     if (sig === load.sig && !animNext) return; // ничего не поменялось — не трогаем страницу
     load.sig = sig; load.ahead = ahead.bookings;
     renderStats(ahead); loadSuspects();
@@ -1253,6 +1254,10 @@ function renderStats(ahead) {
   const today = ymd(new Date()), nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const act = ahead.bookings.filter(b => b.status !== 'cancelled');
   const tCount = act.filter(b => b.date === today).length;
+  const plan=act.filter(b=>b.date===today && b.status!=='noshow');
+  const mins=plan.reduce((n,b)=>n+Number(b.duration||0),0);
+  const sum=plan.reduce((n,b)=>n+Number(b.price||0),0);
+  $('dayPlan').textContent='Сегодня по записям · '+money(sum)+' · '+Math.floor(mins/60)+' ч '+mins%60+' мин · ждут подтверждения '+plan.filter(b=>b.status==='new').length;
   setNum('sToday', tCount);
   setNum('sWeek', act.filter(b => b.date <= ymd(addDays(new Date(), 6))).length);
   setNum('sWait', act.filter(b => b.status === 'new').length);
@@ -2453,6 +2458,11 @@ $('feedClear').onclick = async () => {
 // фоновая проверка ленты + системное уведомление
 let lastNotified = Number(store.get('feedNotified') || 0);
 async function pollFeed() {
+  if (document.hidden || pollFeed.running) return;
+  pollFeed.running=true;
+  try { await refreshVisibleFeed(); } finally { pollFeed.running=false; }
+}
+async function refreshVisibleFeed() {
   const items = await loadFeed(false);
   const fresh = items.filter(m => m.id > lastNotified).reverse();
   if (fresh.length && lastNotified && document.hidden && 'Notification' in window && Notification.permission === 'granted') {
