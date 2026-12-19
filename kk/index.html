@@ -2233,7 +2233,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = '3a6aea71';
+    const CODEV = '36ba01cd';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -4633,7 +4633,15 @@ function wheelInit(b) {
     btn.disabled = true; btn.textContent = wT('Крутим…', 'Айналуда…'); msg.textContent = '';
     wh.classList.add('go'); try { TR.ev('wheel', 'spin'); } catch {}
     let res = null, err = null;
-    api(`/api/b/${encodeURIComponent(b.token)}/spin`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dev: wDev() }) }).then(r => res = r, e => err = e);
+    // у каждой попытки таймаут 8 с: на iOS после возврата из банковского приложения старое соединение висит ~1,5 мин
+    // сеть оборвалась — сами повторяем до 3 раз (повтор безопасен: второй прокрут сервер не даст, ответит 409 — покажем уже выпавший приз)
+    const isNet = e => e instanceof TypeError || ['TimeoutError', 'AbortError'].includes(e?.name);
+    (async () => {
+      for (let i = 0; ; i++) {
+        try { return await api(`/api/b/${encodeURIComponent(b.token)}/spin`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dev: wDev() }), timeout: 8000 }); }
+        catch (e) { if (!isNet(e) || i >= 2) throw e; await new Promise(r => setTimeout(r, 700)); }
+      }
+    })().then(r => res = r, e => err = e);
     const V = 900, t0 = performance.now(); // разгон до 900°/с, пока сервер выбирает приз; потом плавная докрутка ровно до выпавшего сектора
     await new Promise(done => {
       let prev = t0, v = 0, stop = null;
@@ -4656,7 +4664,7 @@ function wheelInit(b) {
     if (err) {
       if (err.status === 409) { try { const r = await api(`/api/b/${encodeURIComponent(b.token)}`); if (r.booking?.wheel?.prize) { box.outerHTML = wWonHtml(r.booking); return; } } catch {} }
       btn.disabled = false; btn.textContent = wT('Крутить колесо', 'Дөңгелекті айналдыру');
-      msg.textContent = err instanceof TypeError ? wT('Нет связи — попробуйте ещё раз', 'Байланыс жоқ — қайта көріңіз') : err.message;
+      msg.textContent = isNet(err) ? wT('Связь оборвалась — нажмите ещё раз. Если не крутится — обновите страницу, приз никуда не денется', 'Байланыс үзілді — қайта басыңыз. Айналмаса — бетті жаңартыңыз, сыйлық сақталады') : err.message;
       return;
     }
     wh.classList.add('won'); wh.querySelector(`.ws-s[data-i="${res.idx}"]`)?.classList.add('win');
