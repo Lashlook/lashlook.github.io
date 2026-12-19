@@ -239,6 +239,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(6px); }
 .st.confirmed { color: #6FE3A0; background: rgba(111,227,160,.12); }
 .st.came { color: var(--accent-2); background: var(--accent-soft); }
 .st.noshow, .st.cancelled { color: var(--err); background: rgba(255,138,128,.12); }
+.newtag { font: inherit; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #1a0f14; background: linear-gradient(135deg,#ffd166,#ff8fb8); border: 0; border-radius: 999px; padding: 3px 10px; cursor: pointer; white-space: nowrap; animation: newpulse 1.8s ease-in-out infinite; }
+@keyframes newpulse { 50% { box-shadow: 0 0 0 4px rgba(255,209,102,.25); } }
 .warn { color: var(--err); background: rgba(255,138,128,.12); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .bk.cancelled { opacity: .45; }
 .bk.cancelled .bk-name > span:first-child { text-decoration: line-through; }
@@ -1116,6 +1118,16 @@ const dayLong = s => cap(new Date(s + 'T00:00').toLocaleDateString('ru-RU', { we
 const dShort = s => new Date(s + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: '2-digit' }).replace(' г.', '');
 const money = n => (n || 0).toLocaleString('ru-RU') + '\u00a0₸';
 const plural = (n, a = ['запись', 'записи', 'записей']) => (n % 10 === 1 && n % 100 !== 11) ? a[0] : ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) ? a[1] : a[2];
+// метка NEW: запись пришла после первого открытия админки на этом устройстве, не старше 3 суток и ещё не отмечена просмотренной (тап по метке)
+const NEWKEY = 'bk_seen_v1', NEWINIT = 'bk_seen_init';
+if (!localStorage.getItem(NEWINIT)) localStorage.setItem(NEWINIT, String(Date.now()));
+const seenSet = () => { try { return new Set(JSON.parse(localStorage.getItem(NEWKEY) || '[]')); } catch { return new Set(); } };
+function isNewBk(b) {
+  if (!b.created_at || b.status === 'cancelled') return false;
+  const t = new Date(String(b.created_at).replace(' ', 'T')).getTime();
+  return t > Number(localStorage.getItem(NEWINIT)) && Date.now() - t < 3 * 86400000 && !seenSet().has(b.id);
+}
+function markSeen(id) { const s = seenSet(); s.add(Number(id)); localStorage.setItem(NEWKEY, JSON.stringify([...s].slice(-500))); }
 const ST = { new: 'ждёт подтверждения', confirmed: 'подтверждена', came: 'пришла', noshow: 'не пришла', cancelled: 'отменена' };
 const ICON = {
   plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -1285,7 +1297,7 @@ function bookingRow(b, nowKey, nowMin) {
     <article class="bk${over && b.status !== 'cancelled' ? ' done' : ''}${b.status === 'cancelled' ? ' cancelled' : ''}" data-id="${b.id}">
       <div class="bk-time"><b>${b.time}</b><span>до ${end}</span></div>
       <div class="bk-main">
-        <div class="bk-name"><span>${esc(b.name)}</span><span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.chan ? `<span class="pill muted" title="Откуда клиентка">📍 ${esc(chanName(b.chan))}</span>` : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
+        <div class="bk-name"><span>${esc(b.name)}</span>${isNewBk(b) ? `<button class="newtag" type="button" data-newseen="${b.id}">🆕 NEW</button>` : ''}<span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.chan ? `<span class="pill muted" title="Откуда клиентка">📍 ${esc(chanName(b.chan))}</span>` : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
         <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}${esc(priceOf(b))}${b.fee ? (b.fee - (b.tfee || 0) > 0 ? ` · 💸 +${money(b.fee - (b.tfee || 0))} за день` : '') + (b.tfee ? ` · 🌙 +${money(b.tfee)} за окошко` : '') : ''}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
         ${b.discount_kind === 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<div class="bk-doc">🪪 Скидка на ДР — попросите показать документ с датой рождения <button class="mini bad" type="button" data-nodisc="${b.id}">Нет документа — убрать скидку</button></div>` : ''}
         ${b.discount && b.discount_kind !== 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<button class="linkish" type="button" data-nodisc="${b.id}">убрать скидку</button>` : ''}
@@ -1373,6 +1385,7 @@ function renderSearch(list) {
 
 $('days').addEventListener('click', async e => {
   const t = e.target.closest('button, a[data-prc], a[data-ppaid]'); if (!t) return;
+  if (t.dataset.newseen) { markSeen(t.dataset.newseen); t.remove(); return; }
   if (t.dataset.add) return openAdd(t.dataset.add);
   if (t.dataset.edit) return openEdit(Number(t.dataset.edit));
   if (t.dataset.tech) return openTech(Number(t.dataset.tech));
