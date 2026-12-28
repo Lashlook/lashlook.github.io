@@ -1452,11 +1452,10 @@ section.block.xm-host { padding-top: 104px; }
 footer .sig{font-size:clamp(58px,15vw,168px);line-height:1.1;padding:.1em .1em .16em;color:var(--tube);text-shadow:0 0 1px #fff,0 0 7px #FF9CC8,0 0 16px var(--pink),0 0 38px var(--pink),0 0 84px rgba(255,46,136,.6)}
 footer .sig.s0{color:#6B2A49;text-shadow:none}footer .sig.s1{animation:neonOn 2.4s .1s both}
 @media print{#ol,#seasonFx{display:none!important}.pwd>span{transform:none!important}}
-@media(prefers-reduced-motion:reduce){#ol{display:none!important}.pwd>span,.sec-head .num::after{transition:none!important}}
 </style><!--/PREMCSS-->
 </head>
 <body><!--PREMLID--><script>/* вход: страница открывается как глаз */
-(()=>{const D=document,R=D.documentElement;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash||location.search||sessionStorage.bl_lid||scrollY>0)return;sessionStorage.bl_lid=1}catch{return}
+(()=>{const D=document,R=D.documentElement;try{if(location.hash||location.search||sessionStorage.bl_lid||scrollY>0)return;sessionStorage.bl_lid=1}catch{return}
 R.classList.add('ol');const o=D.createElement('div');o.id='ol';o.setAttribute('aria-hidden','true');o.innerHTML='<svg><path fill="#0A090B" fill-rule="evenodd"/><g fill="none" stroke-linecap="round"><path stroke="#FF2E88" stroke-opacity=".28" stroke-width="9"/><path stroke="#FFC2DD" stroke-width="2.2"/></g></svg>';D.body.append(o);
 const P=o.querySelectorAll('path'),G=o.querySelector('g'),N=19,ss=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x)),io=x=>(x=Math.min(1,Math.max(0,x)),x<.5?4*x**3:1-(-2*x+2)**3/2);let t0=0,op=0,pt=0,qt=0,ko=0,ms=1200,done,ok=new Promise(r=>done=r),ready=false;window.__ol=ok;
 const im=()=>{const i=D.getElementById('lookImg');return i&&i.complete&&i.naturalWidth};
@@ -2325,7 +2324,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = '13cdde7f';
+    const CODEV = '348daa1d';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -5016,7 +5015,7 @@ if ('serviceWorker' in navigator && navigator.serviceWorker.controller)
   }
 })();
 </script>
-<!--E3JS--><script src="/eye/e3.js?v=6f090b7b" defer></script><!--/E3JS--><!--PREMJS--><script src="/eye/prem.js?v=3742cea3" defer></script><!--/PREMJS-->
+<!--E3JS--><script src="/eye/e3.js?v=6f090b7b" defer></script><!--/E3JS--><!--PREMJS--><script src="/eye/prem.js?v=68ca0e41" defer></script><!--/PREMJS-->
 
 <!--DESK56--><style>
 /* п.5: карта и адрес */
