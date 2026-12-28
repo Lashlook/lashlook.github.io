@@ -2345,7 +2345,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = '9503f982';
+    const CODEV = 'd2f6343f';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -2817,8 +2817,9 @@ function paintTags() {
 function dayPriceNote(key) {
   const r = dayRule(key), kk = location.pathname.includes('/kk/'); if (!r || !state.sel.length) return '';
   const df = state.sel.map(one).filter(s => s && numPrice(s) && priceOn(s, key) !== numPrice(s)); if (!df.length) return '';
-  const cheaper = df.every(s => priceOn(s, key) < numPrice(s));
-  return `<div class="notice soft fee-note"><div class="ic">${cheaper ? '💗' : '📅'}</div><div>${r.note ? `<b>${esc(r.note)}</b><br>` : ''}${df.map(s => `<span>${esc(s.name)}</span> ${kk ? `— бұл күні <b>${money(priceOn(s, key))}</b>, әдетте ${money(numPrice(s))}` : `— в этот день <b>${money(priceOn(s, key))}</b>, обычно ${money(numPrice(s))}`}`).join('<br>')}</div></div>`;
+  // дороже обычного — не сравниваем (отпугивает): цена этого дня и так стоит в итоге. Дешевле — показываем
+  if (!df.every(s => priceOn(s, key) < numPrice(s))) return r.note ? `<div class="notice soft fee-note"><div class="ic">📅</div><div><b>${esc(r.note)}</b></div></div>` : '';
+  return `<div class="notice soft fee-note"><div class="ic">💗</div><div>${r.note ? `<b>${esc(r.note)}</b><br>` : ''}${df.map(s => `<span>${esc(s.name)}</span> ${kk ? `— бұл күні <b>${money(priceOn(s, key))}</b>, әдетте ${money(numPrice(s))}` : `— в этот день <b>${money(priceOn(s, key))}</b>, обычно ${money(numPrice(s))}`}`).join('<br>')}</div></div>`;
 }
 const feeText = key => location.pathname.includes('/kk/')
   ? `Бұл күні шебер демалыс күні жұмыс істейді — бағаға <b>+${money(feeOf(key))}</b> қосылады.`
