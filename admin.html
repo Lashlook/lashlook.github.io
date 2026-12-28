@@ -840,6 +840,17 @@ body.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; 
 .pd-l { padding: 0 12px 0 0 !important; gap: 6px !important; } .pd-l [data-go] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 56px; padding: 12px 6px 12px 14px; border: 0; background: none; text-align: left; font: inherit; color: inherit; } .pd-l .mini { min-height: 44px; }
 .modal-foot { background: #141216 !important; }
 .pd-l small { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 3px; }
+/* Лёгкий фон: на вид тот же, но ничего не крутится само и не размывается каждый кадр (айфон от этого захлёбывался) */
+.atmo .blob { filter: none; animation: none; will-change: auto; transform: none; backface-visibility: visible; opacity: .5; }
+.atmo .b1 { width: 760px; height: 760px; top: -260px; right: -300px; background: radial-gradient(closest-side, rgba(255,46,136,.34), rgba(255,46,136,.12) 48%, transparent); }
+.atmo .b2 { width: 700px; height: 700px; bottom: -320px; left: -320px; background: radial-gradient(closest-side, rgba(140,40,120,.32), rgba(140,40,120,.11) 48%, transparent); }
+.atmo .grain { display: none; }
+.btn.ghost, .stat, .day, .seg, .cl, .kpi, .panel, dialog, .login { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#panel * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+dialog::backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(6,4,7,.82) !important; }
+.day.today::before { content: none !important; animation: none !important; } .day.today { border-color: rgba(255,46,136,.65); }
+#panel .btn::after, #panel .btn::before { animation: none !important; }
+dialog { background: #141216 !important; }
 
 /* ---------- Клиентки ---------- */
 #v-clients { gap: 10px; } #v-clients > * { min-width: 0; }
@@ -2051,6 +2062,8 @@ async function setPay(id, k) {
   try { await api(`/api/admin/bookings/${id}/pay`, { method: 'POST', body: JSON.stringify({ pay }) }); load.sig = ''; load(); } catch (err) { b.pay = was; paint(); toast(err.message, 'bad'); }
 }
 
+// Названия дней и месяцев: один готовый форматтер на каждый вид записи. Создавать его на каждую дату дорого, на айфоне это было видно как заминка
+{ const F = {}, was = Date.prototype.toLocaleDateString; Date.prototype.toLocaleDateString = function (l, o) { return !o || isNaN(this) || !(o.day || o.month || o.weekday || o.year) ? was.call(this, l, o) : (F[l + JSON.stringify(o)] ||= new Intl.DateTimeFormat(l, o)).format(this); }; }
 // ---------- Журнал: день и неделя ----------
 let jMode = store.get('jMode') === 'week' ? 'week' : 'day', jDay = ymd(new Date()), jWait = false;
 const jOpen = new Set(), J = { near: null, from: '', to: '' }; // near — записи и часы от «две недели назад» до «через 60 дней»
@@ -2084,11 +2097,12 @@ async function load() {
   if (view !== 'journal' || DR.on) return;
   const qv = $('q').value.trim(), t = startOfToday(), nf = ymd(addDays(t, -14)), nt = ymd(addDays(t, 60)), wk = jMode === 'week';
   const from = wk ? ymd(weekStart) : jDay, to = wk ? ymd(addDays(weekStart, 6)) : jDay, far = !qv && !(from >= nf && to <= nt), n = load.n = (load.n || 0) + 1;
-  if (!qv && !far && J.near && animNext) paintJ(); // день уже загружен — показываем сразу, потом сверяем с сервером
+  const sigOf = (near, other) => JSON.stringify([qv, from, jMode, jWait, near, other, nowM() >> 2, pend.length]);
+  if (!qv && !far && J.near && animNext) { J.other = null; J.q = ''; paintJ(); load.sig = sigOf(J.near, null); } // день уже загружен — показываем сразу, потом сверяем с сервером: то же самое второй раз не рисуем
   try {
     const [near, other] = await Promise.all([api(`/api/admin/bookings?from=${nf}&to=${nt}`), qv ? api('/api/admin/bookings?q=' + encodeURIComponent(qv)) : far ? api(`/api/admin/bookings?from=${from}&to=${to}`) : null]);
     if (n !== load.n || DR.on) return; // пока ждали, открыли другой день
-    const sig = JSON.stringify([qv, from, jMode, jWait, near, other, nowM() >> 2, pend.length]);
+    const sig = sigOf(near, other);
     J.near = near; J.other = other; J.q = qv; J.from = nf; J.to = nt; load.ahead = near.bookings;
     if (sig === load.sig && !animNext) return; // ничего не поменялось — не трогаем страницу
     load.sig = sig; paintJ(); loadSuspects();
@@ -2132,7 +2146,7 @@ function stripHtml(sel, from, to, attr = 'day') {
 function stripTo(box, smooth) { const b = box.querySelector('[aria-pressed="true"]'); if (b) box.scrollTo({ left: b.offsetLeft - box.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }
 function drawStrip() {
   const box = $('jStrip'), t = ymd(new Date()); let a = kAdd(t, -14), z = kAdd(t, 60); if (jDay < a || jDay > z) { a = kAdd(jDay, -10); z = kAdd(jDay, 10); }
-  const h = stripHtml(jDay, a, z); if (box.dataset.h === h) return; const was = box.dataset.d, x = box.scrollLeft; box.innerHTML = h; box.dataset.h = h; box.scrollLeft = x;
+  const h = stripHtml(jDay, a, z); if (box._h === h) return; const was = box.dataset.d, x = box.scrollLeft; box.innerHTML = h; box._h = h; box.scrollLeft = x;
   if (was !== jDay) { box.dataset.d = jDay; stripTo(box, !!was); }
 }
 $('jStrip').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) goDay(b.dataset.day); });
