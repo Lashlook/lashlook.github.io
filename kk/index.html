@@ -467,6 +467,11 @@ footer .sig { font: 400 34px/1 var(--script); color: var(--pink); }
 .notice .ic { font-size: 20px; line-height: 1.2; }
 .heard-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .heard-opts .chip-p { padding: 8px 14px; font-size: 14px; }
+/* объявление мастера под первым экраном; включается и пишется в админке */
+.own-note { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 26px; padding: 18px 20px; border-radius: 22px; border: 1px solid rgba(255,46,136,.4); background: linear-gradient(120deg, rgba(255,46,136,.17), rgba(255,46,136,.03) 70%); }
+.own-note[hidden] { display: none; } .own-note svg { width: 46px; height: 26px; fill: none; stroke: var(--pink); stroke-width: 2.2; stroke-linecap: round; }
+.own-note p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; } [data-own] { overflow-wrap: anywhere; }
+@media (min-width: 1180px) { .own-note { width: min(1160px, calc(100vw - 64px)); margin-left: calc(50% - min(580px, calc(50vw - 32px))); padding: 20px 28px; } .own-note p { font-size: 17px; } }
 .notice b { color: var(--ink); }
 .linkbox { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px dashed var(--line); }
 .linkbox .k { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -1500,7 +1505,7 @@ if(k<1)requestAnimationFrame(f);else{o.remove();try{sessionStorage.bl_lid=Date.n
       </g>
     </svg>
     <div class="kicker"><span>Петропавлдағы кірпіктер мен қастар · шебер <span id="masterName">Виктория</span></span></div>
-    <h1>Сен үшін <em>сөйлейтін</em><span class="script">кірпіктер</span></h1>
+    <h1 data-own>Сен үшін <em>сөйлейтін</em><span class="script">кірпіктер</span></h1>
     <p class="lead">Кірпік ұзарту — классика, 2D, 3D, дымқыл эффект, Петропавлда кірпік пен қасты ламинациялау. <b>Табиғи нәтиже — сенің стилің.</b> Процедура мен ыңғайлы уақытты таңдаңыз — жазылу бір минутта.</p>
     <div class="cta-row">
       <a class="btn" href="#book">Онлайн жазылу
@@ -1522,6 +1527,7 @@ if(k<1)requestAnimationFrame(f);else{o.remove();try{sessionStorage.bl_lid=Date.n
 
 
 
+  <aside class="own-note" id="ownNote" aria-label="Шебердің хабарландыруы" hidden><svg viewBox="0 0 46 26" aria-hidden="true"><path d="M3 5Q23 25 43 5M9 11l-4 6M16 15l-2.500 7M23 16.5V24M30 15l2.5 7M37 11l4 6"/></svg><p data-own></p></aside>
   <form id="form" novalidate>
     <input type="text" name="hp_extra" id="hpExtra" class="hp" tabindex="-1" autocomplete="new-password" aria-hidden="true" style="display:none">
     <section class="block reveal" id="book">
@@ -2082,7 +2088,7 @@ if(k<1)requestAnimationFrame(f);else{o.remove();try{sessionStorage.bl_lid=Date.n
     пн: 'дс', вт: 'сс', ср: 'ср', чт: 'бс', пт: 'жм', сб: 'сб', вс: 'жс' };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   function date(t) {
-    return t.replace(/[А-Яа-яЁё]+/g, w => { const l = w.toLowerCase(), k = MON[l] || WD[l]; return k ? (w[0] === w[0].toUpperCase() ? cap(k) : k) : w; }).replace(/ г\.?$/, '');
+    return t.replace(/[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]+/g, w => { const l = w.toLowerCase(), k = MON[l] || WD[l]; return k ? (w[0] === w[0].toUpperCase() ? cap(k) : k) : w; }).replace(/ г\.?$/, '');
   }
   const isDate = t => /^(?:[А-Яа-яЁё]+, )?\d{1,2} [А-Яа-яЁё]+\.?(?: \d{4})?(?:, \d{2}:\d{2}(?:–\d{2}:\d{2})?)?$|^[А-Яа-яЁё]{2}\.?$|^[А-Яа-яЁё]+, \d{1,2} [А-Яа-яЁё]+$/;
 
@@ -2099,7 +2105,7 @@ if(k<1)requestAnimationFrame(f);else{o.remove();try{sessionStorage.bl_lid=Date.n
     if (out == null || out === t) return raw;
     return m[1] + out + m[3];
   }
-  const SKIP = 'script, style, textarea, .rv p'; // отзывы — настоящие слова клиенток; памятка переводится, если мастер не меняла стандартный текст
+  const SKIP = 'script, style, textarea, .rv p, [data-own]'; // отзывы — настоящие слова клиенток; памятка переводится, если мастер не меняла стандартный текст
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   function walk(root) {
     if (root.nodeType === 3) { if (!root.parentElement?.closest(SKIP)) { const v = tr(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; } return; }
@@ -2345,7 +2351,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = 'd2f6343f';
+    const CODEV = '202ec69d';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -4037,19 +4043,38 @@ const WORKS = ['p/Dc1JsBkBY3L', 'p/Dcf34Tql-4_', 'p/Dcc3eL8lxzl', 'p/DcocPRshwP_
 // Зима (1 декабря — 10 января, те же даты, что снег): первой — большая зимняя работа, звёздочки мерцают на снежинках в волосах.
 // 11 января уходит сама; выключено сезонное оформление в админке — тоже убирается (см. запуск)
 if (seasonNow() === 'winter') WORKS.unshift({ f: 'winter', ig: '', big: 1, sp: [[13.6,7.1],[91.9,51.4],[4.6,25.2],[67.0,82.5],[40.4,6.2],[83.3,63.6],[30.1,92.6],[45.1,91.5]] });
+// Раздел «Сайт» в админке: порядок, скрытые и новые фото, объявление, тексты. На собранном сайте всё это уже вшито в страницу (cfgData):
+// по нему работы и показываем — свежий ответ сервера может обогнать выкладку файлов. Без сборки (сервер мастера напрямую) — после ответа /api/config
+const OWN = (() => { try { return JSON.parse(document.getElementById('cfgData')?.textContent || 'null'); } catch { return null; } })();
+const wkSrc = (w, t) => `/works/${w.f}${t ? '-t' : ''}.${w.x || 'webp'}`;
+function ownWorks(c) { // true — список поменялся
+  const win = WORKS.find(w => w.f === 'winter'), list = c?.works?.length ? c.works : WORKS.filter(w => w !== win), next = [...(win && !c?.noWinter ? [win] : []), ...list], key = l => JSON.stringify(l.map(w => [w.f, w.ig]));
+  if (!next.length || key(next) === key(WORKS)) return false; WORKS.splice(0, WORKS.length, ...next); return true;
+}
+function ownNote(n) { // видно только в свои даты
+  const box = $('ownNote'); if (!box) return;
+  const kk = document.documentElement.lang === 'kk', t = ymd(new Date()), text = n ? kk && n.kk || n.text : '', on = !!text && t >= n.from && t <= n.to, p = box.querySelector('p');
+  if (on) { p.textContent = text; p.lang = kk && n.kk ? 'kk' : 'ru'; } box.hidden = !on;
+}
+function ownTexts(t) { // только без сборки: в собранной странице тексты уже стоят на местах
+  const put = (el, v) => { if (el && v) { el.textContent = v; el.dataset.own = ''; } }, h = document.querySelector('.hero h1'), s = h?.querySelector('.script'); if (!t) return;
+  if (s && t.h1) { while (h.firstChild !== s) h.firstChild.remove(); h.prepend(t.h1); h.dataset.own = ''; }
+  put(s, t.h2); put(document.querySelector('.hero .lead'), t.lead); put(document.querySelector('#works .sec-head h2'), t.works); put(document.querySelector('#works .sec-head p'), t.worksSub); put(document.querySelector('.gp-text p'), t.gift);
+}
+if (OWN) ownWorks(OWN);
 let worksRender = () => {};
 (function works() {
   const box = $('worksBox'); if (!box) return;
-  worksRender = () => box.innerHTML = WORKS.map((w, i) => `<button type="button" class="wk${w.big ? ' big' : ''}" data-i="${i}" aria-label="Работа ${i + 1} из ${WORKS.length} — открыть крупно"><img src="/works/${w.f}-t.webp" alt="Работа мастера browlash.look — ресницы и брови, фото ${i + 1}" width="${w.big ? 800 : 400}" height="${w.big ? 1000 : 500}" loading="lazy" decoding="async">`
+  worksRender = () => box.innerHTML = WORKS.map((w, i) => `<button type="button" class="wk${w.big ? ' big' : ''}" data-i="${i}" aria-label="Работа ${i + 1} из ${WORKS.length} — открыть крупно"><img src="${wkSrc(w, 1)}" alt="Работа мастера browlash.look — ресницы и брови, фото ${i + 1}" width="${w.big ? 800 : 400}" height="${w.big ? 1000 : 500}" loading="lazy" decoding="async">`
     + (w.sp || []).map(([x, y], k) => `<i class="spark" style="--x:${x}%;--y:${y}%;--d:${(k * .53 % 3.6).toFixed(2)}s"></i>`).join('') + '</button>').join('');
   worksRender();
   let cur = 0, back = false;
   const show = i => {
     cur = (i + WORKS.length) % WORKS.length;
     const img = $('lbImg'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
-    img.src = `/works/${WORKS[cur].f}.webp`; img.alt = `Работа мастера, фото ${cur + 1}`;
+    img.src = wkSrc(WORKS[cur]); img.alt = `Работа мастера, фото ${cur + 1}`;
     $('lbN').textContent = `${cur + 1} / ${WORKS.length}`; $('lbIg').href = 'https://www.instagram.com/browlash.look/' + (WORKS[cur].ig ? WORKS[cur].ig + '/' : ''); // зимней работы нет отдельным постом — открывается профиль
-    new Image().src = `/works/${WORKS[(cur + 1) % WORKS.length].f}.webp`; // следующая — заранее
+    new Image().src = wkSrc(WORKS[(cur + 1) % WORKS.length]); // следующая — заранее
   };
   const pick=$('lbPick'), book=$('lbBook');
   book.onclick=async () => {
@@ -4058,7 +4083,7 @@ let worksRender = () => {};
     const work=WORKS[cur];
     book.disabled=true;
     try {
-      const res=await fetch('/works/'+work.f+'.webp');
+      const res=await fetch(wkSrc(work));
       if (!res.ok) throw Error();
       const data=await shrinkPhoto(await res.blob());
       if ($('lb').hidden || WORKS[cur]!==work) return;
@@ -5011,6 +5036,7 @@ if ('serviceWorker' in navigator && navigator.serviceWorker.controller)
 (async function init() {
   const params = new URLSearchParams(location.search);
   // снег и украшения — сразу, не ждём сервер (туннель бывает медленным); выключены в настройках — уберём после ответа
+  try { ownNote(OWN?.notice); } catch {}
   try { if (JSON.parse(document.getElementById('cfgData')?.textContent || 'null')?.season !== false) seasonFx(); } catch {}
   try {
     if (location.hostname.endsWith('github.io')) {
@@ -5045,6 +5071,7 @@ if ('serviceWorker' in navigator && navigator.serviceWorker.controller)
     try { seasonFx(); } catch {}
     if (state.cfg?.season === false) { document.querySelectorAll('#seasonFx,.garland,.xm,.xm-balls,.hw-web').forEach(e => e.remove()); delete document.documentElement.dataset.season; }
     if (state.cfg?.season === false && WORKS[0]?.f === 'winter') { WORKS.shift(); worksRender(); } // сезонное оформление выключено — без зимней работы
+    try { ownNote(state.cfg.notice); if (!OWN) { ownTexts(state.cfg.texts); if (ownWorks(state.cfg)) worksRender(); } } catch (e) { console.error('Раздел «Сайт»:', e); }
     try { nyPromo(); } catch {}
     try { wheelPromo(); } catch (e) { console.error('Колесо:', e); }
     if (params.get('podarok')) setTimeout(() => gsOpen(1, 'link'), 400); // ссылка «сразу оформить сертификат» (рассылка мастера)
