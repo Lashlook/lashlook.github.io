@@ -644,6 +644,124 @@ dialog { overflow: auto; overscroll-behavior: contain; }
 .wed-row button { padding: 6px 10px; }
 @media (max-width: 560px) { .wed-row { grid-template-columns: 1fr 1fr 1fr auto; } .wed-row select { grid-column: 1 / -1; order: -1; } .wed-row.head { display: none; } .wed-row .pr { display: none; } }
 .wed .add { justify-self: start; }
+
+/* ---------- Прайс, цены по дням, меню настроек ---------- */
+.f { display: grid; gap: 6px; font-size: 13.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.f > small, .f-note { font: 500 12.5px/1.5 var(--body); color: var(--muted); text-transform: none; letter-spacing: 0; margin: 0; }
+.seg.wide { display: grid; width: 100%; } .seg.wide button { min-height: 46px; }
+#tabs { justify-self: start; max-width: 100%; }
+.dot-new::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #FFB84D; vertical-align: 2px; }
+.pr-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.find { position: relative; display: block; } .find svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; } .find input { width: 100%; padding-left: 42px; border-radius: 999px; font-size: 16px; }
+.pr-tools .find { flex: 1 1 240px; }
+#prCats { display: grid; gap: 16px; margin-top: 16px; }
+.pc { border: 1px solid var(--line); border-radius: var(--r); background: rgba(20,18,22,.82); overflow: hidden; }
+.pc-head { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; }
+.pc-tog { flex: 1; min-width: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 0 4px; padding: 10px 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.pc-tog svg { justify-self: center; color: var(--muted); transition: transform .3s var(--ease); grid-row: 1 / 3; }
+.pc-tog[aria-expanded="true"] svg { transform: rotate(90deg); }
+.pc-tog b { font: 500 22px/1.2 var(--display); overflow-wrap: anywhere; }
+.pc-tog small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pc.shut .pc-body { display: none; }
+.pi { border-top: 1px solid var(--line); background: rgba(20,18,22,.01); }
+.pr-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; min-height: 62px; }
+.grip { width: 34px; height: 48px; display: grid; place-items: center; border: 0; background: none; color: #6d646b; cursor: grab; touch-action: none; border-radius: 10px; }
+@media (hover: hover) { .grip:hover { color: var(--ink); } .pi-name:hover b { color: var(--accent-2); } }
+.pi-name { display: grid; gap: 1px; min-width: 0; padding: 9px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.pi-name b { font-weight: 600; font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; transition: color .2s; }
+.pi-name small { color: var(--muted); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.pi-name .tg { display: inline-block; margin-left: 7px; padding: 1px 8px 2px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-2); font-size: 11.5px; font-weight: 600; vertical-align: 1px; white-space: nowrap; }
+.pi-name .tg.off { background: rgba(255,255,255,.08); color: var(--muted); }
+.pi.off > .pr-row .pi-name b { color: var(--muted); }
+.pf { text-transform: none; letter-spacing: 0; position: relative; display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px; color: var(--muted); font-size: 14px; }
+.pf input { color: var(--ink); width: 6.1em; min-height: 46px; padding: 8px 10px; text-align: right; font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; border-radius: 12px; }
+.pf input::placeholder { color: #6d646b; font-weight: 500; }
+.pf.chg input { border-color: var(--accent); color: var(--accent-2); }
+.pf .was { grid-column: 1 / 3; text-align: right; font-size: 12px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pi-from { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; padding-right: 4px; white-space: nowrap; }
+.pi-kids { margin-left: 23px; border-left: 1px solid var(--line); }
+.pi-kids .pi { border-top-color: rgba(44,39,46,.6); }
+.pi-add { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 12px 14px 40px; border-top: 1px solid var(--line); }
+.pi-kids + .kid-add { padding: 4px 0 12px 40px; }
+.pi.drag { position: relative; z-index: 3; background: var(--surface-2); box-shadow: 0 18px 40px -12px #000; border-radius: 14px; border-top-color: transparent; }
+.pi.drag .grip { cursor: grabbing; color: var(--accent); }
+.pr-none { color: var(--muted); padding: 24px 4px; margin: 0; }
+/* плашка несохранённого — одна на прайс и настройки */
+.sbar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 10px 10px 18px; border-radius: 22px; border: 1px solid rgba(255,46,136,.5); background: rgba(28,20,25,.97); box-shadow: 0 18px 50px -14px #000; animation: dayIn .35s var(--ease) both; }
+.sbar b { flex: 1 1 120px; font-size: 14.5px; font-weight: 600; } .sbar .err { flex: 1 1 100%; order: -1; }
+.sbar .btn { padding: 11px 18px; } .sbar.calm { position: static; border-color: var(--line); background: none; box-shadow: none; }
+body:has(.view:not([hidden]) .sbar:not([hidden]):not(.calm)) .toast { bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
+.wk, .wk-day { grid-template-columns: minmax(0, 1fr); } .wk-head { flex-wrap: wrap; align-items: center; gap: 8px; } .wk-head b { margin-right: auto; }
+/* переключатель */
+.sw { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; font-size: 14.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); cursor: pointer; min-height: 48px; }
+.sw small { display: block; font: 500 12.5px/1.5 var(--body); color: var(--muted); }
+.sw input { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; padding: 0; border-radius: 999px; background: #3a333c; border: 0; position: relative; cursor: pointer; transition: background .25s; flex: none; }
+.sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .25s var(--ease); }
+.sw input:checked { background: var(--accent); } .sw input:checked::after { transform: translateX(20px); }
+/* карточка услуги */
+.sv-prev { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 14px 16px; border-radius: 16px; background: #0c0a0d; border: 1px solid var(--line); }
+.sv-prev i { grid-column: 1 / 3; font: 500 12.5px/1.4 var(--body); color: var(--muted); } .sv-prev b { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; } .sv-prev span { font: 500 19px/1 var(--display); white-space: nowrap; } .sv-prev small { grid-column: 1 / 3; color: var(--muted); font-size: 13px; }
+.stp { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); min-height: 48px; }
+.stp button { height: 46px; border: 0; background: none; font-size: 22px; font-weight: 500; cursor: pointer; color: var(--accent-2); } .stp output { text-align: center; font-size: 15.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.more { border-top: 1px solid var(--line); } .more > summary { padding: 14px 0; cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--accent-2); list-style-position: inside; } .more > div { display: grid; gap: 14px; padding-bottom: 6px; }
+.lines { display: grid; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.lines > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: 14.5px; }
+.lines > :first-child { border-top: 0; } .lines button { cursor: pointer; } .lines small { color: var(--muted); font-size: 13px; display: block; } .lines .r { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub-h { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; }
+.bk-prev { max-height: 220px; overflow: auto; overscroll-behavior: contain; } .bk-prev s { color: var(--muted); margin-right: 6px; } .bk-prev .r b { font-weight: 600; color: var(--accent-2); }
+.pm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; } .pm .seg button { padding: 8px 14px; min-height: 40px; }
+/* цены по дням */
+.pd { display: grid; gap: 16px; margin-top: 16px; align-items: start; }
+@media (min-width: 860px) { .pd { grid-template-columns: 372px minmax(0, 1fr); } .pd-cal { position: sticky; top: 16px; } .pd-list { grid-column: 1 / 3; } }
+.pd-mon { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; } .pd-mon b { font: 500 21px/1.2 var(--display); } .pd-mon .icon-btn { width: 44px; height: 44px; } .pd-mon .icon-btn:disabled { opacity: .3; }
+.pd-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.pd-grid button { border: 1px solid transparent; background: none; border-radius: 12px; cursor: pointer; padding: 0; }
+.pd-w { min-height: 38px; font-size: 13px; font-weight: 700; color: var(--muted); border-color: var(--line) !important; border-radius: 999px !important; }
+.pd-w.rule { color: var(--accent-2); } .pd-grid button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent) !important; color: #fff; }
+.pd-d { min-height: 52px; display: grid; align-content: center; justify-items: center; gap: 2px; background: var(--surface-2) !important; font-variant-numeric: tabular-nums; } .pd-d b { font-size: 16px; font-weight: 600; line-height: 1.1; } .pd-d i { font: 700 10.5px/1.1 var(--body); color: #FFB84D; min-height: 11px; } .pd-d i.dn { color: #7FE0AA; }
+.pd-d[aria-pressed="true"] { background: var(--accent) !important; } .pd-d[aria-pressed="true"] i { color: #fff; } .pd-d.shut b { color: #746a72; text-decoration: line-through; text-decoration-thickness: 1px; } .pd-d.now { border-color: var(--accent) !important; } .pd-d:disabled { opacity: .28; cursor: default; }
+.pd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: 0; }
+.pd-sec { margin: 6px 0 0; font: 500 18px/1.2 var(--display); }
+.pd-row { text-transform: none; letter-spacing: 0; color: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); min-height: 58px; } .pd-row span b { display: block; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; } .pd-row span small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pd-row .diff { color: #7FE0AA; white-space: nowrap; } .pd-row .diff.up { color: #FFB84D; }
+.day-tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,184,77,.45); background: none; color: #FFB84D; cursor: pointer; white-space: nowrap; } .day-tag.dn { color: #7FE0AA; border-color: rgba(127,224,170,.45); }
+/* меню настроек */
+.sett { display: grid; gap: 20px; align-items: start; }
+.st-menu { display: grid; gap: 20px; }
+.st-g h3 { margin: 0 0 8px 4px; font: 500 19px/1.2 var(--display); }
+.st-g .lines { background: rgba(20,18,22,.82); } .st-g .lines button { min-height: 62px; } .st-g .lines b { font-weight: 600; font-size: 15.5px; } .st-g .lines .r { color: var(--muted); } .st-g .lines [aria-current="true"] { background: var(--accent-soft); } .st-g .lines [aria-current="true"] b { color: var(--accent-2); }
+.st-g .lines .uns { color: #FFB84D; }
+.sp { display: none; } .sp.on { display: grid; gap: 16px; animation: dayIn .35s var(--ease) both; }
+.sp .panel h3 { font-size: 26px; } .sp h3:focus { outline: none; } .sp .panel, .sp, .sett > * { min-width: 0; } .sp .panel { grid-template-columns: minmax(0, 1fr); } .sp label:not(.sw):not(.f) { text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--ink); align-content: end; }
+.sp label small { font: 500 12.5px/1.5 var(--body); color: var(--muted); }
+.sp h4.sub-h { margin: 8px 0 -4px; padding-top: 16px; border-top: 1px solid var(--line); } .sp h4.sub-h:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+.sp-back { margin-bottom: 12px; } .st-pages .sbar { margin-top: 16px; }
+/* липкая плашка в сетке не липнет — тут колонка */
+#v-price:not([hidden]), .pd-edit { display: flex; flex-direction: column; gap: 16px; } .pd-edit { overflow: visible; } #v-price > *, .pd-edit > * { min-width: 0; }
+.modal h3 b:focus { outline: none; }
+.hit { animation: hit 1.6s var(--ease); border-radius: 14px; } @keyframes hit { 0%, 60% { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 5px var(--accent); } }
+@media (min-width: 860px) { .sett { grid-template-columns: 300px minmax(0, 1fr); } .st-menu { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; } .sp-back { display: none; } }
+@media (max-width: 859px) { .sett.in .st-menu { display: none; } .sett:not(.in) .st-pages { display: none; } }
+.toast button { margin-left: 4px; padding: 6px 12px; border-radius: 999px; border: 0; background: rgba(0,0,0,.18); color: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 560px) {
+  .top-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } .top-actions .shine { grid-column: 1 / -1; }
+  .top-actions .ghost { flex-direction: column; gap: 3px; padding: 10px 4px; border-radius: 18px; font-size: 12.5px; white-space: normal; line-height: 1.2; }
+  .pr-tools .btn { flex: 1 1 0; padding: 11px 10px; font-size: 14px; } .pr-tools .find { flex-basis: 100%; }
+  .sbar { padding: 10px; } .sbar b { flex: 1 1 100%; padding: 2px 6px 0; } .sbar .btn { flex: 1 1 0; padding: 11px 12px; font-size: 14.5px; }
+  .pc-tog b { font-size: 20px; } .pd-cal, .pd-edit, .pd-list { padding: 16px 12px; }
+}
+/* в прайсе и настройках на телефоне шапка с приветствием не нужна — сразу к делу */
+@media (max-width: 859px) { #panel[data-v="price"] .top, #panel[data-v="settings"] .top { display: none; } #panel[data-v="price"], #panel[data-v="settings"] { gap: 16px !important; } }
+.sp .row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 440px) { .sp .row2 { grid-template-columns: minmax(0, 1fr); } }
+.care-t { field-sizing: content; min-height: 150px; }
+/* колесо: у каждого поля своя подпись, на телефоне сектор — карточка */
+.wed-row .wf { display: grid; gap: 4px; min-width: 0; font-size: 12.5px !important; color: var(--muted) !important; } .wed-row .wf input, .wed-row .wf select { width: 100%; min-width: 0; color: var(--ink); order: 0; grid-column: auto; } .wed-list { display: grid; gap: 8px; }
+@media (min-width: 561px) { .wed-row .wf > span { display: none; } }
+@media (max-width: 560px) {
+  .wed-row.head { display: none; }
+  .wed-list .wed-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); }
+  .wed-list .wed-row > * { grid-area: auto; order: 0; } .wed-list .wf.svc { grid-column: 1 / -1; order: 1; } .wed-list .wed-row .pr { display: block; order: 2; grid-column: 1 / 3; font-size: 13.5px; align-self: center; text-align: left; } .wed-list .pr::before { content: "Выпадает в "; } .wed-list [data-wdel] { order: 3; width: auto; justify-self: end; }
+}
 </style>
 </head>
 <body>
@@ -683,6 +801,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
           Добавить запись</button>
         <button class="btn ghost" id="manBtn" type="button">🕐 Открыть окошко</button>
         <button class="btn ghost" id="feeBtn" type="button">💸 Наценка на день</button>
+        <button class="btn ghost" id="dayPriceBtn" type="button">🏷️ Цены на день</button>
       </div>
     </header>
 
@@ -691,6 +810,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
       <button type="button" role="tab" data-view="journal" aria-selected="true">Журнал</button>
       <button type="button" role="tab" data-view="feed" aria-selected="false">Лента <b class="badge" id="feedBadge" hidden></b></button>
       <button type="button" role="tab" data-view="clients" aria-selected="false">Клиентки</button>
+      <button type="button" role="tab" data-view="price" aria-selected="false">Прайс</button>
       <button type="button" role="tab" data-view="gifts" aria-selected="false">Подарки</button>
       <button type="button" role="tab" data-view="stats" aria-selected="false">Статистика</button>
       <button type="button" role="tab" data-view="settings" aria-selected="false">Настройки</button>
@@ -770,77 +890,145 @@ dialog { overflow: auto; overscroll-behavior: contain; }
       <div class="feed" id="feed"></div>
     </div>
 
-    <!-- Настройки -->
+    <!-- Прайс: обычные цены и цены по дням -->
+    <div class="view" id="v-price" hidden>
+      <div class="seg wide" id="prSeg" role="tablist" aria-label="Прайс">
+        <span class="ind" id="prInd"></span>
+        <button type="button" role="tab" data-pr="list" aria-selected="true">Обычные цены</button>
+        <button type="button" role="tab" data-pr="days" aria-selected="false">Цены по дням</button>
+      </div>
+      <div id="prList">
+        <div class="pr-tools">
+          <div class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="prQ" type="search" placeholder="Найти услугу" aria-label="Найти услугу"></div>
+          <button class="btn ghost" type="button" id="prBulk">Изменить все цены</button>
+          <button class="btn ghost" type="button" id="prAddCat">Новый раздел</button>
+        </div>
+        <div id="prCats"></div>
+      </div>
+      <div id="prDays" hidden>
+        <div class="pd">
+          <div class="panel pd-cal">
+            <div class="pd-mon"><button class="icon-btn" type="button" id="pdPrev" aria-label="Предыдущий месяц"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="pdMon" aria-live="polite"></b><button class="icon-btn" type="button" id="pdNext" aria-label="Следующий месяц"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+            <div class="pd-grid" id="pdGrid"></div>
+            <div class="chips" id="pdQuick" style="margin:0"><button type="button" class="chip" data-q="we">Все выходные</button><button type="button" class="chip" data-q="all">Весь месяц</button><button type="button" class="chip" data-q="none">Снять выбор</button></div>
+            <p class="f-note">Нажмите на день или сразу на несколько. Нажмёте на «вт» сверху — цена будет действовать каждый вторник.</p>
+          </div>
+          <div class="panel pd-edit" id="pdEdit"></div>
+          <div class="panel pd-list" id="pdList"></div>
+        </div>
+      </div>
+      <div class="sbar" id="prBar" hidden><span class="err" id="prErr" role="alert"></span><b id="prBarT" aria-live="polite"></b><button class="btn ghost" type="button" id="prUndo">Шаг назад</button><button class="btn" type="button" id="prSave">Сохранить</button></div>
+    </div>
+
+
+    <!-- Настройки: меню слева (на телефоне — список), справа одна страница -->
     <div class="view" id="v-settings" hidden>
-      <div class="panel">
-        <h3>Обычный график по дням недели<small>Когда у вас обычно есть окошки. Конкретный день всегда можно поменять в журнале — кнопка с часами у дня</small></h3>
-        <div class="wk" id="setWeek"></div>
-        <div class="row2">
-          <label for="sStep">Шаг записи<select id="sStep"><option value="15">каждые 15 минут</option><option value="30">каждые 30 минут</option><option value="60">каждый час</option></select></label>
-          <label for="sAhead">Запись вперёд, дней<input id="sAhead" type="number" min="1" max="90" inputmode="numeric"></label>
-          <label for="sFrom">🎄 Предзапись с (необязательно)<input id="sFrom" type="date"><small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">Например, 01.12 — тогда откроются только ближайшие дни + период «с … по …», дни между ними будут закрыты. Пусто — предзапись со дня сегодня.</small></label>
-          <label for="sUntil">🎄 Предзапись до (необязательно)<input id="sUntil" type="date"><small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">Например, 31.12 — клиентки смогут записаться на дни до этой даты (с даты «Предзапись с», если она указана). Пусто — выключено.</small></label>
-          <label for="sSeason">❄️ Сезонное оформление сайта<select id="sSeason"><option value="1">Да: праздники и сезоны (Новый год, 14.02, 8 Марта, Наурыз, День матери, 1 сентября, Хеллоуин…)</option><option value="0">Нет</option></select></label>
-          <label for="sNy" id="sNyRow">🎁 Новогодняя витрина сертификатов<select id="sNy"><option value="1">Да: карточка на сайте и напоминания в Telegram — до 31 декабря, потом скроется сама</option><option value="0">Нет</option></select></label>
-          <label for="sPpAmt">💳 Предоплата к праздникам, ₸ (0 — без предоплаты)<input id="sPpAmt" type="number" min="0" max="100000" step="500" inputmode="numeric"></label>
-          <label for="sPpFrom">💳 Предоплата — с даты<input id="sPpFrom" type="date"></label>
-          <label for="sPpTo">💳 Предоплата — по дату<input id="sPpTo" type="date"></label>
-          <label for="sPpNew">💳 С кого брать<select id="sPpNew"><option value="0">Со всех</option><option value="1">Только с новых клиенток</option></select></label>
-          <label for="sTfAmt">🌙 Наценка за раннее/позднее окошко, ₸ (0 — без наценки; клиентка видит её на времени и в цене)<input id="sTfAmt" type="number" min="0" max="50000" step="500" inputmode="numeric"></label>
-          <label for="sTfEarly">🌅 Раннее окошко — начало раньше<input id="sTfEarly" type="time"></label>
-          <label for="sTfLate">🌙 Позднее окошко — начало с<input id="sTfLate" type="time"></label>
-        </div>
-      </div>
-      <div class="panel">
-        <h3>Контакты и бот<small>Номер WhatsApp — для записи, когда компьютер выключен</small></h3>
-        <div class="row2">
-          <label for="sMaster">Имя мастера<input id="sMaster" maxlength="40"></label>
-          <label for="sWa">WhatsApp мастера<input id="sWa" type="tel" inputmode="tel"></label>
-        </div>
-        <div class="row2">
-          <label for="sRemind">Вечерняя сводка «кому напомнить»<input id="sRemind" type="time" step="900"></label>
-          <label for="sReview">Ссылка для отзывов (2ГИС)<input id="sReview" type="url" placeholder="https://2gis.kz/..."></label>
-        </div>
-        <label for="sKaspi">Kaspi для оплаты сертификатов — номер и имя получателя<input id="sKaspi" maxlength="120" placeholder="+7 707 321 31 02 · Виктория К."></label>
-      </div>
-      <div class="panel">
-        <h3>Скидки и бонусы<small>Скидки не складываются — клиентке достаётся самая большая. 0 — выключить</small></h3>
-        <div class="perk-grid">
-          <label>🎂 Скидка ко дню рождения, %<input id="pBdPct" type="number" min="0" max="90" inputmode="numeric"></label>
-          <label>🎂 Действует ± дней от ДР<input id="pBdDays" type="number" min="0" max="30" inputmode="numeric"></label>
-          <label>🎂 Напомнить в группу за, дней<input id="pBdRemind" type="number" min="0" max="14" inputmode="numeric"></label>
-          <label>💗 Подруге по приглашению, %<input id="pRefPct" type="number" min="0" max="90" inputmode="numeric"></label>
-          <label>👭 Бонус той, кто пригласила, %<input id="pRefBonus" type="number" min="0" max="90" inputmode="numeric"></label>
-          <label>⭐ Скидка на каждый N-й визит: N<input id="pLoyN" type="number" min="0" max="50" inputmode="numeric"></label>
-          <label>⭐ Размер этой скидки, %<input id="pLoyPct" type="number" min="0" max="90" inputmode="numeric"></label>
-          <label>⛔ Чёрный список после неявок<input id="pNoshow" type="number" min="0" max="10" inputmode="numeric"></label>
-          <label>🎁 Сертификат действует, мес.<input id="pGiftM" type="number" min="1" max="24" inputmode="numeric"></label>
-          <label>💗 «Соскучились» через, дней без визитов (0 — выкл.)<input id="pCbDays" type="number" min="0" max="365" inputmode="numeric"></label>
-          <label>💗 Бонус за возвращение, % (0 — без бонуса)<input id="pCbPct" type="number" min="0" max="50" inputmode="numeric"></label>
-          <label>✨ Напоминать клиентке о коррекции на телефон<select id="pCorr"><option value="1">Да, сама получит уведомление</option><option value="0">Нет, только мне в бот</option></select></label>
-        </div>
-      </div>
-      <div class="panel" id="wheelPanel">
-        <h3>🎡 Колесо фортуны<small>Новая клиентка крутит колесо сразу после первой записи, постоянная — на каждом N-м визите (N — из «Скидка на каждый N-й визит»). Приз выбирает сервер по шансам, перекрутить нельзя. Скидка и −₸ — к этой записи, процедура — сертификатом, бот выпустит его, когда отметишь «Пришла». Не пришла — подарок сгорает</small></h3>
-        <div class="perk-grid">
-          <label>Колесо на сайте<select id="wOn"><option value="1">Да</option><option value="0">Нет — блок и кручение скрыты</option></select></label>
-          <label>Каждый N-й визит<select id="wLoyal"><option value="1">Колесо вместо скидки ⭐</option><option value="0">Обычная скидка ⭐, без колеса</option></select></label>
-          <label>Сертификат-выигрыш действует, мес.<input id="wMonths" type="number" min="1" max="12" inputmode="numeric"></label>
-        </div>
-        <div class="wed" id="wEdFirst"></div>
-        <div class="wed" id="wEdRegular"></div>
-      </div>
-      <div class="panel">
-        <h3>Памятка после процедуры<small>Клиентка видит её после записи и по своей ссылке. Каждый пункт — с новой строки</small></h3>
-        <div id="careEd" style="display:grid;gap:12px"></div>
-      </div>
-      <div class="panel">
-        <h3>Прайс<small>Название, длительность и цена. Порядок — стрелками</small></h3>
-        <div class="svc-ed" id="svcEd"></div>
-        <button class="btn ghost" type="button" id="svcAdd">+ Добавить услугу</button>
-      </div>
-      <div class="panel" id="secPanel">
-        <h3>Безопасность<small>Пароль от журнала и устройства, на которых он открыт. Сменили пароль — остальные устройства попросят войти заново</small></h3>
+      <div class="sett" id="st">
+        <nav class="st-menu" aria-label="Разделы настроек">
+          <div class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stQ" type="search" placeholder="Найти настройку" aria-label="Найти настройку"></div>
+          <div class="st-g" id="stFound" hidden></div>
+          <div id="stMenu" style="display:grid;gap:20px"></div>
+        </nav>
+        <div class="st-pages" id="stPages">
+          <button class="btn ghost sp-back" type="button" id="stBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Все настройки</button>
+
+          <div class="sp" id="sp-week"><div class="panel">
+            <h3 tabindex="-1">График работы<small>Когда обычно есть окошки. Один конкретный день меняется в журнале — кнопка с часами у дня</small></h3>
+            <div class="wk" id="setWeek"></div>
+          </div></div>
+
+          <div class="sp" id="sp-rules"><div class="panel">
+            <h3 tabindex="-1">Правила записи<small>Как часто идут окошки и на сколько дней вперёд открыта запись</small></h3>
+            <div class="row2">
+              <label for="sStep">Окошки идут<select id="sStep"><option value="15">каждые 15 минут</option><option value="30">каждые 30 минут</option><option value="60">каждый час</option></select></label>
+              <label for="sAhead">Запись открыта вперёд, дней<input id="sAhead" type="number" min="1" max="90" inputmode="numeric"></label>
+            </div>
+            <label for="pNoshow">Блокировать онлайн-запись после неявок<input id="pNoshow" type="number" min="0" max="10" inputmode="numeric"><small>Сколько раз можно не прийти. Дальше — запись только через WhatsApp. 0 — не блокировать</small></label>
+          </div></div>
+
+          <div class="sp" id="sp-holiday"><div class="panel">
+            <h3 tabindex="-1">Праздники<small>Открыть запись на праздничные дни заранее и брать предоплату</small></h3>
+            <h4 class="sub-h">Предзапись</h4>
+            <div class="row2">
+              <label for="sFrom">Открыть дни с<input id="sFrom" type="date"><small>Пусто — с сегодняшнего дня. Дата, например 1 декабря, — дни до неё останутся закрыты, кроме ближайших</small></label>
+              <label for="sUntil">Открыть дни по<input id="sUntil" type="date"><small>Пусто — предзапись выключена</small></label>
+            </div>
+            <h4 class="sub-h">Предоплата</h4>
+            <div class="row2">
+              <label for="sPpAmt">Сумма, ₸<input id="sPpAmt" type="number" min="0" max="100000" step="500" inputmode="numeric" placeholder="0 — без предоплаты"></label>
+              <span></span>
+              <label for="sPpFrom">На записи с<input id="sPpFrom" type="date"></label>
+              <label for="sPpTo">На записи по<input id="sPpTo" type="date"></label>
+            </div>
+            <label class="sw" for="sPpNew"><span>Только с новых клиенток<small>Выключено — предоплату вносят все</small></span><input type="checkbox" role="switch" id="sPpNew"></label>
+          </div></div>
+
+          <div class="sp" id="sp-fee"><div class="panel">
+            <h3 tabindex="-1">Наценки<small>Доплата сверху к цене. Клиентка видит её до записи</small></h3>
+            <h4 class="sub-h">Раннее и позднее время, каждый день</h4>
+            <label for="sTfAmt">Сколько добавлять, ₸<input id="sTfAmt" type="number" min="0" max="50000" step="500" inputmode="numeric" placeholder="0 — без наценки"></label>
+            <div class="row2">
+              <label for="sTfEarly">Если начало раньше<input id="sTfEarly" type="time"></label>
+              <label for="sTfLate">Если начало в это время или позже<input id="sTfLate" type="time"></label>
+            </div>
+            <h4 class="sub-h">Один день целиком</h4>
+            <div class="lines"><button type="button" data-do="fee"><span>Наценка на день<small>Одна сумма ко всем услугам</small></span><span class="r">Открыть</span></button><button type="button" data-do="days"><span>Цены по дням<small>Своя цена у каждой услуги</small></span><span class="r">Открыть</span></button></div>
+          </div></div>
+
+          <div class="sp" id="sp-perks"><div class="panel">
+            <h3 tabindex="-1">Скидки и бонусы<small>Скидки не складываются: клиентке достаётся самая большая. 0 — выключено</small></h3>
+            <h4 class="sub-h">День рождения</h4>
+            <div class="row2"><label for="pBdPct">Скидка, %<input id="pBdPct" type="number" min="0" max="90" inputmode="numeric"></label><label for="pBdDays">Действует до и после, дней<input id="pBdDays" type="number" min="0" max="30" inputmode="numeric"></label></div>
+            <h4 class="sub-h">Приведи подругу</h4>
+            <div class="row2"><label for="pRefPct">Подруге, %<input id="pRefPct" type="number" min="0" max="90" inputmode="numeric"></label><label for="pRefBonus">Той, кто пригласила, %<input id="pRefBonus" type="number" min="0" max="90" inputmode="numeric"></label></div>
+            <h4 class="sub-h">Постоянным клиенткам</h4>
+            <div class="row2"><label for="pLoyN">Каждый какой визит<input id="pLoyN" type="number" min="0" max="50" inputmode="numeric"></label><label for="pLoyPct">Скидка, %<input id="pLoyPct" type="number" min="0" max="90" inputmode="numeric"></label></div>
+            <h4 class="sub-h">Давно не были</h4>
+            <div class="row2"><label for="pCbDays">Написать через, дней без визита<input id="pCbDays" type="number" min="0" max="365" inputmode="numeric"></label><label for="pCbPct">Скидка за возвращение, %<input id="pCbPct" type="number" min="0" max="50" inputmode="numeric"></label></div>
+          </div></div>
+
+          <div class="sp" id="sp-wheel"><div class="panel" id="wheelPanel">
+            <h3 tabindex="-1">Колесо фортуны<small>Новая клиентка крутит его после первой записи. Приз выбирает сервер по шансам, перекрутить нельзя. Не пришла — подарок сгорает</small></h3>
+            <label class="sw" for="wOn"><span>Колесо на сайте<small>Выключено — блок и кручение скрыты</small></span><input type="checkbox" role="switch" id="wOn"></label>
+            <label class="sw" for="wLoyal"><span>Крутить и постоянным<small>На каждом N-м визите вместо обычной скидки. N — в «Скидках и бонусах»</small></span><input type="checkbox" role="switch" id="wLoyal"></label>
+            <label for="wMonths">Выигранный сертификат действует, месяцев<input id="wMonths" type="number" min="1" max="12" inputmode="numeric"></label>
+            <div class="wed" id="wEdFirst"></div>
+            <div class="wed" id="wEdRegular"></div>
+          </div></div>
+
+          <div class="sp" id="sp-gifts"><div class="panel">
+            <h3 tabindex="-1">Сертификаты<small>Выпустить и отметить оплату можно во вкладке «Подарки»</small></h3>
+            <label for="pGiftM">Действуют, месяцев<input id="pGiftM" type="number" min="1" max="24" inputmode="numeric"></label>
+            <label for="sKaspi">Kaspi для оплаты: номер и имя<input id="sKaspi" maxlength="120" placeholder="+7 7__ ___ __ __, имя получателя"></label>
+            <label class="sw" for="sNy" id="sNyRow"><span>Новогодняя витрина<small>Карточка на сайте и напоминания в Telegram до 31 декабря. Потом скроется сама</small></span><input type="checkbox" role="switch" id="sNy"></label>
+          </div></div>
+
+          <div class="sp" id="sp-care"><div class="panel">
+            <h3 tabindex="-1">Памятка после процедуры<small>Клиентка видит её после записи и по своей ссылке. Каждый пункт — с новой строки</small></h3>
+            <div id="careEd" style="display:grid;gap:14px"></div>
+          </div></div>
+
+          <div class="sp" id="sp-contacts"><div class="panel">
+            <h3 tabindex="-1">Контакты<small>То, что видят клиентки на сайте</small></h3>
+            <label for="sMaster">Имя мастера<input id="sMaster" maxlength="40"></label>
+            <label for="sWa">WhatsApp<input id="sWa" type="tel" inputmode="tel"><small>Сюда клиентки пишут, если компьютер выключен и онлайн-запись не работает</small></label>
+            <label for="sReview">Ссылка для отзывов<input id="sReview" type="url" placeholder="https://2gis.kz/..."></label>
+          </div></div>
+
+          <div class="sp" id="sp-bot"><div class="panel">
+            <h3 tabindex="-1">Напоминания<small>Что и когда присылает бот</small></h3>
+            <label for="sRemind">Вечерняя сводка «кому напомнить»<input id="sRemind" type="time" step="900"></label>
+            <label for="pBdRemind">Предупредить о дне рождения клиентки за, дней<input id="pBdRemind" type="number" min="0" max="14" inputmode="numeric"><small>0 — не предупреждать</small></label>
+            <label class="sw" for="pCorr"><span>Напоминать клиентке о коррекции<small>Уведомление придёт ей на телефон. Выключено — только вам в бот</small></span><input type="checkbox" role="switch" id="pCorr"></label>
+          </div></div>
+
+          <div class="sp" id="sp-look"><div class="panel">
+            <h3 tabindex="-1">Оформление сайта</h3>
+            <label class="sw" for="sSeason"><span>Сезонное оформление<small>Новый год, 14 февраля, 8 Марта, Наурыз, День матери, 1 сентября, Хеллоуин и времена года — меняется само</small></span><input type="checkbox" role="switch" id="sSeason"></label>
+          </div></div>
+
+          <div class="sp" id="sp-sec"><div class="panel" id="secPanel">
+        <h3 tabindex="-1">Пароль и устройства<small>Сменили пароль — остальные устройства попросят войти заново</small></h3>
         <div class="sec-warn" id="secWarn" hidden role="alert">⚠️ Пароль слишком простой — такой можно подобрать перебором. Поставьте новый: минимум 10 символов, не только цифры.</div>
         <div class="row2">
           <label for="pwCur">Текущий пароль<input id="pwCur" type="password" autocomplete="current-password" maxlength="200"></label>
@@ -851,24 +1039,24 @@ dialog { overflow: auto; overscroll-behavior: contain; }
           <div style="display:flex;align-items:end;gap:10px"><button class="btn ghost" type="button" id="pwShow" aria-pressed="false">👁 Показать</button><button class="btn shine" type="button" id="pwSave" style="flex:1">Сменить пароль</button></div>
         </div>
         <div class="err" id="pwErr" role="alert"></div>
-        <div class="chips-hint">Устройства с доступом</div>
+        <h4 class="sub-h">Устройства с доступом</h4>
         <div class="sess" id="sessList"></div>
         <button class="btn ghost" type="button" id="sessAll">🚪 Выйти на остальных устройствах</button>
-      </div>
-      <div class="panel">
-        <h3>Выгрузка в Excel<small>Файл со всеми клиентками или записями — открывается в Excel и Google Таблицах. Храните его аккуратно: в нём телефоны</small></h3>
+      </div></div>
+          <div class="sp" id="sp-data"><div class="panel">
+        <h3 tabindex="-1">Выгрузка в Excel<small>Файл со всеми клиентками или записями — открывается в Excel и Google Таблицах. Храните его аккуратно: в нём телефоны</small></h3>
         <div class="row2">
           <button class="btn ghost" type="button" data-export="clients">📥 Клиентки</button>
           <button class="btn ghost" type="button" data-export="bookings">📥 Все записи</button>
         </div>
-      </div>
-      <div class="panel">
-        <h3>Сервер<small>Если что-то зависло или после обновлений — перезапуск займёт секунд 10, записи не пропадут</small></h3>
+      </div></div>
+          <div class="sp" id="sp-server"><div class="panel">
+        <h3 tabindex="-1">Сервер<small>Если что-то зависло или после обновлений — перезапуск займёт секунд 10, записи не пропадут</small></h3>
         <button class="btn ghost" type="button" id="restartBtn">🔄 Перезапустить сервер</button>
-      </div>
-      <div class="save-bar">
-        <span class="err" id="setErr"></span>
-        <button class="btn shine" type="button" id="setSave">Сохранить настройки</button>
+      </div></div>
+
+          <div class="sbar" id="stBar" hidden><span class="err" id="setErr" role="alert"></span><b id="stBarT" aria-live="polite"></b><button class="btn ghost" type="button" id="stUndo">Отменить</button><button class="btn" type="button" id="setSave">Сохранить</button></div>
+        </div>
       </div>
     </div>
 
@@ -912,6 +1100,7 @@ dialog { overflow: auto; overscroll-behavior: contain; }
       <div class="chips-hint" id="chipsHint">Свободное время</div>
       <div class="chips" id="chips"></div>
     </div>
+    <label for="aPrice">Своя цена, ₸<input id="aPrice" inputmode="numeric" maxlength="9" autocomplete="off"><small style="font:500 12.5px/1.5 var(--body);text-transform:none;letter-spacing:0">Пусто — по прайсу. К своей цене скидки и наценки не добавляются</small></label>
     <div class="row2" id="aExtra">
       <label for="aDisc">Скидка, %<input id="aDisc" type="number" min="0" max="90" inputmode="numeric" placeholder="авто"></label>
       <label for="aGift">Сертификат<input id="aGift" maxlength="12" autocapitalize="characters" placeholder="код, если есть"></label>
@@ -1074,6 +1263,67 @@ dialog { overflow: auto; overscroll-behavior: contain; }
 
 <div class="toast" id="toast" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="toastT"></span></div>
 
+<!-- Карточка услуги -->
+<dialog id="dlgSvc">
+  <form class="modal" id="svForm" novalidate>
+    <h3><span id="svKind">услуга</span><b id="svH" tabindex="-1" style="font-weight:500">Услуга</b></h3>
+    <div class="sv-prev" id="svPrev"></div>
+    <label class="f" for="svName"><span id="svNameL">Название</span><input id="svName" maxlength="80" autocomplete="off"><small id="svRen" hidden>Новое название появится в будущих записях, сертификатах и листе ожидания. Если это другая услуга — лучше добавьте новую, а эту скройте.</small></label>
+    <div class="row2">
+      <label class="f" for="svPrice">Цена, ₸<input id="svPrice" inputmode="numeric" maxlength="9" placeholder="по запросу" autocomplete="off"></label>
+      <div class="f" role="group" aria-label="Длительность">Длительность<div class="stp"><button type="button" data-dur="-15" aria-label="Меньше на 15 минут">−</button><output id="svDurT"></output><button type="button" data-dur="15" aria-label="Больше на 15 минут">+</button></div></div>
+    </div>
+    <div class="chips" id="svDurQ" style="margin:0"></div>
+    <label class="sw" for="svOn"><span>Показывать на сайте<small>Выключите — клиентки её не увидят, а вы сможете записывать на неё сами</small></span><input type="checkbox" role="switch" id="svOn"></label>
+    <div id="svKids"></div>
+    <div id="svDays"></div>
+    <details class="more"><summary>Раздел, пояснение, метка, казахское название</summary><div>
+      <label class="f" for="svCat" id="svCatL">Раздел<select id="svCat"></select></label>
+      <label class="f" for="svParent" id="svParentL">Сделать подпунктом услуги<select id="svParent"></select></label>
+      <label class="f" for="svShort" id="svShortL">Короткое название в списке<input id="svShort" maxlength="60" placeholder="Как само название"></label>
+      <label class="f" for="svNote">Пояснение под названием<input id="svNote" maxlength="160" placeholder="Например: любой изгиб и объём"></label>
+      <div class="f">Метка рядом с названием<div class="chips" id="svBadgeC" style="margin:0"></div><input id="svBadge" maxlength="16" placeholder="Или своя, до 16 букв" aria-label="Своя метка"></div>
+      <label class="f" for="svKk">Название на казахском<input id="svKk" maxlength="80" placeholder="Пусто — переведётся само, если название знакомое"></label>
+      <label class="f" for="svVid">Видео процедуры<input id="svVid" type="url" inputmode="url" placeholder="Ссылка на Reels в Instagram"></label>
+    </div></details>
+    <div class="modal-foot">
+      <div class="err" id="svErr" role="alert"></div>
+      <button class="btn ghost" type="button" id="svDel">Удалить</button>
+      <button class="btn ghost" type="button" id="svCopy">Копия</button>
+      <button class="btn ghost" type="button" data-close>Закрыть</button>
+      <button class="btn" type="submit" id="svSave">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Раздел прайса -->
+<dialog id="dlgCat">
+  <form class="modal" id="catForm" novalidate>
+    <h3><span>раздел прайса</span><b id="catH" style="font-weight:500">Раздел</b></h3>
+    <label class="f" for="catName">Название<input id="catName" maxlength="60" autocomplete="off"></label>
+    <div class="row2" id="catMove"><button class="btn ghost" type="button" data-cm="-1">Поднять выше</button><button class="btn ghost" type="button" data-cm="1">Опустить ниже</button></div>
+    <p class="f-note" id="catHint"></p>
+    <div class="modal-foot"><div class="err" id="catErr" role="alert"></div><button class="btn ghost" type="button" data-close>Закрыть</button><button class="btn" type="submit" id="catSave">Сохранить</button></div>
+  </form>
+</dialog>
+
+<!-- Изменить цены разом -->
+<dialog id="dlgBulk">
+  <form class="modal" id="bulkForm" novalidate>
+    <h3><span>обычные цены</span><b style="font-weight:500">Изменить все цены</b></h3>
+    <div class="f">Где менять<div class="chips" id="bkScope" style="margin:0"></div></div>
+    <div class="f">На сколько<div class="pm">
+      <div class="seg" id="bkSign"><button type="button" data-v="1" aria-selected="true">Поднять</button><button type="button" data-v="-1" aria-selected="false">Снизить</button></div>
+      <input id="bkSum" inputmode="numeric" maxlength="6" value="500" aria-label="На сколько">
+      <div class="seg" id="bkUnit"><button type="button" data-v="t" aria-selected="true" aria-label="Тенге">₸</button><button type="button" data-v="p" aria-selected="false" aria-label="Процентов">%</button></div>
+    </div></div>
+    <label class="f" for="bkRound">Округлить<select id="bkRound"><option value="100">до 100 ₸</option><option value="500">до 500 ₸</option><option value="1">не округлять</option></select></label>
+    <div class="lines bk-prev" id="bkPrev"></div>
+    <div class="modal-foot"><button class="btn ghost" type="button" data-close>Закрыть</button><button class="btn" type="submit" id="bkGo">Поставить в прайс</button></div>
+  </form>
+</dialog>
+
+
 <script>
 const $ = id => document.getElementById(id);
 // Телефон с английским языком показывает время как «01:00 PM» и обрезает его в узких полях.
@@ -1206,7 +1456,7 @@ function moveInd(seg, ind) {
   const on = seg.querySelector('[aria-selected="true"]'); if (!on) return;
   ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft - 4}px)`;
 }
-addEventListener('resize', () => { moveInd($('tabs'), $('tabInd')); moveInd($('perSeg'), $('perInd')); });
+addEventListener('resize', () => { moveInd($('tabs'), $('tabInd')); moveInd($('perSeg'), $('perInd')); moveInd($('prSeg'), $('prInd')); });
 
 (function lashes() {
   document.querySelectorAll('.lashes').forEach(g => {
@@ -1230,13 +1480,15 @@ $('tabs').addEventListener('click', e => {
   view = b.dataset.view;
   $('tabs').querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-selected', x === b));
   moveInd($('tabs'), $('tabInd'));
-  ['journal', 'feed', 'clients', 'gifts', 'stats', 'settings'].forEach(v => { const el = $('v-' + v); el.hidden = v !== view; if (v === view) { el.classList.remove('enter-v'); void el.offsetWidth; el.classList.add('enter-v'); } });
+  ['journal', 'feed', 'clients', 'price', 'gifts', 'stats', 'settings'].forEach(v => { const el = $('v-' + v); el.hidden = v !== view; if (v === view) { el.classList.remove('enter-v'); void el.offsetWidth; el.classList.add('enter-v'); } });
   if (view === 'journal') { animNext = true; load.sig = ''; load(); }
   if (view === 'clients') loadClients(true);
   if (view === 'gifts') loadGifts();
   if (view === 'stats') loadStats();
   if (view === 'feed') loadFeed(true);
-  if (view === 'settings') { loadSettings(); loadSecurity(); }
+  $('panel').dataset.v = view;
+  if (view === 'price') prView();
+  if (view === 'settings') { $('st').classList.remove('in'); loadSettings(); loadSecurity(); }
   $('tabs').querySelector('[aria-selected="true"]').scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   requestAnimationFrame(() => moveInd($('perSeg'), $('perInd')));
 });
@@ -1279,7 +1531,7 @@ function renderStats(ahead) {
   $('helloSub').textContent = `${cap(new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }))} · ${tCount ? `сегодня ${tCount} ${plural(tCount)}` : 'сегодня записей нет'}`;
 }
 
-const priceOf = b => b.price ? money(b.price) : (cfg?.services?.find(s => s.name === b.service)?.price || '');
+const priceOf = b => b.price ? money(b.price) : b.price_own ? 'бесплатно' : (cfg?.services?.find(s => s.name === b.service)?.price || '');
 function bookingRow(b, nowKey, nowMin) {
   const end = toHHMM(toMin(b.time) + b.duration);
   const started = b.date < nowKey || (b.date === nowKey && toMin(b.time) <= nowMin);
@@ -1298,7 +1550,7 @@ function bookingRow(b, nowKey, nowMin) {
       <div class="bk-time"><b>${b.time}</b><span>до ${end}</span></div>
       <div class="bk-main">
         <div class="bk-name"><span>${esc(b.name)}</span>${isNewBk(b) ? `<button class="newtag" type="button" data-newseen="${b.id}">🆕 NEW</button>` : ''}<span class="st ${b.status}">${ST[b.status] || b.status}</span>${b.noshows ? `<span class="warn">⚠ не пришла ${b.noshows}×</span>` : ''}${b.blocked ? '<span class="warn">⛔ запись через WhatsApp</span>' : ''}${b.bday ? `<span class="tag bd">🎂 ДР ${esc(b.bday)}</span>` : ''}${b.source === 'admin' ? '<span class="pill muted">вручную</span>' : ''}${b.chan ? `<span class="pill muted" title="Откуда клиентка">📍 ${esc(chanName(b.chan))}</span>` : ''}${b.push && b.status !== 'cancelled' ? '<span class="pill muted" title="Клиентке приходят пуш-напоминания: накануне, за 2 часа и когда вы подтверждаете, переносите или отменяете запись">🔔 пуш</span>' : ''}</div>
-        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}${esc(priceOf(b))}${b.fee ? (b.fee - (b.tfee || 0) > 0 ? ` · 💸 +${money(b.fee - (b.tfee || 0))} за день` : '') + (b.tfee ? ` · 🌙 +${money(b.tfee)} за окошко` : '') : ''}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
+        <div class="bk-svc">${esc(b.service)}${priceOf(b) ? ` <span style="color:var(--muted);font-weight:500">· ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}${esc(priceOf(b))}${b.fee ? (b.fee - (b.tfee || 0) > 0 ? ` · 💸 +${money(b.fee - (b.tfee || 0))} за день` : '') + (b.tfee ? ` · 🌙 +${money(b.tfee)} за окошко` : '') : ''}${b.price_own ? ' · своя цена' : ''}</span>` : ''}${b.discount ? ` <span class="tag disc" title="${esc(b.discount_why || '')}">−${b.discount}% ${esc((b.discount_why || '').split(' ')[0])}</span>` : ''}${wheelTag(b)}</div>
         ${b.discount_kind === 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<div class="bk-doc">🪪 Скидка на ДР — попросите показать документ с датой рождения <button class="mini bad" type="button" data-nodisc="${b.id}">Нет документа — убрать скидку</button></div>` : ''}
         ${b.discount && b.discount_kind !== 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<button class="linkish" type="button" data-nodisc="${b.id}">убрать скидку</button>` : ''}
         ${b.gift ? `<div class="bk-gift">🎁 Сертификат ${esc(b.giftFmt)}${!b.giftAmount ? (b.giftService ? ' — ' + esc(b.giftService) : '') : b.status === 'came' ? ` · списано ${money(b.giftCharge)}, осталось ${money(b.giftBalance)}` : ` · на нём ${money(b.giftBalance)} → спишется ${money(b.giftCharge)}${b.price > b.giftCharge ? `, доплата ${money(b.price - b.giftCharge)}` : ''}`}</div>` : ''}
@@ -1352,6 +1604,7 @@ function renderWeek(list, blocks = [], waits = []) {
         <div class="day-head">
           <h2>${wd}<span>${dm(d)}</span></h2>
           ${hoursChip(key, future)}
+          ${future ? dayTagHtml(key) : ''}
           ${key === nowKey ? '<span class="pill">Сегодня</span>' : ''}
           ${n ? `<span class="pill muted">${n} ${plural(n)}</span>` : ''}
           ${full ? '<span class="pill muted">🔒 закрыт</span>' : ''}
@@ -1465,27 +1718,32 @@ const SEP = ' + ', MAX_SVC = 4;
 const partsOf = n => String(n || '').split(SEP).map(x => x.trim()).filter(Boolean);
 let aPicked = [];
 function fillServices(current) {
-  const known = n => cfg.services.some(s => s.name === n);
+  const known = n => bookA().some(s => s.name === n);
   aPicked = current ? (known(current) ? [current] : partsOf(current).every(known) ? partsOf(current) : [current]) : [];
-  const groups = [...new Set(cfg.services.map(s => s.category || 'Услуги'))];
+  drawSvcChips();
+}
+function drawSvcChips() {
+  const all = bookA(), known = n => all.some(s => s.name === n), groups = [...new Set(all.map(s => s.category || 'Услуги'))], day = $('aDate').value;
   $('aSvcChips').innerHTML = (aPicked.some(n => !known(n)) ? `<div class="svc-grp"><span>Сейчас в записи (нет в прайсе)</span><button type="button" class="chip old" data-svc="${esc(aPicked[0])}" aria-pressed="true">${esc(aPicked[0])}</button></div>` : '') +
-    groups.map(g => `<div class="svc-grp"><span>${esc(g)}</span>` + cfg.services.filter(s => (s.category || 'Услуги') === g)
-    .map(s => `<button type="button" class="chip" data-svc="${esc(s.name)}" aria-pressed="${aPicked.includes(s.name)}">${esc(s.name)}<small>${s.duration} мин${s.price ? ' · ' + esc(s.price) : ''}</small></button>`).join('') + '</div>').join('');
+    groups.map(g => `<div class="svc-grp"><span>${esc(g)}</span>` + all.filter(s => (s.category || 'Услуги') === g)
+    .map(s => { const p = priceOnA(s, day); return `<button type="button" class="chip" data-svc="${esc(s.name)}" aria-pressed="${aPicked.includes(s.name)}">${esc(nameA(s))}<small>${s.duration} мин${p ? ' · ' + money(p) : ''}${s.off ? ' · скрыта с сайта' : ''}</small></button>`; }).join('') + '</div>').join('');
   syncSvc();
 }
 function syncSvc() {
   $('aService').value = aPicked.join(SEP);
   const list = aPicked.map(n => cfg.services.find(s => s.name === n)).filter(Boolean);
-  const mins = list.reduce((t, x) => t + x.duration, 0), sum = list.reduce((t, x) => t + (parseInt(String(x.price || '').replace(/\D/g, ''), 10) || 0), 0);
+  const mins = list.reduce((t, x) => t + x.duration, 0), sum = list.reduce((t, x) => t + priceOnA(x, $('aDate').value), 0);
+  $('aPrice').placeholder = sum ? `по прайсу ${money(sum)}` : 'по прайсу';
+  const own = list.some(x => priceOnA(x, $('aDate').value) !== digits(x.price)) ? ', цена этого дня' : '';
   const hm = m => [Math.floor(m / 60) && `${Math.floor(m / 60)} ч`, m % 60 && `${m % 60} мин`].filter(Boolean).join(' ');
-  $('aSvcTot').textContent = list.length > 1 ? `${list.length} процедуры подряд · ${hm(mins)}${sum ? ' · ' + money(sum) : ''}` : list.length ? `${hm(mins)}${sum ? ' · ' + money(sum) : ''}` : 'Выберите процедуру';
+  $('aSvcTot').textContent = list.length > 1 ? `${list.length} процедуры подряд · ${hm(mins)}${sum ? ' · ' + money(sum) : ''}` : list.length ? `${hm(mins)}${sum ? ' · ' + money(sum) : ''}${own}` : 'Выберите процедуру';
 }
 $('aSvcChips').addEventListener('click', e => {
   const c = e.target.closest('[data-svc]'); if (!c) return;
   const n = c.dataset.svc, on = aPicked.includes(n);
   if (c.classList.contains('old')) { aPicked = []; c.parentElement.remove(); }
   else if (on) aPicked = aPicked.filter(x => x !== n);
-  else { if (aPicked.length >= MAX_SVC) return toast(`За один визит — до ${MAX_SVC} процедур`, 'bad'); aPicked = [...aPicked.filter(x => cfg.services.some(s => s.name === x)), n]; $('aSvcChips').querySelector('.chip.old')?.parentElement.remove(); }
+  else { if (aPicked.length >= MAX_SVC) return toast(`За один визит — до ${MAX_SVC} процедур`, 'bad'); aPicked = [...aPicked.filter(x => bookA().some(s => s.name === x)), n]; $('aSvcChips').querySelector('.chip.old')?.parentElement.remove(); }
   $('aSvcChips').querySelectorAll('[data-svc]').forEach(x => x.setAttribute('aria-pressed', aPicked.includes(x.dataset.svc)));
   syncSvc(); loadChips();
 });
@@ -1493,8 +1751,8 @@ function openAdd(date) {
   editing = null;
   $('addForm').reset(); $('addErr').textContent = ''; $('force').hidden = true; $('force').textContent = 'Добавить всё равно';
   $('dlgTitle').innerHTML = '<span>добавить</span>Новая запись'; $('aExtra').hidden = false;
-  fillServices(); chanChips('');
   $('aDate').value = date || ymd(new Date());
+  fillServices(); chanChips('');
   dlg.showModal(); $('aName').focus(); loadChips();
 }
 function openEdit(id) {
@@ -1503,6 +1761,7 @@ function openEdit(id) {
   editing = b;
   $('addForm').reset(); $('addErr').textContent = ''; $('force').hidden = true; $('force').textContent = 'Сохранить всё равно';
   $('dlgTitle').innerHTML = '<span>изменить</span>' + esc(b.name); $('aExtra').hidden = true;
+  $('aDate').value = b.date; $('aPrice').value = b.price_own ? sp(b.price) || '0' : '';
   fillServices(b.service); chanChips(b.chan || '');
   $('aName').value = b.name; $('aPhone').value = fmtPhone(b.phone);
   $('aDate').value = b.date; $('aTime').value = b.time; $('aComment').value = b.comment || '';
@@ -1524,15 +1783,18 @@ async function loadChips() {
     });
   } catch {}
 }
-$('aDate').addEventListener('change', loadChips);
+$('aDate').addEventListener('change', () => { drawSvcChips(); loadChips(); });
+$('aPrice').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 7); e.target.value = v === '' ? '' : sp(digits(v)) || '0'; });
 $('aTime').addEventListener('input', () => $('chips').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.textContent === $('aTime').value)));
 async function save(force) {
   $('addErr').textContent = '';
   const body = { name: $('aName').value, phone: $('aPhone').value, service: $('aService').value, date: $('aDate').value, time: $('aTime').value, comment: $('aComment').value, force,
-    discount: $('aDisc').value, gift: $('aGift').value, chan: $('aChan').value };
+    discount: $('aDisc').value, gift: $('aGift').value, chan: $('aChan').value, price: $('aPrice').value.replace(/\D/g, '') };
   if (editing) {
+    // своя цена: вписали — ставим, стёрли — возвращаем по прайсу, не трогали — не отправляем
+    const pv = body.price, was = editing.price_own ? String(editing.price || 0) : '', pr = pv === was ? {} : { price: pv === '' ? 'auto' : Number(pv) };
     try {
-      const r = await api(`/api/admin/bookings/${editing.id}/edit`, { method: 'POST', body: JSON.stringify({ name: body.name, phone: body.phone, service: body.service, date: body.date, time: body.time, comment: body.comment, chan: body.chan, force }) });
+      const r = await api(`/api/admin/bookings/${editing.id}/edit`, { method: 'POST', body: JSON.stringify({ name: body.name, phone: body.phone, service: body.service, date: body.date, time: body.time, comment: body.comment, chan: body.chan, force, ...pr }) });
       dlg.close(); toast(r.changed ? 'Запись изменена' + (r.booking?.price ? ' · ' + money(r.booking.price) : '') : 'Ничего не поменялось');
       const d = new Date(body.date + 'T00:00'); if (!$('q').value.trim() && (d < weekStart || d > addDays(weekStart, 6))) weekStart = d;
       animNext = true; load.sig = ''; load();
@@ -1685,7 +1947,7 @@ let giftsBooted = false;
 async function loadGifts() {
   if (!giftsBooted) {
     giftsBooted = true;
-    $('gService').innerHTML = '<option value="">— на сумму —</option>' + (cfg?.services || []).map(s => `<option value="${esc(s.name)}">${esc(s.name)}${s.price ? ' · ' + esc(s.price) : ''}</option>`).join('');
+    $('gService').innerHTML = '<option value="">— на сумму —</option>' + bookA().map(s => `<option value="${esc(s.name)}">${esc(s.name)}${s.price ? ' · ' + esc(s.price) : ''}</option>`).join('');
     $('gQuick').innerHTML = [5000, 10000, 15000, 20000, 30000].map(n => `<button type="button" class="chip" data-amt="${n}">${money(n)}</button>`).join('');
   }
   loadOrders();
@@ -2084,6 +2346,7 @@ $('wdChart').addEventListener('click', e => { const v = e.target.closest('.vb');
 // ---------- Окошки (рабочее время) ----------
 let weekHours = {}, weekBookings = [];
 const fmtWins = ws => ws.length ? ws.map(w => `${w.start}–${w.end}`).join(', ') : 'выходной';
+const dayTagHtml = key => { const df = dayDiff(key), nt = dayRuleA(key)?.note; return df ? `<button type="button" class="day-tag${df.dn ? ' dn' : ''}" data-dayprice="${key}" title="Свои цены на этот день — открыть">${df.t === 'свои' ? 'свои цены' : (df.far ? 'до ' : '') + df.t}${nt ? ' ' + esc(nt) : ''}</button>` : ''; };
 function hoursChip(key, future) {
   const h = weekHours[key]; if (!h) return '';
   const label = fmtWins(h.windows) + (h.times?.length ? ` + ${h.times.join(', ')}` : '');
@@ -2284,11 +2547,13 @@ async function drawFees() {
       `<button type="button" class="chip" data-fd="${x.date}" title="Убрать наценку">${esc(dayLong(x.date))} · +${fmtT(x.fee)}${x.booked ? ` · записей ${x.booked}` : ''}<i>×</i></button>`).join('') + '</div></div>' : '';
   } catch (err) { $('feeErr').textContent = err.message; }
 }
-$('feeBtn').onclick = () => {
-  const t = new Date(); $('feeErr').textContent = '';
+function openFee(date) {
+  const t = new Date(); $('feeErr').textContent = ''; if (date) $('feeDate').value = date;
   $('feeDate').min = ymd(t); if (!$('feeDate').value || $('feeDate').value < ymd(t)) $('feeDate').value = ymd(t);
   drawFees(); dlgF.showModal();
-};
+}
+$('feeBtn').onclick = () => openFee();
+dlgF.addEventListener('close', () => { if (view === 'price' && PR.tab === 'days') pdLoad(); });
 $('feeQuick').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) $('feeSum').value = b.dataset.fs; };
 $('feeForm').onsubmit = async e => {
   e.preventDefault(); $('feeErr').textContent = '';
@@ -2492,109 +2757,450 @@ if ('Notification' in window && Notification.permission === 'default') $('notifB
 $('notifBtn').onclick = async () => { const p = await Notification.requestPermission(); $('notifBtn').hidden = p !== 'default'; if (p === 'granted') toast('Уведомления включены'); };
 
 // ---------- Настройки ----------
+// ---------- Настройки: меню и страницы ----------
 let setCfg = null;
 const DAYN = [[1, 'Пн'], [2, 'Вт'], [3, 'Ср'], [4, 'Чт'], [5, 'Пт'], [6, 'Сб'], [0, 'Вс']];
-async function loadSettings() {
-  try {
-    setCfg = await api('/api/admin/settings');
-    renderWeekEd();
-    $('sStep').value = String(setCfg.step || 30); $('sAhead').value = setCfg.daysAhead || 21; $('sUntil').value = setCfg.bookUntil || ''; $('sFrom').value = setCfg.bookFrom || ''; $('sSeason').value = setCfg.season === false ? '0' : '1'; $('sNy').value = setCfg.nyGift === false ? '0' : '1'; $('sNyRow').hidden = Date.now() >= Date.parse('2027-01-01T00:00:00+05:00'); { const pp = setCfg.prepay || {}; $('sPpAmt').value = pp.amount || ''; $('sPpFrom').value = pp.from || ''; $('sPpTo').value = pp.to || ''; $('sPpNew').value = pp.newOnly ? '1' : '0'; } { const tf = setCfg.timeFee || {}; $('sTfAmt').value = tf.amount || ''; $('sTfEarly').value = tf.early || ''; $('sTfLate').value = tf.late || ''; }
-    $('sMaster').value = setCfg.master || ''; $('sWa').value = setCfg.whatsapp ? fmtPhone(setCfg.whatsapp) : '';
-    $('sRemind').value = setCfg.reminderTime || '19:00'; $('sReview').value = setCfg.reviewUrl || ''; $('sKaspi').value = setCfg.kaspi || '';
-
-    renderSvcEd();
-    const P = setCfg.perks || {};
-    [['pBdPct', 'birthdayPct'], ['pBdDays', 'birthdayDays'], ['pBdRemind', 'birthdayRemind'], ['pRefPct', 'referralPct'], ['pRefBonus', 'referrerPct'], ['pLoyN', 'loyaltyEvery'], ['pLoyPct', 'loyaltyPct'], ['pNoshow', 'noshowLimit'], ['pGiftM', 'giftMonths'], ['pCbDays', 'comebackDays'], ['pCbPct', 'comebackPct'], ['pCorr', 'correctionPush']]
-      .forEach(([id, k]) => $(id).value = P[k] ?? '');
-    wheelEdLoad(setCfg.wheel);
-    $('careEd').innerHTML = Object.entries(setCfg.aftercare || {}).map(([k, v]) => `<label>${esc(k)}<textarea class="care-t" data-cat="${esc(k)}" rows="6" maxlength="2000">${esc(v)}</textarea></label>`).join('') || '<p style="margin:0;color:var(--muted)">Добавьте услуги — для каждого раздела появится памятка</p>';
-    $('setErr').textContent = '';
-  } catch (err) { toast(err.message, 'bad'); }
-}
-let weekState = {};
 const DAYFULL = { 1: 'Понедельник', 2: 'Вторник', 3: 'Среда', 4: 'Четверг', 5: 'Пятница', 6: 'Суббота', 0: 'Воскресенье' };
+const V = id => $(id).value, N0 = id => Number($(id).value) || 0, C = id => $(id).checked, pk = o => ({ perks: Object.fromEntries(Object.entries(o).map(([k, id]) => [k, $(id).type === 'checkbox' ? Number($(id).checked) : $(id).value])) });
+// страница: как называется, что сейчас стоит (подпись в меню), что отправить на сервер
+const STP = {
+  week: ['График работы', S => { const off = DAYN.filter(([d]) => !weekOf(S, d).length).map(x => x[1].toLowerCase()); return off.length ? `выходной: ${off.join(', ')}` : 'без выходных'; }, () => ({ week: Object.fromEntries(Object.entries(weekState).map(([d, ws]) => [d, weekBad() ? ws : mergeWins(ws)])) })],
+  rules: ['Правила записи', S => `каждые ${S.step || 30} мин, на ${plur(Number(S.daysAhead) || 21, 'день', 'дня', 'дней')} вперёд`, () => ({ step: N0('sStep'), daysAhead: N0('sAhead'), ...pk({ noshowLimit: 'pNoshow' }) })],
+  holiday: ['Праздники', S => [S.bookUntil && `запись открыта по ${dLong(S.bookUntil)}`, S.prepay?.amount && `предоплата ${money(S.prepay.amount)}`].filter(Boolean).join(', ') || 'предзапись и предоплата выключены', () => ({ bookUntil: V('sUntil'), bookFrom: V('sFrom'), prepay: { amount: N0('sPpAmt'), from: V('sPpFrom'), to: V('sPpTo'), newOnly: C('sPpNew') } })],
+  fee: ['Наценки', S => S.timeFee?.amount ? `+${money(S.timeFee.amount)} ${[S.timeFee.early && 'до ' + S.timeFee.early, S.timeFee.late && 'с ' + S.timeFee.late].filter(Boolean).join(' и ')}` : 'за раннее и позднее время нет', () => ({ timeFee: { amount: N0('sTfAmt'), early: V('sTfEarly'), late: V('sTfLate') } })],
+  perks: ['Скидки и бонусы', S => { const P = S.perks || {}; return [P.birthdayPct && `день рождения −${P.birthdayPct}%`, P.referralPct && `подруге −${P.referralPct}%`, P.loyaltyEvery && P.loyaltyPct && `каждый ${P.loyaltyEvery}-й визит −${P.loyaltyPct}%`].filter(Boolean).join(', ') || 'выключены'; }, () => pk({ birthdayPct: 'pBdPct', birthdayDays: 'pBdDays', referralPct: 'pRefPct', referrerPct: 'pRefBonus', loyaltyEvery: 'pLoyN', loyaltyPct: 'pLoyPct', comebackDays: 'pCbDays', comebackPct: 'pCbPct' })],
+  wheel: ['Колесо фортуны', S => S.wheel?.on ? 'включено' : 'выключено', () => { const w = wheelEdCollect(); return w ? { wheel: w } : {}; }],
+  gifts: ['Сертификаты', S => `действуют ${S.perks?.giftMonths || 3} мес.`, () => ({ kaspi: V('sKaspi'), nyGift: C('sNy'), ...pk({ giftMonths: 'pGiftM' }) })],
+  care: ['Памятка после процедуры', S => { const l = Object.values(S.aftercare || {}); return `заполнено разделов: ${l.filter(x => String(x).trim()).length} из ${l.length}`; }, () => ({ aftercare: Object.fromEntries([...document.querySelectorAll('.care-t')].map(t => [t.dataset.cat, t.value])) })],
+  contacts: ['Контакты', S => [S.master, S.whatsapp && fmtPhone(S.whatsapp)].filter(Boolean).join(', '), () => ({ master: V('sMaster'), whatsapp: V('sWa'), reviewUrl: V('sReview') })],
+  bot: ['Напоминания', S => `сводка в ${S.reminderTime || '19:00'}`, () => ({ reminderTime: V('sRemind'), ...pk({ birthdayRemind: 'pBdRemind', correctionPush: 'pCorr' }) })],
+  look: ['Оформление сайта', S => S.season === false ? 'обычное' : 'сезонное', () => ({ season: C('sSeason') })],
+  sec: ['Пароль и устройства', () => 'кто может открыть журнал'],
+  data: ['Выгрузка в Excel', () => 'клиентки и записи одним файлом'],
+  server: ['Сервер', () => 'перезапуск, если что-то зависло'],
+};
+const STG = [['Запись', ['week', 'rules', 'holiday', 'fee']], ['Клиентки', ['perks', 'wheel', 'gifts', 'care']], ['Сайт и связь', ['contacts', 'bot', 'look']], ['Доступ и данные', ['sec', 'data', 'server']]];
+let weekState = {}, stBase = {}, stCur = '';
+const weekOf = (S, d) => S.week && Array.isArray(S.week[d]) ? S.week[d] : (S.daysOff || []).includes(d) ? [] : [{ start: S.open, end: S.close }];
+const weekBad = () => Object.values(weekState).flat().some(w => !(w.start && w.end && mm(w.end) > mm(w.start)));
+const stSnap = k => JSON.stringify(STP[k][2]?.() || {}), stDirty = () => setCfg ? Object.keys(stBase).filter(k => stSnap(k) !== stBase[k]) : [];
+const wide = () => matchMedia('(min-width: 860px)').matches;
+
+async function loadSettings(force) {
+  if (!force && stDirty().length) { stBar(); return; } // есть несохранённое — не затираем
+  try { setCfg = await api('/api/admin/settings'); stFill(); } catch (err) { toast(err.message, 'bad'); }
+}
+function stFill() {
+  const S = setCfg, P = S.perks || {}, pp = S.prepay || {}, tf = S.timeFee || {}, set = (o) => Object.entries(o).forEach(([id, v]) => { const el = $(id); el.type === 'checkbox' ? el.checked = !!v : el.value = v ?? ''; });
+  weekState = Object.fromEntries(DAYN.map(([d]) => [d, weekOf(S, d).map(w => ({ ...w }))])); renderWeekEd();
+  set({ sStep: String(S.step || 30), sAhead: S.daysAhead || 21, sUntil: S.bookUntil || '', sFrom: S.bookFrom || '', sSeason: S.season !== false, sNy: S.nyGift !== false, sPpAmt: pp.amount || '', sPpFrom: pp.from || '', sPpTo: pp.to || '', sPpNew: pp.newOnly, sTfAmt: tf.amount || '', sTfEarly: tf.early || '', sTfLate: tf.late || '',
+    sMaster: S.master || '', sWa: S.whatsapp ? fmtPhone(S.whatsapp) : '', sRemind: S.reminderTime || '19:00', sReview: S.reviewUrl || '', sKaspi: S.kaspi || '',
+    pBdPct: P.birthdayPct, pBdDays: P.birthdayDays, pBdRemind: P.birthdayRemind, pRefPct: P.referralPct, pRefBonus: P.referrerPct, pLoyN: P.loyaltyEvery, pLoyPct: P.loyaltyPct, pNoshow: P.noshowLimit, pGiftM: P.giftMonths, pCbDays: P.comebackDays, pCbPct: P.comebackPct, pCorr: P.correctionPush });
+  $('sNyRow').hidden = Date.now() >= Date.parse('2027-01-01T00:00:00+05:00');
+  wheelEdLoad(S.wheel);
+  $('careEd').innerHTML = Object.entries(S.aftercare || {}).map(([k, v]) => `<label>${esc(k)}<textarea class="care-t" data-cat="${esc(k)}" rows="6" maxlength="2000">${esc(v)}</textarea></label>`).join('') || '<p class="f-note">Добавьте услуги — для каждого раздела появится памятка</p>';
+  $('setErr').textContent = ''; stBase = Object.fromEntries(Object.keys(STP).filter(k => STP[k][2]).map(k => [k, stSnap(k)]));
+  stMenu(); stBar(); if (wide()) stShow(stCur || 'week');
+}
+function stMenu() {
+  const d = stDirty();
+  $('stMenu').innerHTML = STG.map(([t, l]) => `<div class="st-g"><h3>${t}</h3><div class="lines">${l.map(k => `<button type="button" data-sp="${k}"${k === stCur ? ' aria-current="true"' : ''}><span><b>${STP[k][0]}</b><small class="${d.includes(k) ? 'uns' : ''}">${d.includes(k) ? 'изменено, не сохранено' : esc(STP[k][1](setCfg))}</small></span><span class="r">${CHEV}</span></button>`).join('')}${t === 'Запись' ? `<button type="button" data-do="price"><span><b>Прайс</b><small>теперь отдельной вкладкой сверху</small></span><span class="r">${CHEV}</span></button>` : ''}</div></div>`).join('');
+}
+function stBar() {
+  const d = stDirty(); $('stBar').hidden = !d.length;
+  $('stBarT').textContent = d.length ? `Не сохранено: ${d.map(k => STP[k][0].toLowerCase()).join(', ')}` : '';
+  $('tabs').querySelector('[data-view=settings]').classList.toggle('dot-new', d.length > 0);
+  if (stBar.d !== d.join()) { stBar.d = d.join(); if (setCfg) stMenu(); }
+}
+function stShow(k) { stCur = k; document.querySelectorAll('.sp').forEach(x => x.classList.toggle('on', x.id === 'sp-' + k)); $('stMenu').querySelectorAll('[data-sp]').forEach(b => b.dataset.sp === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }
+// открыть страницу; на телефоне список уезжает, «назад» возвращает к нему
+function stOpen(k, el) {
+  const was = $('st').classList.contains('in'); stShow(k); $('st').classList.add('in');
+  if (!wide()) { if (!was) { stOpen.y = scrollY; history.pushState({ st: k }, ''); } scrollTo({ top: Math.max(0, $('st').getBoundingClientRect().top + scrollY - 12) }); }
+  if (el) { el.scrollIntoView({ block: 'center' }); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 1700); el.querySelector('input,select,textarea')?.focus({ preventScroll: true }); }
+  else $('sp-' + k).querySelector('h3')?.focus({ preventScroll: true });
+}
+function stClose() { $('st').classList.remove('in'); scrollTo({ top: stOpen.y || 0 }); $('stMenu').querySelector(`[data-sp="${stCur}"]`)?.focus({ preventScroll: true }); }
+$('stBack').onclick = () => { if (history.state?.st) history.back(); else stClose(); };
+addEventListener('popstate', () => { if (view === 'settings' && $('st').classList.contains('in')) stClose(); });
+const stDo = w => { if (w === 'fee') openFee(); if (w === 'days') pdGo(''); if (w === 'price') { PR.tab = 'list'; $('tabs').querySelector('[data-view=price]').click(); scrollTo({ top: 0 }); } };
+$('st').addEventListener('click', e => { const b = e.target.closest('[data-sp], [data-do]'); if (!b) return; if (b.dataset.do) return stDo(b.dataset.do); stOpen(b.dataset.sp, b.dataset.f ? stIdx[b.dataset.f].el : null); });
+// поиск: по названиям полей и подсказкам на всех страницах
+let stIdx = [];
+$('stQ').addEventListener('input', () => {
+  const q = V('stQ').trim().toLowerCase(), box = $('stFound'); $('stMenu').style.display = q ? 'none' : 'grid'; box.hidden = !q; if (!q) return;
+  stIdx = Object.keys(STP).flatMap(k => [...$('sp-' + k).querySelectorAll('h3, h4, label')].filter(el => !el.hidden).map(el => { const c = el.cloneNode(true); c.querySelectorAll('input,select,textarea').forEach(x => x.remove()); const hint = [...c.querySelectorAll('small')].map(x => { const t = x.textContent; x.remove(); return t; }).join(' ');
+    let h4 = el.matches('label') ? el : null; while (h4 && !h4.matches('h4')) h4 = h4.previousElementSibling || (h4.parentElement.closest('.panel') && !h4.parentElement.matches('.panel') ? h4.parentElement : null);
+    return { k, el: el.matches('label') ? el : null, sec: h4 ? h4.textContent.trim().toLowerCase() : '', t: c.textContent.trim(), all: `${STP[k][0]} ${el.matches('label') ? [...el.parentElement.parentElement.querySelectorAll('h4')].map(h => h.textContent).join(' ') : ''} ${c.textContent} ${hint}`.toLowerCase(), own: `${c.textContent} ${hint}`.toLowerCase() }; }));
+  const ws = q.split(/\s+/), hit = s => ws.every(w => s.includes(w.length > 4 ? w.slice(0, -1) : w)), own = stIdx.filter(x => hit(x.own)), l = (own.length ? own : stIdx.filter(x => hit(x.all))).slice(0, 12), pr = /прайс|цен|услуг|скры|раздел/.test(q);
+  box.innerHTML = `<h3>Нашлось</h3><div class="lines">${pr ? `<button type="button" data-do="price"><span><b>Прайс</b><small>услуги, цены, разделы</small></span><span class="r">${CHEV}</span></button><button type="button" data-do="days"><span><b>Цены по дням</b><small>свои цены на дату или день недели</small></span><span class="r">${CHEV}</span></button>` : ''}${l.map(x => `<button type="button" data-sp="${x.k}" data-f="${stIdx.indexOf(x)}"><span><b>${esc(x.t)}</b><small>${STP[x.k][0]}${x.sec ? ', ' + esc(x.sec) : ''}</small></span><span class="r">${CHEV}</span></button>`).join('')}${!pr && !l.length ? '<div><span>Ничего нет. Попробуйте другое слово</span></div>' : ''}</div>`;
+});
+
 function renderWeekEd() {
   const box = $('setWeek'); box.innerHTML = '';
-  weekState = {};
   DAYN.forEach(([d]) => {
-    const ws = setCfg.week && Array.isArray(setCfg.week[d]) ? setCfg.week[d] : ((setCfg.daysOff || []).includes(d) ? [] : [{ start: setCfg.open, end: setCfg.close }]);
-    weekState[d] = ws.map(w => ({ ...w }));
     const card = document.createElement('div'); card.className = 'wk-day';
-    card.innerHTML = `<div class="wk-head"><b>${DAYFULL[d]}</b><span class="wk-sum"></span></div><div class="win-list"></div>`;
+    card.innerHTML = `<div class="wk-head"><b>${DAYFULL[d]}</b><span class="wk-sum"></span><button type="button" class="mini" data-same="${d}">На все рабочие дни</button></div><div class="win-list"></div>`;
     box.append(card);
-    const sum = () => { card.querySelector('.wk-sum').textContent = weekState[d].length ? '' : 'выходной'; card.classList.toggle('off', !weekState[d].length); };
-    winEditor(card.querySelector('.win-list'), weekState[d], sum, { base: { start: setCfg.open || '10:00', end: setCfg.close || '20:00' }, emptyLabel: 'Добавить окошко' });
+    const sum = () => { const n = weekState[d].length; card.querySelector('.wk-sum').textContent = n ? '' : 'выходной'; card.querySelector('[data-same]').hidden = !n; card.classList.toggle('off', !n); };
+    winEditor(card.querySelector('.win-list'), weekState[d], sum, { base: { start: setCfg.open || '10:00', end: setCfg.close || '20:00' }, emptyLabel: 'Сделать рабочим' });
     sum();
   });
 }
+$('setWeek').addEventListener('click', e => { const d = e.target.closest('[data-same]')?.dataset.same; if (d === undefined) return; const l = DAYN.map(x => x[0]).filter(x => x !== Number(d) && weekState[x].length); l.forEach(x => { weekState[x] = weekState[d].map(w => ({ ...w })); }); renderWeekEd(); toast(l.length ? 'Часы скопированы. Проверьте и сохраните' : 'Других рабочих дней нет'); });
 $('sWa').addEventListener('input', phoneMask);
-function renderSvcEd() {
-  const cats = [...new Set(setCfg.services.map(s => s.category))];
-  $('svcEd').innerHTML = `<datalist id="catList">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>` + setCfg.services.map((s, i) => `
-    <div class="se" data-i="${i}">
-      <div class="se-row1">
-        <input class="se-cat" list="catList" value="${esc(s.category)}" placeholder="Раздел" aria-label="Раздел">
-        <div class="se-tools">
-          <button class="icon-btn" type="button" data-up="${i}" aria-label="Выше" ${i ? '' : 'disabled'}>↑</button>
-          <button class="icon-btn" type="button" data-down="${i}" aria-label="Ниже" ${i < setCfg.services.length - 1 ? '' : 'disabled'}>↓</button>
-          <button class="icon-btn" type="button" data-rm="${i}" aria-label="Удалить услугу">${ICON.trash}</button>
-        </div>
-      </div>
-      <input class="se-name" value="${esc(s.name)}" placeholder="Название услуги" aria-label="Название">
-      <div class="se-row2">
-        <label>Мин<input class="se-dur" type="number" min="15" max="600" step="15" inputmode="numeric" value="${s.duration}"></label>
-        <label>Цена, ₸<input class="se-price" inputmode="numeric" value="${esc(String(s.price || '').replace(/[^\d]/g, ''))}" placeholder="0"></label>
-      </div>
-      <input class="se-note" value="${esc(s.note || '')}" placeholder="Пояснение — необязательно" aria-label="Пояснение">
-      <input class="se-note se-vid" type="url" inputmode="url" value="${esc(s.video || '')}" placeholder="▶ Видео процесса: ссылка на Reels в Instagram" aria-label="Ссылка на видео в Instagram">
-    </div>`).join('');
-}
-function readSvcEd() {
-  return [...$('svcEd').querySelectorAll('.se')].map((el, i) => ({
-    ...setCfg.services[i],
-    category: el.querySelector('.se-cat').value.trim(), name: el.querySelector('.se-name').value.trim(),
-    duration: Number(el.querySelector('.se-dur').value), price: el.querySelector('.se-price').value.replace(/\D/g, ''),
-    note: el.querySelector('.se-note:not(.se-vid)').value.trim(), video: el.querySelector('.se-vid').value.trim(),
-    title: setCfg.services[i]?.name === el.querySelector('.se-name').value.trim() ? setCfg.services[i].title : el.querySelector('.se-name').value.trim(),
-  }));
-}
-$('svcEd').addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  setCfg.services = readSvcEd();
-  const s = setCfg.services;
-  if (t.dataset.up) { const i = +t.dataset.up; [s[i - 1], s[i]] = [s[i], s[i - 1]]; }
-  if (t.dataset.down) { const i = +t.dataset.down; [s[i + 1], s[i]] = [s[i], s[i + 1]]; }
-  if (t.dataset.rm) {
-    if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.classList.add('danger-ic'); toast('Нажмите ещё раз, чтобы удалить'); setTimeout(() => { t.dataset.sure = ''; t.classList.remove('danger-ic'); }, 2500); return; }
-    s.splice(+t.dataset.rm, 1);
-  }
-  renderSvcEd();
-});
-$('svcAdd').onclick = () => {
-  setCfg.services = readSvcEd();
-  setCfg.services.push({ category: setCfg.services.at(-1)?.category || 'Услуги', name: '', duration: 60, price: '' });
-  renderSvcEd();
-  const last = [...$('svcEd').querySelectorAll('.se-name')].at(-1); last.focus(); last.scrollIntoView({ block: 'center', behavior: 'smooth' });
-};
+let stT; ['input', 'change', 'click'].forEach(ev => $('stPages').addEventListener(ev, () => { clearTimeout(stT); stT = setTimeout(() => { if (setCfg) stBar(); }, 60); }));
+$('stUndo').onclick = () => { stFill(); toast('Вернули как было'); };
 $('setSave').onclick = async () => {
-  $('setErr').textContent = '';
-  const body = {
-    week: Object.fromEntries(Object.entries(weekState).map(([d, ws]) => [d, mergeWins(ws)])), step: Number($('sStep').value), daysAhead: Number($('sAhead').value), bookUntil: $('sUntil').value, bookFrom: $('sFrom').value, season: $('sSeason').value === '1', nyGift: $('sNy').value === '1', prepay: { amount: Number($('sPpAmt').value) || 0, from: $('sPpFrom').value, to: $('sPpTo').value, newOnly: $('sPpNew').value === '1' }, timeFee: { amount: Number($('sTfAmt').value) || 0, early: $('sTfEarly').value, late: $('sTfLate').value },
-    master: $('sMaster').value, whatsapp: $('sWa').value, reminderTime: $('sRemind').value, reviewUrl: $('sReview').value, kaspi: $('sKaspi').value,
-    services: readSvcEd(),
-    wheel: wheelEdCollect(),
-    perks: Object.fromEntries([['pBdPct', 'birthdayPct'], ['pBdDays', 'birthdayDays'], ['pBdRemind', 'birthdayRemind'], ['pRefPct', 'referralPct'], ['pRefBonus', 'referrerPct'], ['pLoyN', 'loyaltyEvery'], ['pLoyPct', 'loyaltyPct'], ['pNoshow', 'noshowLimit'], ['pGiftM', 'giftMonths'], ['pCbDays', 'comebackDays'], ['pCbPct', 'comebackPct'], ['pCorr', 'correctionPush']].map(([id, k]) => [k, $(id).value])),
-    aftercare: Object.fromEntries([...document.querySelectorAll('.care-t')].map(t => [t.dataset.cat, t.value])),
-  };
-  if (Object.values(weekState).flat().some(w => !(w.start && w.end && mm(w.end) > mm(w.start)))) { $('setErr').textContent = 'В графике есть окошко, где конец раньше начала — поправьте'; return; }
+  $('setErr').textContent = ''; const d = stDirty(); if (!d.length) return stBar();
+  if (d.includes('week') && weekBad()) { $('setErr').textContent = 'В графике есть окошко, где конец раньше начала — поправьте'; return stOpen('week'); }
+  const body = {}; for (const k of d) { const { perks, ...x } = STP[k][2](); Object.assign(body, x); if (perks) body.perks = { ...body.perks, ...perks }; }
   const btn = $('setSave'); btn.disabled = true;
   try {
     const r = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify(body) });
-    setCfg = { ...setCfg, ...r.settings }; cfg = { ...cfg, ...r.settings }; renderSvcEd();
-    toast('Сохранено — сайт обновится через 1–2 минуты');
-  } catch (err) { $('setErr').textContent = err.message; }
+    cfg = { ...cfg, ...r.settings }; await loadSettings(true); load.sig = ''; toast('Сохранено — сайт обновится через 1–2 минуты');
+  } catch (err) { $('setErr').textContent = err.message; if (/предоплат/i.test(err.message)) stShow('holiday'); if (/колес/i.test(err.message)) stShow('wheel'); }
   btn.disabled = false;
 };
+
+// ---------- Прайс: правка на месте, разделы, подпункты ----------
+const digits = v => parseInt(String(v ?? '').replace(/\D/g, ''), 10) || 0, sp = n => n ? Number(n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') : '';
+const durT = m => [Math.floor(m / 60) && `${Math.floor(m / 60)} ч`, m % 60 && `${m % 60} мин`].filter(Boolean).join(' ') || '0 мин';
+const plur = (n, a, b, c) => { const x = n % 100, y = n % 10; return `${n} ${x > 10 && x < 20 ? c : y === 1 ? a : y > 1 && y < 5 ? b : c}`; };
+const GRIP = '<svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg>';
+const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+// правила цен по дням: дата важнее дня недели, 0 — обычная цена
+const dayRuleA = (key, P = cfg?.dayPrices) => { if (!P || !key) return null; const a = P.week?.[new Date(key + 'T00:00').getDay()], b = P.days?.[key]; return a || b ? { p: { ...(a?.p || {}), ...(b?.p || {}) }, note: b?.note || a?.note || '' } : null; };
+const priceOnA = (s, key) => Number(dayRuleA(key)?.p[s.name]) || digits(s.price);
+const kidsA = name => (cfg?.services || []).filter(s => s.parent === name), bookA = () => (cfg?.services || []).filter(s => !kidsA(s.name).length);
+const nameA = s => s.parent ? `${cfg.services.find(x => x.name === s.parent)?.title || s.parent}: ${(s.title || s.name).toLowerCase()}` : s.title || s.name;
+// тост с действием: «Удалено. Вернуть»
+function toastAct(t, label, fn) { toast(t); const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { $('toast').hidden = true; fn(); }; $('toastT').append(' ', b); clearTimeout(toast.t); toast.t = setTimeout(() => { $('toast').hidden = true; try { $('toast').hidePopover(); } catch {} }, 7000); }
+
+const PR = { list: null, base: '[]', rev: '', cats: [], ren: [], undo: [], shut: new Set(), busy: false, seq: 1 };
+const prSnap = () => JSON.stringify([PR.list, PR.cats, PR.ren]);
+const prDirty = () => !!PR.list && prSnap() !== PR.base;
+const prKids = s => PR.list.filter(x => x.parent === s.name), prBy = id => PR.list.find(x => x.id === id), prHead = s => !s.parent && prKids(s).length > 0;
+function prTake(S, rev) {
+  cfg = { ...cfg, services: S.services, dayPrices: S.dayPrices || {}, catKeys: S.catKeys || {} };
+  if (setCfg) Object.assign(setCfg, { services: S.services, dayPrices: S.dayPrices, aftercare: S.aftercare || setCfg.aftercare });
+  PR.list = S.services.map(s => ({ ...s, price: digits(s.price), category: s.category || 'Услуги', was: s.name, id: PR.seq++ }));
+  PR.cats = [...new Set(PR.list.map(s => s.category))]; PR.ren = []; PR.rev = rev || S.rev || ''; PR.undo = []; PR.base = prSnap(); $('prErr').textContent = '';
+}
+async function prLoad(force) {
+  if (PR.list && prDirty() && !force) { prRender(); return; } // есть несохранённое — не затираем
+  if (!PR.list) $('prCats').innerHTML = '<p class="pr-none">Загружаем прайс</p>';
+  try { const S = await api('/api/admin/settings'); prTake(S); prRender(); } catch (err) { $('prCats').innerHTML = `<p class="pr-none">${esc(err.message)}</p>`; }
+}
+// любое изменение: запоминаем, как было, — «Шаг назад» вернёт
+function prDo(fn, quiet) { const s = prSnap(); fn(); if (prSnap() === s) return false; PR.undo.push(s); if (PR.undo.length > 60) PR.undo.shift(); if (!quiet) prRender(); else prBar(); return true; }
+function prBack(s = PR.undo.pop()) { if (!s) return; [PR.list, PR.cats, PR.ren] = JSON.parse(s); prRender(); }
+function prBar() {
+  const d = prDirty(), was = PR.list ? JSON.parse(PR.base)[0] : [], ch = !d ? 0 : PR.list.filter(s => { const o = was.find(x => x.id === s.id); return !o || JSON.stringify(o) !== JSON.stringify(s); }).length + was.filter(o => !prBy(o.id)).length;
+  $('prBar').hidden = !d; $('prBarT').textContent = ch ? `${plur(ch, 'изменение', 'изменения', 'изменений')} не ${ch === 1 ? 'сохранено' : 'сохранены'}` : 'Порядок изменён';
+  $('prUndo').disabled = !PR.undo.length; $('tabs').querySelector('[data-view=price]').classList.toggle('dot-new', d);
+}
+async function prSave(msg = 'Прайс сохранён') {
+  if (PR.busy) return false; PR.busy = true; $('prErr').textContent = ''; $('prSave').disabled = true;
+  try {
+    // порядок: раздел за разделом, внутри — услуга и сразу её подпункты
+    const roots = PR.cats.flatMap(c => PR.list.filter(s => s.category === c && !s.parent)), services = roots.flatMap(s => [s, ...prKids(s)]).map(({ id, price, ...s }) => ({ ...s, price: String(price || '') }));
+    const r = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify({ rev: PR.rev, catRenames: PR.ren, services }) });
+    const pub = await api('/api/admin/settings').catch(() => null); prTake(pub || r.settings, r.rev); prRender(); toast(msg + (r.renamedBookings ? ` · новое имя в ${plur(r.renamedBookings, 'записи', 'записях', 'записях')}` : '')); return true;
+  } catch (err) {
+    $('prErr').textContent = err.message; PR.err = err.message;
+    if (err.data?.stale) toastAct('Прайс изменили на другом устройстве', 'Обновить список', () => { PR.list = null; prLoad(true); });
+    return false;
+  } finally { PR.busy = false; $('prSave').disabled = false; }
+}
+
+function prRowHtml(s, was) {
+  const ks = prKids(s), old = was.get(s.id), chg = old !== undefined && old !== s.price, ps = ks.map(k => k.price).filter(Boolean), min = ps.length ? Math.min(...ps) : 0, q = $('prQ').value.trim();
+  const nm = s.title || s.name, tags = `${s.badge ? `<span class="tg">${esc(s.badge)}</span>` : ''}${s.off ? '<span class="tg off">скрыта с сайта</span>' : ''}`;
+  return `<div class="pi${s.off ? ' off' : ''}" data-id="${s.id}"><div class="pr-row">
+    ${q ? '<span></span>' : `<button type="button" class="grip" aria-label="Передвинуть «${esc(nm)}»: тяните или стрелки вверх-вниз">${GRIP}</button>`}
+    <button type="button" class="pi-name" data-svc-open="${s.id}"><b>${esc(nm)}${tags}</b><small>${ks.length ? plur(ks.length, 'подпункт', 'подпункта', 'подпунктов') : durT(s.duration)}${s.note ? ', ' + esc(s.note) : ''}</small></button>
+    ${ks.length ? `<span class="pi-from">${min ? 'от ' + money(min) : ''}</span>` : `<label class="pf${chg ? ' chg' : ''}"><input inputmode="numeric" maxlength="9" value="${sp(s.price)}" placeholder="цена" data-price="${s.id}" aria-label="Цена: ${esc(s.name)}">₸${chg ? `<span class="was">было ${old ? money(old) : 'пусто'}</span>` : ''}</label>`}
+  </div>${ks.length ? `<div class="pi-kids">${ks.map(k => prRowHtml(k, was)).join('')}</div>${q ? '' : `<div class="kid-add"><button type="button" class="mini" data-kid-add="${s.id}">Добавить подпункт</button></div>`}` : ''}</div>`;
+}
+function prRender() {
+  if (!PR.list) return;
+  const q = $('prQ').value.trim().toLowerCase(), was = new Map(JSON.parse(PR.base)[0].map(s => [s.id, s.price])), hit = s => !q || [s.name, s.title, s.note, s.category].join(' ').toLowerCase().includes(q);
+  $('prCats').innerHTML = PR.cats.map((c, i) => {
+    const all = PR.list.filter(s => s.category === c), roots = all.filter(s => !s.parent && (hit(s) || prKids(s).some(hit))), flat = all.filter(s => !prHead(s)), ps = flat.map(s => s.price).filter(Boolean), shut = PR.shut.has(c) && !q;
+    if (q && !roots.length) return '';
+    const lo = Math.min(...ps), hi = Math.max(...ps);
+    return `<section class="pc${shut ? ' shut' : ''}" data-cat="${esc(c)}"><div class="pc-head"><button type="button" class="pc-tog" aria-expanded="${!shut}">${CHEV}<b>${esc(c)}</b><small>${flat.length ? plur(flat.length, 'услуга', 'услуги', 'услуг') : 'пока пусто'}${ps.length ? lo === hi ? ', ' + money(lo) : `, от ${sp(lo)} до ${money(hi)}` : ''}</small></button>
+      <button type="button" class="mini" data-cat-open="${i}" aria-label="Раздел «${esc(c)}»: переименовать или передвинуть">Раздел</button></div>
+      <div class="pc-body"><div class="pc-list">${roots.map(s => prRowHtml(s, was)).join('')}</div>${q ? '' : `<div class="pi-add"><button type="button" class="mini" data-svc-add="${i}">Добавить услугу</button></div>`}</div></section>`;
+  }).join('') || `<p class="pr-none">По запросу «${esc($('prQ').value.trim())}» ничего нет</p>`;
+  prBar();
+}
+$('prQ').addEventListener('input', prRender);
+$('prCats').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('pc-tog')) { const sec = t.closest('.pc'), c = sec.dataset.cat; PR.shut.has(c) ? PR.shut.delete(c) : PR.shut.add(c); const o = !sec.classList.toggle('shut'); t.setAttribute('aria-expanded', o); return; }
+  if (t.dataset.svcOpen) return svOpen(prBy(+t.dataset.svcOpen));
+  if (t.dataset.svcAdd) return svOpen({ category: PR.cats[+t.dataset.svcAdd], name: '', title: '', duration: 60, price: 0 });
+  if (t.dataset.kidAdd) { const p = prBy(+t.dataset.kidAdd); return svOpen({ category: p.category, parent: p.name, name: '', title: '', duration: p.duration, price: p.price }); }
+  if (t.dataset.catOpen) return catOpen(+t.dataset.catOpen);
+});
+// цена прямо в списке: вошли — выделили, вышли — поставили разделители тысяч
+$('prCats').addEventListener('focusin', e => { const i = e.target.closest('[data-price]'); if (!i) return; i.value = String(digits(i.value) || ''); i.select(); PR.from = prSnap(); });
+$('prCats').addEventListener('input', e => {
+  const i = e.target.closest('[data-price]'); if (!i) return;
+  const v = i.value.replace(/\D/g, '').slice(0, 7); if (v !== i.value) i.value = v;
+  const s = prBy(+i.dataset.price); s.price = Math.min(1000000, digits(v)); prBar();
+  const was = JSON.parse(PR.base)[0].find(x => x.id === s.id), box = i.closest('.pf'), chg = was && was.price !== s.price;
+  box.classList.toggle('chg', !!chg); box.querySelector('.was')?.remove(); if (chg) box.insertAdjacentHTML('beforeend', `<span class="was">было ${was.price ? money(was.price) : 'пусто'}</span>`);
+});
+$('prCats').addEventListener('focusout', e => { const i = e.target.closest('[data-price]'); if (!i) return; i.value = sp(prBy(+i.dataset.price)?.price); if (PR.from && PR.from !== prSnap()) PR.undo.push(PR.from); PR.from = ''; prBar(); });
+$('prCats').addEventListener('keydown', e => {
+  const i = e.target.closest('[data-price]'); if (i && e.key === 'Enter') { e.preventDefault(); const all = [...$('prCats').querySelectorAll('[data-price]')]; (all[all.indexOf(i) + 1] || i).focus(); if (all.at(-1) === i) i.blur(); }
+  const g = e.target.closest('.grip'); if (g && /^Arrow(Up|Down)$/.test(e.key)) {
+    e.preventDefault(); const it = g.closest('.pi'), to = e.key === 'ArrowUp' ? it.previousElementSibling : it.nextElementSibling; if (!to) return;
+    e.key === 'ArrowUp' ? to.before(it) : to.after(it); const id = it.dataset.id; prOrder(it.parentElement); $('prCats').querySelector(`.pi[data-id="${id}"] .grip`)?.focus();
+  }
+});
+// порядок из того, как строки стоят на экране
+function prOrder(box) { prDo(() => { const ids = [...box.children].map(x => +x.dataset.id), slots = PR.list.map((s, i) => ids.includes(s.id) ? i : -1).filter(i => i >= 0), items = ids.map(prBy); slots.forEach((i, k) => { PR.list[i] = items[k]; }); }); }
+$('prCats').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g || e.button > 0) return;
+  e.preventDefault(); const it = g.closest('.pi'), box = it.parentElement; let y0 = e.clientY, y = y0, raf = 0, moved = false;
+  g.setPointerCapture(e.pointerId); it.classList.add('drag');
+  const place = () => {
+    it.style.transform = `translateY(${y - y0}px)`;
+    for (let k = 0; k < 40; k++) {
+      const r = it.getBoundingClientRect(), p = it.previousElementSibling, n = it.nextElementSibling, pr = p?.getBoundingClientRect(), nr = n?.getBoundingClientRect(), top0 = it.offsetTop;
+      if (pr && r.top < pr.top + pr.height / 2) p.before(it); else if (nr && r.bottom > nr.top + nr.height / 2) n.after(it); else break;
+      y0 += it.offsetTop - top0; it.style.transform = `translateY(${y - y0}px)`;
+    }
+  };
+  const tick = () => { const d = y < 90 ? -9 : y > innerHeight - 90 ? 9 : 0; if (d) { const b = scrollY; scrollBy(0, d); y0 -= scrollY - b; place(); } raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick);
+  const mv = ev => { y = ev.clientY; if (Math.abs(y - e.clientY) > 3) moved = true; place(); };
+  const up = () => { cancelAnimationFrame(raf); g.removeEventListener('pointermove', mv); it.classList.remove('drag'); it.style.transform = ''; if (moved) prOrder(box); };
+  g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up, { once: true }); g.addEventListener('pointercancel', up, { once: true });
+});
+$('prUndo').onclick = () => prBack(); $('prSave').onclick = () => prSave();
+addEventListener('beforeunload', e => { if (prDirty() || (typeof stDirty === 'function' && stDirty().length)) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- Карточка услуги ----------
+const dlgSv = $('dlgSvc'); let sv = null; // sv.s — копия услуги, sv.id — 0 у новой
+const svIsKid = () => !!$('svParent').value;
+function svOpen(s) {
+  sv = { id: s.id || 0, s: { ...s }, dur: Number(s.duration) || 60, badge: s.badge || '' }; $('svErr').textContent = '';
+  const p = s.parent && PR.list.find(x => x.name === s.parent), ks = s.id ? prKids(s) : [];
+  $('svKind').textContent = p ? 'подпункт' : 'услуга'; $('svH').textContent = s.id ? (s.title || s.name) : p ? `Новый в «${p.title || p.name}»` : 'Новая услуга';
+  $('svCat').innerHTML = PR.cats.map(c => `<option${c === s.category ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  $('svParent').innerHTML = '<option value="">Нет, это отдельная услуга</option>' + PR.list.filter(x => !x.parent && x.id !== s.id).map(x => `<option value="${esc(x.name)}"${x.name === s.parent ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('svParentL').hidden = ks.length > 0; $('svName').value = p ? (s.title || '') : s.name; $('svShort').value = s.title && s.title !== s.name ? s.title : ''; $('svPrice').value = sp(s.price); $('svPrice').disabled = ks.length > 0; $('svPrice').placeholder = ks.length ? 'у подпунктов свои' : 'по запросу';
+  $('svOn').checked = !s.off; $('svNote').value = s.note || ''; $('svKk').value = s.kk || ''; $('svVid').value = s.video || ''; $('svBadge').value = ['Хит', 'Новинка', 'Акция'].includes(sv.badge) ? '' : sv.badge;
+  $('svDel').hidden = $('svCopy').hidden = !s.id; $('svDel').textContent = 'Удалить'; svDrawKids(ks); svDrawDays(); svDraw(); dlgSv.querySelector('details').open = false;
+  if (!dlgSv.open) dlgSv.showModal(); dlgSv.scrollTop = 0; $(s.id ? 'svH' : 'svName').focus();
+}
+function svDrawKids(ks) {
+  if (sv.s.parent) { $('svKids').innerHTML = ''; return; }
+  $('svKids').innerHTML = `<p class="sub-h">Подпункты</p>${ks.length ? `<div class="lines">${ks.map(k => `<button type="button" data-k="${k.id}"><span>${esc(k.title || k.name)}<small>${durT(k.duration)}${k.off ? ', скрыт' : ''}</small></span><span class="r">${k.price ? money(k.price) : 'по запросу'}</span></button>`).join('')}</div>
+    <label class="sw" style="margin-top:8px"><span>Можно выбрать несколько подпунктов сразу<small>Выключено — клиентка выбирает один</small></span><input type="checkbox" role="switch" id="svMany"${sv.s.many ? ' checked' : ''}></label>` : '<p class="f-note" style="margin:0 0 8px">Варианты этой услуги со своей ценой и временем. Клиентка нажмёт на услугу и выберет нужный.</p>'}<button type="button" class="mini" id="svKidAdd">Добавить подпункт</button>`;
+}
+function svDrawDays() {
+  const P = cfg.dayPrices || {}, n = sv.s.was, W = ['воскресенье', 'понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу'], E = ['каждое', 'каждый', 'каждый', 'каждую', 'каждый', 'каждую', 'каждую'];
+  const l = !n ? [] : [...Object.entries(P.week || {}).filter(([, r]) => r.p[n]).map(([w, r]) => [`${cap(E[w])} ${W[w]}`, r.p[n], 'w' + w]), ...Object.entries(P.days || {}).filter(([d, r]) => d >= ymd(new Date()) && r.p[n]).map(([d, r]) => [dShort(d), r.p[n], d])];
+  $('svDays').innerHTML = l.length ? `<p class="sub-h">Цены по дням</p><div class="lines">${l.slice(0, 8).map(([t, p, k]) => `<button type="button" data-day="${k}"><span>${t}</span><span class="r">${money(p)}</span></button>`).join('')}</div>` : '';
+}
+function svDraw() { // как это увидит клиентка
+  const kid = svIsKid(), ks = sv.id ? prKids(prBy(sv.id) || { name: '\0' }) : [], nm = $('svName').value.trim(), t = !kid && $('svShort').value.trim() || nm || 'Название', p = digits($('svPrice').value), b = $('svBadge').value.trim() || sv.badge, min = Math.min(...ks.map(k => k.price).filter(Boolean));
+  $('svNameL').textContent = kid ? 'Название подпункта' : 'Название'; $('svCatL').hidden = kid; $('svShortL').hidden = kid;
+  $('svRen').hidden = !(sv.id && nm && (kid ? nm !== sv.s.title : nm !== sv.s.was)); $('svDurT').textContent = durT(sv.dur);
+  $('svDurQ').innerHTML = [30, 60, 90, 120, 150, 180].map(m => `<button type="button" class="chip" data-m="${m}" aria-pressed="${m === sv.dur}">${durT(m)}</button>`).join('');
+  $('svBadgeC').innerHTML = ['', 'Хит', 'Новинка', 'Акция'].map(x => `<button type="button" class="chip" data-b="${x}" aria-pressed="${!$('svBadge').value.trim() && sv.badge === x}">${x || 'Без метки'}</button>`).join('');
+  $('svPrev').innerHTML = `<i>${$('svOn').checked ? 'Так видит клиентка' : 'Скрыта: клиентка не видит'}</i><b>${esc(t)}${b ? ` <span class="tag">${esc(b)}</span>` : ''}</b><span>${ks.length ? (isFinite(min) ? 'от ' + money(min) : '') : p ? money(p) : ''}</span><small>${ks.length ? plur(ks.length, 'вариант', 'варианта', 'вариантов') : durT(sv.dur)}${$('svNote').value.trim() ? ', ' + esc($('svNote').value.trim()) : ''}</small>`;
+}
+$('svForm').addEventListener('input', e => { if (e.target.id === 'svPrice') { const v = digits(e.target.value); e.target.value = sp(v); } if (e.target.id === 'svBadge' && e.target.value) sv.badge = ''; svDraw(); });
+$('svParent').addEventListener('change', () => { if (svIsKid() && $('svShort').value) $('svName').value = $('svShort').value; svDraw(); });
+$('svForm').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.dur) { sv.dur = Math.min(600, Math.max(15, sv.dur + Number(t.dataset.dur))); svDraw(); }
+  if (t.dataset.m) { sv.dur = +t.dataset.m; svDraw(); }
+  if (t.dataset.b !== undefined) { sv.badge = t.dataset.b; $('svBadge').value = ''; svDraw(); }
+  if (t.dataset.k) svStep(() => svOpen(prBy(+t.dataset.k)));
+  if (t.id === 'svKidAdd') svStep(() => { const p = PR.list.find(x => x.name === sv.name); svOpen({ category: p.category, parent: p.name, name: '', title: '', duration: p.duration, price: p.price }); }, true);
+  if (t.dataset.day) { dlgSv.close(); pdGo(t.dataset.day); }
+});
+// собрать форму в услугу; null — ошибка уже показана
+function svRead() {
+  const kid = svIsKid(), par = $('svParent').value, nm = $('svName').value.trim().replace(/\s+/g, ' ').replace(/ \+ /g, ' и '), name = kid ? (sv.id && sv.s.parent === par && nm === sv.s.title ? sv.s.name : `${par}: ${nm.toLowerCase()}`) : nm;
+  if (!nm) { $('svErr').textContent = 'Напишите название'; $('svName').focus(); return null; }
+  if (PR.list.some(x => x.name === name && x.id !== sv.id)) { $('svErr').textContent = `«${name}» уже есть в прайсе — назовите иначе`; $('svName').focus(); return null; }
+  const vid = $('svVid').value.trim(); if (vid && !/^https:\/\/(www\.)?instagram\.com\/(?:[\w.]+\/)?(reels?|p)\/[\w-]{5,40}/.test(vid)) { $('svErr').textContent = 'Видео — ссылка вида instagram.com/reel/…'; dlgSv.querySelector('details').open = true; $('svVid').focus(); return null; }
+  const many = $('svMany') ? $('svMany').checked : !!sv.s.many, o = { ...sv.s, name, title: kid ? nm : $('svShort').value.trim() || nm, category: kid ? PR.list.find(x => x.name === par).category : $('svCat').value, duration: sv.dur, price: $('svPrice').disabled ? sv.s.price : digits($('svPrice').value), note: $('svNote').value.trim(), video: vid, kk: $('svKk').value.trim(), badge: $('svBadge').value.trim() || sv.badge, off: !$('svOn').checked, many, parent: kid ? par : '' };
+  for (const k of ['note', 'video', 'kk', 'badge', 'off', 'many', 'parent']) if (!o[k]) delete o[k];
+  return o;
+}
+// перенести форму в черновик прайса (сохранение на сервер — отдельно)
+function svPut() {
+  const o = svRead(); if (!o) return false;
+  const ex = sv.id && prBy(sv.id), same = ex && JSON.stringify(Object.entries({ ...ex }).filter(([, v]) => v).sort()) === JSON.stringify(Object.entries({ ...o }).filter(([, v]) => v).sort());
+  if (!same) prDo(() => {
+    if (ex) { const old = ex.name; Object.keys(ex).forEach(k => delete ex[k]); Object.assign(ex, o, { id: sv.id }); PR.list.filter(k => k.parent === old).forEach(k => { if (k.name.startsWith(old + ': ')) k.name = o.name + k.name.slice(old.length); k.parent = o.name; k.category = o.category; }); }
+    else { o.id = PR.seq++; sv.id = o.id; const kin = PR.list.filter(x => o.parent ? x.parent === o.parent || x.name === o.parent : x.category === o.category), at = kin.length ? PR.list.indexOf(kin.at(-1)) + 1 : PR.list.length; PR.list.splice(at, 0, o); }
+  });
+  sv.name = o.name; return true;
+}
+async function svSaved(msg) { $('svSave').disabled = true; const ok = await prSave(msg); $('svSave').disabled = false; if (!ok) $('svErr').textContent = PR.err || 'Не сохранилось'; return ok; }
+// перейти к подпункту, не потеряв правки в карточке
+async function svStep(go, must) { if (!svPut()) return; if (prDirty() && !(await svSaved())) return; if (must || sv) go(); }
+$('svForm').addEventListener('submit', async e => { e.preventDefault(); $('svErr').textContent = ''; if (!svPut()) return; if (!prDirty() || await svSaved()) dlgSv.close(); });
+$('svCopy').onclick = () => { const o = svRead(); if (!o) return; const { id, was, key, ...c } = o; svOpen({ ...c, title: c.parent ? c.title + ' 2' : '', name: c.parent ? '' : c.name + ' 2' }); $('svH').textContent = 'Копия'; $('svName').select(); };
+$('svDel').onclick = async () => {
+  const s = prBy(sv.id), ks = prKids(s), t = $('svDel');
+  if (t.textContent === 'Удалить') { t.textContent = 'Точно удалить?'; $('svErr').textContent = ks.length ? `Вместе с ${plur(ks.length, 'подпунктом', 'подпунктами', 'подпунктами')}. Сделанные записи останутся.` : 'Сделанные записи останутся. Можно не удалять, а скрыть с сайта.'; return; }
+  const before = PR.list.map(x => ({ ...x })), P = cfg.dayPrices; prDo(() => { PR.list = PR.list.filter(x => x !== s && x.parent !== s.name); });
+  if (!PR.list.length) { prBack(); $('svErr').textContent = 'Это последняя услуга — в прайсе должна остаться хотя бы одна'; return; }
+  if (!await svSaved('Удалено')) { prBack(); return; } dlgSv.close();
+  toastAct(`«${s.title || s.name}» удалена`, 'Вернуть', async () => { // услуга и её особые цены — на место
+    prDo(() => { PR.list = before.map(x => ({ ...x, was: PR.list.some(y => y.name === x.name) ? x.name : '' })); PR.cats = [...new Set([...PR.cats, ...before.map(x => x.category)])]; });
+    if (await prSave('Вернули')) for (const x of [s, ...ks]) for (const [box, key] of [['days', 'dates'], ['week', 'week']]) for (const [k, r] of Object.entries(P?.[box] || {})) if (x.name in r.p) await api('/api/admin/day-prices', { method: 'POST', body: JSON.stringify({ [key]: [box === 'week' ? Number(k) : k], prices: { [x.name]: r.p[x.name] }, merge: true }) }).catch(() => {});
+    prLoad(true);
+  });
+};
+
+// ---------- Раздел ----------
+let catI = -1;
+function catOpen(i) {
+  catI = i; const c = PR.cats[i], n = i < 0 ? 0 : PR.list.filter(s => s.category === c).length;
+  $('catH').textContent = c || 'Новый раздел'; $('catName').value = c || ''; $('catErr').textContent = ''; $('catMove').hidden = i < 0;
+  const [up, dn] = $('catMove').querySelectorAll('button'); up.disabled = i <= 0; dn.disabled = i >= PR.cats.length - 1;
+  $('catHint').textContent = i < 0 ? 'Раздел появится на сайте, когда добавите в него услугу.' : n ? 'Памятка после процедуры переедет вместе с разделом.' : 'Раздел пустой — на сайте его не видно.';
+  if (!$('dlgCat').open) $('dlgCat').showModal(); if (i < 0) $('catName').focus();
+}
+$('prAddCat').onclick = () => PR.list && catOpen(-1);
+$('catMove').onclick = e => { const d = Number(e.target.closest('[data-cm]')?.dataset.cm); if (!d) return; prDo(() => { [PR.cats[catI], PR.cats[catI + d]] = [PR.cats[catI + d], PR.cats[catI]]; }); catOpen(catI + d); $('catHint').textContent = `Теперь по порядку ${catI + 1}-й. Не забудьте сохранить.`; };
+$('catForm').addEventListener('submit', async e => {
+  e.preventDefault(); const v = $('catName').value.trim().replace(/\s+/g, ' '), old = PR.cats[catI];
+  if (!v) { $('catErr').textContent = 'Напишите название'; return; }
+  if (PR.cats.some((c, i) => c === v && i !== catI)) { $('catErr').textContent = 'Такой раздел уже есть'; return; }
+  if (catI < 0) { PR.cats.push(v); $('dlgCat').close(); prRender(); return svOpen({ category: v, name: '', title: '', duration: 60, price: 0 }); }
+  if (v !== old) prDo(() => { PR.cats[catI] = v; PR.list.forEach(s => { if (s.category === old) s.category = v; }); PR.ren.push({ from: old, to: v }); });
+  if (prDirty() && !(await prSave('Раздел сохранён'))) { $('catErr').textContent = PR.err; return; } $('dlgCat').close();
+});
+
+// ---------- Изменить все цены ----------
+const bk = { scope: new Set(), sign: 1, unit: 't' };
+const bkNew = p => { if (!p) return p; const n = digits($('bkSum').value), r = Number($('bkRound').value), v = p + bk.sign * (bk.unit === 'p' ? p * n / 100 : n); return Math.max(0, Math.round(v / r) * r); };
+function bkDraw() {
+  $('bkScope').innerHTML = [['', 'Весь прайс'], ...PR.cats.map(c => [c, c])].map(([v, t]) => `<button type="button" class="chip" data-c="${esc(v)}" aria-pressed="${v ? bk.scope.has(v) : !bk.scope.size}">${esc(t)}</button>`).join('');
+  for (const [id, v] of [['bkSign', String(bk.sign)], ['bkUnit', bk.unit]]) $(id).querySelectorAll('button').forEach(b => { b.setAttribute('aria-selected', b.dataset.v === v); b.style.background = b.dataset.v === v ? 'var(--accent)' : ''; });
+  bk.l = PR.list.filter(s => !prHead(s) && s.price && (!bk.scope.size || bk.scope.has(s.category))).map(s => [s, bkNew(s.price)]).filter(([s, n]) => n !== s.price);
+  $('bkPrev').innerHTML = bk.l.map(([s, n]) => `<div><span>${esc(s.name)}</span><span class="r"><s>${sp(s.price)}</s><b>${n ? money(n) : '0 ₸'}</b></span></div>`).join('') || '<div><span>Цены не изменятся</span></div>';
+  const low = bk.l.some(([, n]) => n <= 0); $('bkGo').disabled = !bk.l.length || low; $('bkGo').textContent = low ? 'Цена не может быть нулём' : bk.l.length ? `Поменять ${plur(bk.l.length, 'цену', 'цены', 'цен')}` : 'Поменять цены';
+}
+$('prBulk').onclick = () => { if (!PR.list) return; bk.scope.clear(); bkDraw(); $('dlgBulk').showModal(); };
+$('bulkForm').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c !== undefined) { const c = b.dataset.c; !c ? bk.scope.clear() : bk.scope.has(c) ? bk.scope.delete(c) : bk.scope.add(c); } else if (b.parentElement.id === 'bkSign') bk.sign = Number(b.dataset.v); else if (b.parentElement.id === 'bkUnit') { bk.unit = b.dataset.v; $('bkSum').value = bk.unit === 'p' ? '10' : '500'; } else return; bkDraw(); });
+$('bulkForm').addEventListener('input', e => { if (e.target.id === 'bkSum') e.target.value = e.target.value.replace(/\D/g, ''); bkDraw(); });
+$('bulkForm').addEventListener('submit', e => { e.preventDefault(); const l = bk.l; prDo(() => l.forEach(([s, n]) => { s.price = n; })); $('dlgBulk').close(); });
+
+// ---------- Цены по дням ----------
+const PD = { d: null, mon: null, dates: new Set(), week: new Set(), v: {}, touch: new Set(), scope: '', note: '', noteTouch: false };
+const WDN = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], WDF = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'], WDA = ['каждое воскресенье', 'каждый понедельник', 'каждый вторник', 'каждую среду', 'каждый четверг', 'каждую пятницу', 'каждую субботу'];
+const dLong = k => new Date(k + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+const pdDirty = () => PD.touch.size > 0 || PD.noteTouch;
+async function pdLoad() { try { PD.d = await api('/api/admin/day-prices'); cfg.dayPrices = { days: PD.d.days, week: PD.d.week }; if (!PD.mon) PD.mon = new Date(new Date().getFullYear(), new Date().getMonth(), 1); pdDraw(); } catch (err) { $('pdEdit').innerHTML = `<p class="pr-none">${esc(err.message)}</p>`; } }
+// метка дня: самая большая разница с обычной ценой
+function dayDiff(key, wk) {
+  const r = wk === undefined ? dayRuleA(key) : cfg.dayPrices?.week?.[wk]; if (!r) return null;
+  const df = bookA().map(s => [digits(s.price), Number(r.p[s.name]) || digits(s.price)]).filter(([a, n]) => a !== n); if (!df.length) return null;
+  const dn = df.every(([a, n]) => n < a), up = df.every(([a, n]) => n > a), pc = Math.max(...df.map(([a, n]) => a ? Math.round(Math.abs(n - a) / a * 100) : 0));
+  const same = new Set(df.map(([a, n]) => a ? Math.round((n - a) / a * 100) : 0)).size === 1;
+  return { t: dn && pc ? `−${pc}%` : up && pc ? `+${pc}%` : 'свои', far: !same && (dn || up) && pc > 0, dn, n: df.length };
+}
+function pdDraw() {
+  const m = PD.mon, y = m.getFullYear(), mo = m.getMonth(), today = ymd(new Date()), last = PD.d.last, shut = new Set(PD.d.closed), n = new Date(y, mo + 1, 0).getDate(), pad0 = (m.getDay() + 6) % 7;
+  $('pdMon').textContent = cap(m.toLocaleDateString('ru-RU', { month: 'long' })) + (y !== new Date().getFullYear() ? ' ' + y : '');
+  $('pdPrev').disabled = ymd(m) <= today.slice(0, 8) + '01'; $('pdNext').disabled = ymd(new Date(y, mo + 1, 1)) > last;
+  let h = [1, 2, 3, 4, 5, 6, 0].map(w => `<button type="button" class="pd-w${cfg.dayPrices.week?.[w] ? ' rule' : ''}" data-w="${w}" aria-pressed="${PD.week.has(w)}" aria-label="${cap(WDA[w])}">${WDN[w]}</button>`).join('') + '<span></span>'.repeat(pad0);
+  for (let i = 1; i <= n; i++) {
+    const k = ymd(new Date(y, mo, i)), df = dayDiff(k), fee = PD.d.fees[k], off = shut.has(k);
+    h += `<button type="button" class="pd-d${off ? ' shut' : ''}${k === today ? ' now' : ''}" data-d="${k}" aria-pressed="${PD.dates.has(k)}"${k < today || k > last ? ' disabled' : ''} aria-label="${dLong(k)}${off ? ', выходной' : ''}${df ? ', свои цены' : ''}"><b>${i}</b><i class="${df?.dn && !fee ? 'dn' : ''}">${df ? df.t : fee ? '+' + fee / 1000 + 'к' : ''}</i></button>`;
+  }
+  $('pdGrid').innerHTML = h; pdEdit(); pdListDraw();
+}
+const pdKeys = () => PD.week.size ? [...PD.week].map(w => ({ w })) : [...PD.dates].map(k => ({ k }));
+const pdVal = (s, x) => x.k ? priceOnA(s, x.k) : Number(cfg.dayPrices?.week?.[x.w]?.p[s.name]) || digits(s.price);
+// выбрали дни — подставляем, какие цены на них стоят сейчас
+function pdPick() {
+  PD.v = {}; PD.touch.clear(); PD.noteTouch = false; const ks = pdKeys(); if (!ks.length) return;
+  for (const s of bookA()) { const l = [...new Set(ks.map(x => pdVal(s, x)))]; PD.v[s.name] = l.length === 1 ? l[0] : null; }
+  const nt = [...new Set(ks.map(x => (x.k ? cfg.dayPrices.days?.[x.k] : cfg.dayPrices.week?.[x.w])?.note || ''))]; PD.note = nt.length === 1 ? nt[0] : '';
+}
+function pdTitle() {
+  if (PD.week.size) return cap([1, 2, 3, 4, 5, 6, 0].filter(w => PD.week.has(w)).map(w => WDA[w]).join(', '));
+  const l = [...PD.dates].sort(); if (l.length === 1) return `${dLong(l[0])}, ${WDF[new Date(l[0] + 'T00:00').getDay()]}`;
+  return l.length <= 4 ? l.map(dLong).join(', ') : `${plur(l.length, 'день', 'дня', 'дней')}: с ${dLong(l[0])} по ${dLong(l.at(-1))}`;
+}
+function pdEdit() {
+  const box = $('pdEdit'), ks = pdKeys();
+  if (!ks.length) { box.innerHTML = '<h3>Выберите день в календаре</h3><p class="f-note">Поставите цены только на него. Обычный прайс не изменится, а у тех, кто уже записан, цена останется прежней.</p>'; return; }
+  const cats = [...new Set(bookA().map(s => s.category || 'Услуги'))], has = ks.some(x => x.k ? cfg.dayPrices.days?.[x.k] : cfg.dayPrices.week?.[x.w]), one = PD.dates.size === 1 ? [...PD.dates][0] : '', fee = one && PD.d.fees[one], bn = [...PD.dates].reduce((t, k) => t + (PD.d.booked[k] || 0), 0), wk = one && cfg.dayPrices.week?.[new Date(one + 'T00:00').getDay()];
+  box.innerHTML = `<h3>${esc(pdTitle())}</h3>
+    ${one && PD.d.closed.includes(one) ? '<p class="f-note">В этот день выходной. Цены заработают, когда откроете время в журнале.</p>' : ''}${bn ? `<p class="f-note">Уже есть ${plur(bn, 'запись', 'записи', 'записей')} — ${bn === 1 ? 'её' : 'их'} цена не изменится.</p>` : ''}${wk ? `<p class="f-note">Сейчас действует правило «${WDA[new Date(one + 'T00:00').getDay()]}». Цена на дату важнее него.</p>` : ''}
+    ${fee ? `<div class="lines"><button type="button" id="pdFee"><span>Наценка за выход в этот день</span><span class="r">+${money(fee)}</span></button></div>` : ''}
+    <div class="f">Поменять сразу<div class="chips" id="pdScope" style="margin:0"><button type="button" class="chip" data-c="" aria-pressed="${!PD.scope}">Всё</button>${cats.map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${PD.scope === c}">${esc(c)}</button>`).join('')}</div>
+      <div class="chips" id="pdFast" style="margin:0">${[-20, -10, 10, 20].map(p => `<button type="button" class="chip" data-p="${p}">${p > 0 ? '+' : '−'}${Math.abs(p)}%</button>`).join('')}${[-500, 500, 1000].map(t => `<button type="button" class="chip" data-t="${t}">${t > 0 ? '+' : '−'}${sp(Math.abs(t))} ₸</button>`).join('')}<button type="button" class="chip" data-p="0">Как обычно</button></div></div>
+    <div id="pdRows">${cats.map(c => `<h4 class="pd-sec">${esc(c)}</h4>${bookA().filter(s => (s.category || 'Услуги') === c).map(s => `<label class="pd-row"><span><b>${esc(nameA(s))}</b><small data-info="${esc(s.name)}"></small></span><span class="pf"><input inputmode="numeric" maxlength="9" data-n="${esc(s.name)}" aria-label="Цена: ${esc(s.name)}">₸</span></label>`).join('')}`).join('')}</div>
+    <label class="f" for="pdNote">Подпись для клиенток<input id="pdNote" maxlength="80" value="${esc(PD.note)}" placeholder="Например: новогодние цены"><small>Появится рядом с ценой. Можно не заполнять</small></label>
+    <div class="sbar"><span class="err" id="pdErr" role="alert"></span><b id="pdSt" aria-live="polite"></b>${has ? '<button type="button" class="btn ghost" id="pdClear">Убрать свои цены</button>' : ''}<button type="button" class="btn" id="pdSave">Сохранить</button></div>`;
+  pdRows();
+}
+function pdRows(skip) {
+  $('pdRows')?.querySelectorAll('[data-n]').forEach(i => {
+    const n = i.dataset.n, s = cfg.services.find(x => x.name === n), r = digits(s.price), v = PD.v[n];
+    if (i !== skip) { i.value = v === null ? '' : sp(v); i.placeholder = v === null ? 'разные' : sp(r) || 'цена'; }
+    i.closest('.pf').classList.toggle('chg', PD.touch.has(n)); const d = v ? v - r : 0;
+    $('pdRows').querySelector(`[data-info="${CSS.escape(n)}"]`).innerHTML = `обычно ${r ? money(r) : 'по запросу'}${d && r ? `, <span class="diff${d > 0 ? ' up' : ''}">${d > 0 ? 'дороже' : 'дешевле'} на ${money(Math.abs(d))}</span>` : ''}`;
+  });
+  const d = pdDirty(); $('pdSave').hidden = !d; $('pdSave').closest('.sbar').classList.toggle('calm', !d); $('pdSt').textContent = d ? (PD.touch.size ? `Поменяли ${plur(PD.touch.size, 'цену', 'цены', 'цен')}` : 'Поменяли подпись') : $('pdClear') ? 'На эти дни стоят свои цены' : 'Впишите цены выше — появится кнопка «Сохранить»';
+  $('tabs').querySelector('[data-view=price]').classList.toggle('dot-new', d || prDirty());
+}
+function pdSet(n, v) { const s = cfg.services.find(x => x.name === n), was = pdKeys().map(x => pdVal(s, x)); PD.v[n] = v || digits(s.price); was.every(w => w === PD.v[n]) ? PD.touch.delete(n) : PD.touch.add(n); }
+$('pdEdit').addEventListener('input', e => { const i = e.target; if (i.id === 'pdNote') { PD.noteTouch = true; PD.note = i.value; return pdRows(i); } if (!i.dataset.n) return; i.value = i.value.replace(/\D/g, '').slice(0, 7); pdSet(i.dataset.n, Math.min(1000000, digits(i.value))); pdRows(i); });
+$('pdEdit').addEventListener('focusin', e => { const i = e.target; if (i.dataset?.n) { i.value = String(digits(i.value) || ''); i.select(); } });
+$('pdEdit').addEventListener('focusout', e => { if (e.target.dataset?.n) pdRows(); });
+$('pdEdit').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c !== undefined) { PD.scope = b.dataset.c; $('pdScope').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.p !== undefined || b.dataset.t) { // всегда от обычной цены: нажали «−20%» дважды — это всё ещё −20%
+    bookA().filter(s => !PD.scope || (s.category || 'Услуги') === PD.scope).forEach(s => { const r = digits(s.price); if (!r) return; pdSet(s.name, b.dataset.t ? Math.max(100, r + Number(b.dataset.t)) : Math.round(r * (100 + Number(b.dataset.p)) / 10000) * 100 || r); }); return pdRows();
+  }
+  if (b.id === 'pdFee') return openFee([...PD.dates][0]);
+  const keys = PD.week.size ? { week: [...PD.week] } : { dates: [...PD.dates] }, send = async (x, msg) => { b.disabled = true; $('pdErr').textContent = ''; try { const r = await api('/api/admin/day-prices', { method: 'POST', body: JSON.stringify({ ...keys, ...x }) }); if (PR.rev === PD.d.rev) PR.rev = r.rev; PD.d = r; cfg.dayPrices = { days: r.days, week: r.week }; pdPick(); pdDraw(); load.sig = ''; toast(r.warn || msg, r.warn ? 'bad' : undefined); return true; } catch (err) { $('pdErr').textContent = err.message; b.disabled = false; return false; } };
+  if (b.id === 'pdSave' && !PD.touch.size && !pdKeys().some(x => x.k ? cfg.dayPrices.days?.[x.k] : cfg.dayPrices.week?.[x.w])) { $('pdErr').textContent = 'Подпись показывается рядом с ценой — поменяйте хотя бы одну цену'; return; }
+  if (b.id === 'pdSave') await send({ prices: Object.fromEntries([...PD.touch].map(n => [n, PD.v[n]])), ...(PD.noteTouch ? { note: PD.note } : {}), merge: true }, `Сохранено: ${pdTitle().toLowerCase()}`);
+  if (b.id === 'pdClear') await send({ clear: true }, 'Вернули обычные цены');
+});
+// сменить выбор, не потеряв вписанное молча
+function pdChoose(fn) { if (pdDirty() && !confirm('Цены на выбранные дни не сохранены. Выбрать другие дни?')) return; fn(); pdPick(); pdDraw(); }
+$('pdGrid').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  pdChoose(() => { if (b.dataset.w) { PD.dates.clear(); const w = +b.dataset.w; PD.week.has(w) ? PD.week.delete(w) : PD.week.add(w); } else { PD.week.clear(); const k = b.dataset.d; PD.dates.has(k) ? PD.dates.delete(k) : PD.dates.add(k); } });
+  $('pdGrid').querySelector(b.dataset.w ? `[data-w="${b.dataset.w}"]` : `[data-d="${b.dataset.d}"]`)?.focus({ preventScroll: true });
+});
+$('pdQuick').addEventListener('click', e => { const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return; pdChoose(() => { PD.week.clear(); PD.dates.clear(); if (q !== 'none') $('pdGrid').querySelectorAll('.pd-d:not(:disabled)').forEach(b => { if (q === 'all' || [0, 6].includes(new Date(b.dataset.d + 'T00:00').getDay())) PD.dates.add(b.dataset.d); }); }); });
+$('pdPrev').onclick = () => { PD.mon = new Date(PD.mon.getFullYear(), PD.mon.getMonth() - 1, 1); pdDraw(); }; $('pdNext').onclick = () => { PD.mon = new Date(PD.mon.getFullYear(), PD.mon.getMonth() + 1, 1); pdDraw(); };
+function pdListDraw() {
+  const P = cfg.dayPrices, line = r => { const l = Object.entries(r.p); return (r.note ? esc(r.note) + '. ' : '') + l.slice(0, 3).map(([n, v]) => `${esc(n)} ${v ? money(v) : 'как обычно'}`).join(', ') + (l.length > 3 ? ` и ещё ${l.length - 3}` : ''); };
+  const l = [...[1, 2, 3, 4, 5, 6, 0].filter(w => P.week?.[w]).map(w => ['w' + w, cap(WDA[w]), P.week[w], dayDiff('', w)]), ...Object.entries(P.days || {}).map(([d, r]) => [d, `${dLong(d)}, ${WDN[new Date(d + 'T00:00').getDay()]}`, r, dayDiff(d)])];
+  $('pdList').hidden = !l.length; $('pdList').innerHTML = `<h3>Дни со своими ценами</h3><div class="lines">${l.map(([k, t, r, df]) => `<button type="button" data-go="${k}"><span>${t}<small>${line(r)}</small></span><span class="r day-tag${df?.dn ? ' dn' : ''}">${df ? (df.far ? 'до ' : '') + df.t : 'как обычно'}</span></button>`).join('')}</div>`;
+}
+$('pdList').addEventListener('click', e => { const k = e.target.closest('[data-go]')?.dataset.go; if (k) { pdSelect(k); $('pdEdit').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+function pdSelect(k) { pdChoose(() => { PD.week.clear(); PD.dates.clear(); if (k[0] === 'w') PD.week.add(+k.slice(1)); else { PD.dates.add(k); const d = new Date(k + 'T00:00'); PD.mon = new Date(d.getFullYear(), d.getMonth(), 1); } }); }
+function prTab(t) { PR.tab = t; $('prSeg').querySelectorAll('[data-pr]').forEach(b => b.setAttribute('aria-selected', b.dataset.pr === t)); $('prList').hidden = t !== 'list'; $('prDays').hidden = t !== 'days'; $('prBar').hidden = t !== 'list' || !prDirty(); moveInd($('prSeg'), $('prInd')); }
+$('prSeg').addEventListener('click', e => { const t = e.target.closest('[data-pr]')?.dataset.pr; if (!t || t === PR.tab) return; prTab(t); t === 'days' ? pdLoad() : prLoad(); });
+async function prView() { prTab(PR.tab || 'list'); requestAnimationFrame(() => moveInd($('prSeg'), $('prInd'))); PR.tab === 'days' ? await pdLoad() : await prLoad(); }
+// открыть цены нужного дня из журнала или карточки услуги
+async function pdGo(k) { PR.tab = 'days'; if (view !== 'price') $('tabs').querySelector('[data-view=price]').click(); else prTab('days'); await pdLoad(); if (!PD.d) return; if (k) pdSelect(k); scrollTo({ top: $('prSeg').offsetTop - 12, behavior: 'smooth' }); }
+$('dayPriceBtn').onclick = () => pdGo('');
+$('days').addEventListener('click', e => { const k = e.target.closest('[data-dayprice]')?.dataset.dayprice; if (k) pdGo(k); });
 
 // ---------- Навигация ----------
 $('prev').onclick = () => { weekStart = addDays(weekStart, -7); animNext = true; load.sig = ''; load(); };
@@ -2606,6 +3212,7 @@ let deb; $('q').addEventListener('input', () => { clearTimeout(deb); deb = setTi
 async function showPanel() {
   $('loginWrap').hidden = true; $('panel').hidden = false; animNext = true;
   try { cfg = await api('/api/config'); } catch {}
+  try { const S = await api('/api/admin/settings'); cfg = { ...cfg, services: S.services, dayPrices: S.dayPrices || {}, catKeys: S.catKeys || {} }; } catch {} // полный прайс: со скрытыми услугами
   hello(); requestAnimationFrame(() => moveInd($('tabs'), $('tabInd')));
   load.sig = ''; load(); clearInterval(timer);
   timer = setInterval(() => { if (document.hidden || document.querySelector('dialog[open]')) return; if (view === 'journal') load(); }, 10000);
@@ -2622,7 +3229,7 @@ $('login').addEventListener('submit', async e => {
   try {
     const j = await api('/api/login', { method: 'POST', body: JSON.stringify({ password: $('pw').value }) });
     token = j.token; store.set('lashlookToken', token); store.set('bl_nt', '1'); $('pw').value = ''; showPanel();
-    if (j.weak) setTimeout(() => toast('⚠️ Пароль слишком простой — смените его: Настройки → Безопасность', 'bad'), 1500);
+    if (j.weak) setTimeout(() => toast('⚠️ Пароль слишком простой — смените его: Настройки, раздел «Пароль и устройства»', 'bad'), 1500);
   } catch (err) { $('loginErr').textContent = err instanceof TypeError ? 'Нет связи с сервером — компьютер мастера выключен?' : err.message; }
 });
 $('logout').onclick = () => logout(true);
@@ -2661,16 +3268,16 @@ let wedSvcs = [];
 function wheelEdLoad(W) {
   if (!W) return;
   wedSvcs = W.services || [];
-  $('wOn').value = W.on ? '1' : '0'; $('wLoyal').value = W.loyal ? '1' : '0'; $('wMonths').value = W.certMonths || 2;
+  $('wOn').checked = !!W.on; $('wLoyal').checked = !!W.loyal; $('wMonths').value = W.certMonths || 2;
   wedRender('wEdFirst', '🆕 Первая запись', 'Новая клиентка, один раз на номер', W.first || []);
   wedRender('wEdRegular', '⭐ Каждый N-й визит', 'Чтобы не урезать прежнюю скидку, ставьте в каждом секторе скидку не меньше её', W.regular || []);
 }
 function wedRow(p) {
   const opts = ['<option value="">— без процедуры —</option>', ...wedSvcs.map(n => `<option${n === p.svc ? ' selected' : ''}>${esc(n)}</option>`)].join('');
-  return `<div class="wed-row"><input type="number" min="0" max="90" placeholder="%" value="${p.pct || ''}" data-k="pct" aria-label="Скидка, %">
-    <input type="number" min="0" max="100000" step="50" placeholder="₸" value="${p.off || ''}" data-k="off" aria-label="Минус тенге">
-    <select data-k="svc" aria-label="Процедура в подарок">${opts}</select>
-    <input type="number" min="1" max="100" value="${p.w || 10}" data-k="w" aria-label="Шанс"><span class="pr"></span>
+  return `<div class="wed-row"><label class="wf"><span>Скидка, %</span><input type="number" min="0" max="90" placeholder="%" value="${p.pct || ''}" data-k="pct" aria-label="Скидка, %"></label>
+    <label class="wf"><span>Минус, ₸</span><input type="number" min="0" max="100000" step="50" placeholder="₸" value="${p.off || ''}" data-k="off" aria-label="Минус тенге"></label>
+    <label class="wf svc"><span>Процедура в подарок</span><select data-k="svc" aria-label="Процедура в подарок">${opts}</select></label>
+    <label class="wf"><span>Шанс</span><input type="number" min="1" max="100" value="${p.w || 10}" data-k="w" aria-label="Шанс"></label><span class="pr"></span>
     <button type="button" class="btn ghost" data-wdel aria-label="Убрать сектор">×</button></div>`;
 }
 function wedRender(id, title, hint, list) {
@@ -2693,7 +3300,7 @@ function wedRender(id, title, hint, list) {
 function wheelEdCollect() {
   if (!$('wEdFirst').children.length) return undefined;
   const rows = id => [...$(id).querySelectorAll('.wed-list .wed-row')].map(r => Object.fromEntries([...r.querySelectorAll('[data-k]')].map(x => [x.dataset.k, x.value])));
-  return { on: $('wOn').value === '1', loyal: $('wLoyal').value === '1', certMonths: Number($('wMonths').value) || 2, first: rows('wEdFirst'), regular: rows('wEdRegular') };
+  return { on: $('wOn').checked, loyal: $('wLoyal').checked, certMonths: Number($('wMonths').value) || 2, first: rows('wEdFirst'), regular: rows('wEdRegular') };
 }
 </script>
 </body>
