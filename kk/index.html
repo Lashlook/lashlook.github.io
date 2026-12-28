@@ -1420,8 +1420,56 @@ section.block.xm-host { padding-top: 104px; }
 @media(hover:hover) and (min-width:700px){.e3-chips{flex-wrap:wrap;overflow:visible}.e3-chips.curl{flex-wrap:nowrap}.e3-chips.curl button{flex:1 1 0}.e3-chips button:hover{border-color:rgba(255,46,136,.55)}}
 .e3.nogl .e3-k,.e3.nogl .e3-who{display:none}
 </style><!--/E3CSS-->
+<!--PREMCSS--><style>
+/* ---------- Анимации: страница открывается как глаз, ресницы растут по прокрутке ---------- */
+:root{--out:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.65,0,.15,1)}
+/* веко на входе */
+#ol{position:fixed;inset:0;z-index:9999;pointer-events:none;animation:olx .3s 4.5s forwards}#ol svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}@keyframes olx{to{opacity:0;visibility:hidden}}
+.ol h1 .script{animation-delay:var(--on,1.75s)}.ol .look-media{animation:olz 2.6s var(--on2,.55s) var(--out) backwards}@keyframes olz{from{scale:1.22}}
+/* слова выезжают из-за края строки */
+.pwd{display:inline-block;clip-path:inset(-.12em -.12em -.02em);padding-bottom:.2em;margin-bottom:-.2em}.pwd>span{display:inline-block;transform-origin:0 100%}
+.pwd.w0>span{transform:translateY(125%) rotate(5deg)}.pwd>span{transition:transform 1.05s var(--out);transition-delay:calc(var(--n)*55ms)}
+.ln .num::after{transform:scaleX(0);transform-origin:0 50%}.sec-head .num::after{transition:transform 1.3s var(--io)}
+
+/* работы веером, как пучок ресниц */
+.works.fan{isolation:isolate;position:relative;z-index:0;display:grid;grid-template-columns:100%;justify-items:center;width:100vw;margin:10px calc(50% - 50vw) 0;padding:6px 0 calc(var(--cw)*.24);--cw:min(61vw,270px,62vh);touch-action:pan-y pinch-zoom;transform-origin:50% calc(var(--R,700px) + 6px);will-change:transform;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.works.fan.zoomed{touch-action:auto}.fan .wk,.fan .wk.big{pointer-events:auto;grid-area:1/1;width:var(--cw);aspect-ratio:4/5;border-radius:22px;overflow:visible;transform-origin:50% var(--R,700px);will-change:transform;box-shadow:0 18px 34px -20px rgba(0,0,0,.9);cursor:zoom-in}
+/* карточка — одна готовая картинка: без обрезки, стекла и лишних слоёв, иначе телефон не успевает */
+.fan .wk img{border-radius:inherit;transition:none;transform:none!important}.fan .wk::after{display:none}.fan .wk .sh{position:absolute;z-index:3;inset:0;border-radius:inherit;background:#0A090B;opacity:0;pointer-events:none;will-change:opacity}
+.fan .wk::before{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:rgba(10,9,11,.62);opacity:0;transition:opacity .3s;transform:none!important}.fan .wk.on::before{opacity:.9}.fan .wk:not(.on) .spark{display:none}
+.works.fan.wait .wk:not(.on) img{display:none}
+.fan-l{display:block;width:200px;height:46px;margin:-6px auto 4px}
+/* за экраном всё стоит */
+.zz,.zz::before,.zz::after,.zz *,.zz *::before,.zz *::after{animation-play-state:paused!important}.zz.garland,.zz .xm{visibility:hidden}
+#works .works-cta{justify-self:center;justify-content:center}
+@media(min-width:760px){.works.fan{--cw:min(310px,62vh);padding-bottom:120px;cursor:grab}.works.fan.drag,.works.fan.drag .wk{cursor:grabbing}.fan .wk{border-radius:28px}.fan-l{margin-top:-46px}}
+
+/* фото вырастает из плитки */
+.lb-fig{justify-self:center}.lb{background:rgba(6,5,7,.965);backdrop-filter:none;-webkit-backdrop-filter:none}/* почти непрозрачное окно: размытие под ним не видно, а телефон считал его каждый кадр */.lb.mv{animation:none}.lb.mv #lbImg{animation:none}.lb-gh{position:fixed;z-index:61;object-fit:cover;pointer-events:none;border-radius:16px}
+/* сертификат поворачивается к вам, пока подъезжает */
+.gp-card .cert{rotate:y calc(var(--cr,0)*-62deg);scale:calc(1 - var(--cr,0)*.12)}
+/* подпись внизу зажигается */
+footer .sig{font-size:clamp(58px,15vw,168px);line-height:1.1;padding:.1em .1em .16em;color:var(--tube);text-shadow:0 0 1px #fff,0 0 7px #FF9CC8,0 0 16px var(--pink),0 0 38px var(--pink),0 0 84px rgba(255,46,136,.6)}
+footer .sig.s0{color:#6B2A49;text-shadow:none}footer .sig.s1{animation:neonOn 2.4s .1s both}
+@media print{#ol,#seasonFx{display:none!important}.pwd>span{transform:none!important}}
+@media(prefers-reduced-motion:reduce){#ol{display:none!important}.pwd>span,.sec-head .num::after{transition:none!important}}
+</style><!--/PREMCSS-->
 </head>
-<body>
+<body><!--PREMLID--><script>/* вход: страница открывается как глаз */
+(()=>{const D=document,R=D.documentElement;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash||location.search||sessionStorage.bl_lid||scrollY>0)return;sessionStorage.bl_lid=1}catch{return}
+R.classList.add('ol');const o=D.createElement('div');o.id='ol';o.setAttribute('aria-hidden','true');o.innerHTML='<svg><path fill="#0A090B" fill-rule="evenodd"/><g fill="none" stroke-linecap="round"><path stroke="#FF2E88" stroke-opacity=".28" stroke-width="9"/><path stroke="#FFC2DD" stroke-width="2.2"/></g></svg>';D.body.append(o);
+const P=o.querySelectorAll('path'),G=o.querySelector('g'),N=19,ss=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x)),io=x=>(x=Math.min(1,Math.max(0,x)),x<.5?4*x**3:1-(-2*x+2)**3/2);let t0=0,op=0,pt=0,qt=0,ko=0,ms=1200,done,ok=new Promise(r=>done=r),ready=false;window.__ol=ok;
+const im=()=>{const i=D.getElementById('lookImg');return i&&i.complete&&i.naturalWidth};
+// открываемся, когда страница освободилась (два ровных кадра подряд), но ждём её не дольше 1,2 с; короткая заминка приостанавливает открытие, а не перескакивает его
+function f(t){t0=t0||t;const a=(t-t0)/1000,dt=t-(pt||t);pt=t;qt=dt&&dt<60?qt+1:0;if(op)ko+=(t-op>1300?dt:Math.min(dt,40))/ms;else if(a>.45&&(im()&&(a>1.2||D.readyState!=='loading'&&qt>1)||a>2)){op=t;ms=a>1.1?800:1200;R.style.setProperty('--on',(a+.8).toFixed(2)+'s');R.style.setProperty('--on2',a.toFixed(2)+'s')}
+const W=innerWidth,H=innerHeight,k=op?io(ko):0,dr=ss(a/.42),m=Math.min(W*.36,230),cx=W/2,cy=H*.46,w=m+k*(Math.max(W,H*1.2)*1.1-m),sag=m*.30*(1-k),up=cy-0,T=sag*1-(k*H*1.75),Bt=sag+(k*H*1.75);
+const top=u=>{const v=(u+1)/2,q=1-v;return[cx+u*w,q*q*cy+2*q*v*(cy+T)+v*v*cy]};
+P[0].setAttribute('d',`M0 0H${W}V${H}H0Z`+(k>0?`M${cx-w} ${cy}Q${cx} ${cy+T} ${cx+w} ${cy}Q${cx} ${cy+Bt} ${cx-w} ${cy}Z`:''));
+let s='';for(let i=0;i<=24;i++){const[x,y]=top((i/12-1)*dr);s+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+for(let i=0;i<N;i++){const u=(i/(N-1)*2-1)*.96,g=ss((a-.06-Math.abs(u)*.24)/.24);if(g<=0)continue;const[x,y]=top(u),l=m*(.27+.10*Math.cos(u*1.3))*g*(1+k*.9),d=ss(k*2.2),an=(1.5708-u*.75)*(1-d)+(-1.5708+u*.85)*d+0,c=u*.28*(1-2*d);s+=`M${x.toFixed(1)} ${y.toFixed(1)}q${(Math.cos(an)*l*.55).toFixed(1)} ${(Math.sin(an)*l*.55).toFixed(1)} ${(Math.cos(an-c)*l).toFixed(1)} ${(Math.sin(an-c)*l).toFixed(1)}`}
+P[1].setAttribute('d',s);P[2].setAttribute('d',s);G.style.opacity=1-ss((k-.12)/.5);if(k>.10&&!ready){ready=true;done()}
+if(k<1)requestAnimationFrame(f);else o.remove()}requestAnimationFrame(f);setTimeout(done,4200)})();</script><!--/PREMLID-->
+
 <div class="atmo" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="grain"></div></div>
 
 <div class="wrap" id="app">
@@ -1516,7 +1564,7 @@ section.block.xm-host { padding-top: 104px; }
   </form>
 
   <section class="block reveal" id="works">
-    <div class="sec-head"><span class="num">работы</span><h2>Крупным планом</h2><p>Свежие работы мастера — нажмите, чтобы рассмотреть</p></div>
+    <div class="sec-head"><span class="num">работы</span><h2>Крупным планом</h2><p>Свежие работы мастера. Листайте вбок, нажмите, чтобы рассмотреть</p></div>
     <div class="works" id="worksBox"></div>
     <div class="works-cta"><a class="btn ghost sm works-ig" href="https://www.instagram.com/browlash.look/" target="_blank" rel="noopener">Больше работ в Instagram</a><a class="btn ghost sm wa-btn" href="https://wa.me/77073213102?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span>Написать в WhatsApp</span></a></div>
   </section>
@@ -1614,11 +1662,11 @@ section.block.xm-host { padding-top: 104px; }
   <section class="block reveal" id="place">
     <div class="sec-head"><span class="num">қайда</span><h2>Бізді қалай табуға болады</h2></div>
     <div class="place">
-      <div class="pin"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div>
+      <!--DESK56MAP--><div class="place-map"><a class="place-go" href="https://2gis.kz/petropavlovsk/firm/70000001114316061" target="_blank" rel="noopener" aria-label="Картаны 2ГИС-те ашу"><img src="/map/kk.webp" alt="Карта: Ульянов көшесі, 49, Петропавл" width="640" height="480" loading="lazy" decoding="async"><!--PIN--><div class="pin"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span></div><!--/PIN--></a><a class="place-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div><!--/DESK56MAP-->
       <address style="font-style:normal"><h3>Ульянов көшесі, 49</h3><p>Петропавл, Солтүстік Қазақстан облысы · <span id="hours">икемді кесте — бос уақыт жоғарыдағы жазылуда көрінеді</span></p></address>
       <div class="cta-row">
         <a class="btn" href="https://2gis.kz/petropavlovsk/firm/70000001114316061" target="_blank" rel="noopener">2ГИС-те ашу</a>
-        <a class="btn ghost" href="https://2gis.kz/petropavlovsk/directions/points/%7C69.124288%2C54.867849" target="_blank" rel="noopener">Маршрут құру</a>
+        <a class="btn ghost" href="https://2gis.kz/petropavlovsk/directions/points/%7C69.124143%2C54.867731" target="_blank" rel="noopener">Маршрут құру</a>
         <a class="btn ghost wa-btn" href="https://wa.me/77073213102" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>WhatsApp</a>
       </div>
     </div>
@@ -1899,7 +1947,7 @@ section.block.xm-host { padding-top: 104px; }
     'С вашего интернета уже несколько записей с новых номеров — напишите мастеру в WhatsApp, она запишет вас 💗': 'Сіздің интернетіңізден жаңа нөмірлерден бірнеше жазылу бар — шеберге WhatsApp-қа жазыңыз, ол сізді жазып қояды 💗',
     'Сейчас слишком много записей с новых номеров — напишите мастеру в WhatsApp, она запишет вас 💗': 'Қазір жаңа нөмірлерден жазылу тым көп — шеберге WhatsApp-қа жазыңыз, ол сізді жазып қояды 💗',
     'Не получилось записаться — напишите мастеру в WhatsApp': 'Жазылу мүмкін болмады — шеберге WhatsApp-қа жазыңыз',
-    'работы': 'жұмыстар', 'Крупным планом': 'Жақыннан', 'Свежие работы мастера — нажмите, чтобы рассмотреть': 'Шебердің жаңа жұмыстары — жақынырақ көру үшін басыңыз',
+    'работы': 'жұмыстар', 'Крупным планом': 'Жақыннан', 'Свежие работы мастера. Листайте вбок, нажмите, чтобы рассмотреть': 'Шебердің жаңа жұмыстары. Оңға-солға сырғытыңыз, жақынырақ көру үшін басыңыз',
     'Больше работ в Instagram': 'Instagram-да көбірек жұмыс', 'Открыть в Instagram': 'Instagram-да ашу', 'Работа мастера': 'Шебердің жұмысы',
     'Предыдущая работа': 'Алдыңғы жұмыс', 'Следующая работа': 'Келесі жұмыс',
     // ошибки сервера
@@ -2277,7 +2325,7 @@ const TR = (() => {
     // ошибки в коде страницы (не больше 5 за визит)
     let jsN = 0;
     // версия кода страницы (сборка подставляет отпечаток файла): в статистике видны только ошибки текущей версии — исправленные пропадают сами
-    const CODEV = '9ce5f980';
+    const CODEV = '13cdde7f';
     const jsErr = t => { if (jsN++ < 5) ev('jserr', CODEV + '|' + String(t).slice(0, 110)); };
     addEventListener('error', e => { if (e.message) jsErr(`${e.message} @${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno || 0}`); });
     addEventListener('unhandledrejection', e => { const m = e.reason?.message || String(e.reason || ''); if (!(e.reason instanceof TypeError) && !e.reason?.status) jsErr('promise: ' + m); });
@@ -2476,7 +2524,7 @@ function openRoute() {
     d = document.createElement('dialog'); d.id = 'routeDlg'; d.className = 'reel-dlg route-dlg';
     d.innerHTML = '<div class="reel-top"><b>Как к нам пройти</b><button type="button" class="reel-x" aria-label="Закрыть">×</button></div>'
       + '<p class="route-sub">ул. Ульянова, 49 · кабинет №7</p>'
-      + '<div class="reel-box"><video src="route.mp4" poster="route.jpg" muted playsinline loop controls preload="none"></video></div>'
+      + '<div class="reel-box"><video src="/route.mp4" poster="/route.jpg" muted playsinline loop controls preload="none"></video></div>'
       + '<div class="cta-row"><button type="button" class="btn" data-ok>Понятно 💗</button>'
       + '<a class="btn ghost" href="https://2gis.kz/petropavlovsk/geo/69.124288%2C54.867849" target="_blank" rel="noopener">2ГИС маршруты</a></div>';
     document.body.append(d);
@@ -4968,6 +5016,50 @@ if ('serviceWorker' in navigator && navigator.serviceWorker.controller)
   }
 })();
 </script>
-<!--E3JS--><script src="/eye/e3.js?v=6f090b7b" defer></script><!--/E3JS-->
+<!--E3JS--><script src="/eye/e3.js?v=6f090b7b" defer></script><!--/E3JS--><!--PREMJS--><script src="/eye/prem.js?v=3742cea3" defer></script><!--/PREMJS-->
+
+<!--DESK56--><style>
+/* п.5: карта и адрес */
+.place { grid-template-columns: minmax(0, 1fr); }
+.place-map { --mid: 36%; position: relative; height: 250px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 16px; background: #151217; }
+.place-go { position: absolute; inset: 0; display: block; }
+.place-go:focus-visible { outline: 2px solid var(--pink); outline-offset: -4px; border-radius: 16px; }
+.place-go img { position: absolute; left: 50%; top: var(--mid); width: 640px; height: 480px; max-width: none; transform: translate(-50%, -50%); }
+/* середина картинки — дверь кабинета; метка стоит на ней остриём, карта сдвигается вместе с меткой */
+.place .place-go .pin { position: absolute; left: 50%; top: var(--mid); width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+.place .place-go .pin span { position: absolute; left: -4px; top: -29.5px; width: 36px; height: 36px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); transform-origin: 50% 50%; box-shadow: 0 0 0 2px #151217, 0 0 22px rgba(255, 46, 136, .55); }
+.place .place-go .pin svg { display: none; }
+.place .place-go .pin span::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #151217; }
+.place-osm { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(10, 9, 11, .72); color: var(--muted); font-size: 11px; line-height: 1.5; text-decoration: none; }
+@media (min-width: 1180px) {
+  .place { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; gap: 0 40px; padding: 16px 40px 16px 16px; }
+  .place-map { --mid: 50%; grid-column: 1; grid-row: 1 / -1; height: 380px; }
+  .place address { grid-column: 2; grid-row: 2; }
+  .place h3 { font-size: 34px; }
+  .place p { margin-top: 10px; }
+  .place .cta-row { grid-column: 2; grid-row: 3; margin-top: 26px; }
+}
+/* п.6: «Ваш визит» едет внутри колонки рядом с формой и останавливается у её краёв */
+.bar-track { display: contents; }
+@media (min-width: 1180px) {
+  .bar-track { display: block; position: absolute; box-sizing: border-box; padding-block: 56px 32px; pointer-events: none;
+    left: calc(50% - min(580px, calc(50vw - 32px)) + 712px); width: min(400px, calc(50vw + 580px - 712px - 32px)); }
+  .bar-track > #bar { position: sticky; left: auto; right: auto; width: auto; }
+}
+</style><script>
+(() => {
+  const bar = document.getElementById('bar'), form = document.getElementById('form'), app = document.getElementById('app');
+  // старый браузер — остаётся прежнее поведение
+  if (!bar || !form || !('ResizeObserver' in window) || !window.CSS?.supports?.('overflow', 'clip')) return;
+  const track = document.createElement('div'); track.className = 'bar-track';
+  bar.before(track); track.append(bar);
+  const fit = () => {
+    let y = 0; for (let e = form; e; e = e.offsetParent) y += e.offsetTop; // без transform: анимации появления не сбивают
+    track.style.top = y + 'px'; track.style.height = form.offsetHeight + 'px'; // формы на странице нет (запись готова) — высота 0
+  };
+  const ro = new ResizeObserver(fit); ro.observe(form); if (app) ro.observe(app);
+  addEventListener('resize', fit); fit();
+})();
+</script><!--/DESK56-->
 </body>
 </html>
