@@ -879,6 +879,11 @@ dialog { background: #141216 !important; }
 .mo-f { height: auto; padding-block: 3px; margin-bottom: 1px; border-radius: 6px; font-size: 11px; white-space: normal; background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px #453d48; text-align: center; font-variant-numeric: tabular-nums; } .mo-f.sm { font-size: 10px; letter-spacing: -.05em; padding-inline: 1px; }
 .mo-leg { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 14px 16px 0; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); } .mo-leg span { display: inline-flex; align-items: center; gap: 6px; } .mo-leg i { font-style: normal; padding-inline: 6px; }
 .mo-n span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* предоплата: залитая точка — внесена, золотая — прислала чек, пустой кружок — нет */
+.p-y { --pp: #6FE3A0; } .p-r { --pp: #FFC46B; } .mo-c[class*=" p-"]::before, .bk-pp::before, .pp-d { content: ""; display: inline-block; flex: none; width: 5.5px; height: 5.5px; border-radius: 50%; background: var(--pp, none); } .mo-c[class*=" p-"]::before { margin-right: 2.5px; vertical-align: 1px; } .p-n::before, .pp-d.p-n { box-shadow: inset 0 0 0 1.2px currentColor; opacity: .8; }
+.bk-pp { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 1.45; color: var(--muted); } .bk-pp::before { width: 9px; height: 9px; } .bk-pp.p-y { color: #6FE3A0; } .bk-pp.p-r { color: #FFC46B; } .bk .st::before { display: none; } /* точка в записи — только про предоплату */
+.payr [data-pp][aria-pressed="true"] { background: var(--surface-2); border-color: #5d5262; color: var(--ink); box-shadow: none; } .payr [data-pp="1"][aria-pressed="true"] { background: rgba(111,227,160,.14); border-color: rgba(111,227,160,.55); color: #6FE3A0; } .payr a { padding: 8px 0; } .jlist-h { font-variant-numeric: lining-nums; }
+.mo-pp { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13.5px; color: var(--ink); } .mo-pp .pp-d { width: 9px; height: 9px; padding: 0; } .mo-pp button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: 0; background: none; color: var(--accent-2); font: 600 13.5px/1.4 var(--body); text-decoration: underline; text-decoration-color: rgba(255,111,176,.45); text-underline-offset: 4px; cursor: pointer; }
 /* день раскрылся под своей неделей */
 .mo-card { position: relative; padding: 9px 8px 12px; background: rgba(255,46,136,.045); } .mo-card.in { animation: moIn .28s var(--ease); } .mo-card::before { content: ""; position: absolute; top: 3px; left: calc((var(--c) + .5) * 100% / 7); width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg); background: var(--accent); border-radius: 3px; } .mo-card .jday { border-color: var(--accent); background: var(--surface); } .mo-card .day-head { position: relative; padding-right: 58px; } .mo-x { position: absolute !important; top: 10px; right: 10px; width: 42px; height: 42px; margin: 0 !important; } .mo-card .day-head h2 { flex: 1 1 100%; } @keyframes moIn { from { opacity: 0; transform: translateY(-8px); } }
 .mo-side { display: none; } #frNote { color: var(--gold); }
@@ -886,7 +891,7 @@ dialog { background: #141216 !important; }
 /* телефон: в месяце весь экран — календарю, приветствие остаётся в «Дне» и «Неделе» */
 @media (max-width: 859px) { #panel[data-v="journal"][data-jm="month"] .top { display: none; } #panel[data-jm="month"] #v-journal { gap: 6px; } .wrap:has(#panel[data-v="journal"][data-jm="month"]) { padding-top: calc(6px + var(--sat)); } .mo-leg { padding-bottom: 10px; } }
 @media (max-width: 859px), (pointer: coarse) { .mo-nav > .icon-btn { display: none; } }
-@media (min-width: 560px) { .mon { --mo-line: 19.5px; } .mo-c, .mo-f { height: 18px; padding-inline: 6px; border-radius: 5px; font-size: 12px; line-height: 18px; letter-spacing: -.01em; } .mo-f { height: auto; } .mo-c small { display: inline; margin-right: 5px; font: inherit; font-weight: 500; opacity: .72; font-variant-numeric: tabular-nums; } }
+@media (min-width: 560px) { .mon { --mo-line: 19.5px; } .mo-c, .mo-f { height: 18px; padding-inline: 6px; border-radius: 5px; font-size: 12px; line-height: 18px; letter-spacing: -.01em; } .mo-f { height: auto; } .mo-c[class*=" p-"]::before { width: 7.5px; height: 7.5px; margin-right: 6px; vertical-align: .5px; } .mo-c small { display: inline; margin-right: 5px; font: inherit; font-weight: 500; opacity: .72; font-variant-numeric: tabular-nums; } }
 @media (min-width: 860px) { .mo-strip { margin-inline: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 28px calc(100% - 28px), transparent); mask: linear-gradient(90deg, transparent, #000 28px calc(100% - 28px), transparent); } .mon { --mo-top: 280px; --mo-num: 44px; --mo-line: 22.5px; margin-inline: 0; background: none; } .mo-l { border: 1px solid var(--line); border-radius: var(--r); background: rgba(20,18,22,.78); } .mo-h { background: var(--surface); border-radius: var(--r) var(--r) 0 0; } .mo-h span { padding: 12px 0; } .mo-leg { padding: 14px 18px; } .mo-c, .mo-f { height: 20px; font-size: 12.5px; line-height: 20px; letter-spacing: -.01em; border-radius: 7px; } .mo-f { height: auto; } .mo-f.sm { font-size: 12.5px; letter-spacing: -.01em; } .mo-m, .mo-n, .mo-q { font-size: 12px; line-height: 18px; } .mo-t { height: 26px; } .mo-t b { min-width: 26px; font-size: 18px; line-height: 26px; } .mo-d { padding: 8px 5px 5px; gap: 2.5px; transition: background .15s; } }
 /* широкий экран: сетка шире колонки с разделами, день — сбоку */
 @media (min-width: 1180px) { .mon { --mo-w: min(1340px, 100vw - 56px); width: var(--mo-w); margin-inline: calc((100% - var(--mo-w)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; } .mo-side { display: block; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r); scrollbar-width: thin; scrollbar-color: #453d48 transparent; } .mo-side .jday { background: var(--surface); } .mo-t { justify-content: flex-start; gap: 6px; padding-inline: 3px; } .mo-t svg { left: 3px; margin-left: -5px; } .mo-t em { position: static; font-size: 12px; } .mo-t small { display: block; margin-left: auto; font: 500 11.5px/1 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; } .mo-c.c, .mo-c.n { cursor: grab; } .mo-m { text-align: left; padding-left: 7px; } }
@@ -1407,6 +1412,7 @@ button.fr-tap { display: grid; gap: 3px; width: 100%; padding: 0; border: 0; bac
       <div class="f-note" id="chipsHint">Свободное время</div>
       <div class="chips" id="chips"></div>
     </div>
+    <label class="sw" for="aPre" id="aPreRow" hidden><span>Предоплата внесена<small id="aPreT"></small></span><input type="checkbox" role="switch" id="aPre"></label>
     <details class="more" id="aMore"><summary>Комментарий, своя цена, скидка, сертификат</summary><div>
       <label class="f" for="aComment">Комментарий<textarea id="aComment" rows="2" maxlength="500"></textarea></label>
       <label class="f" for="aPrice">Своя цена, ₸<input id="aPrice" inputmode="numeric" maxlength="9" autocomplete="off"><small>Пусто — по прайсу. К своей цене скидки и наценки не добавляются</small></label>
@@ -2115,9 +2121,14 @@ async function setPay(id, k) {
 // Названия дней и месяцев: один готовый форматтер на каждый вид записи. Создавать его на каждую дату дорого, на айфоне это было видно как заминка
 { const F = {}, was = Date.prototype.toLocaleDateString; Date.prototype.toLocaleDateString = function (l, o) { return !o || isNaN(this) || !(o.day || o.month || o.weekday || o.year) ? was.call(this, l, o) : (F[l + JSON.stringify(o)] ||= new Intl.DateTimeFormat(l, o)).format(this); }; }
 // ---------- Журнал: день, неделя, месяц ----------
-let jMode = ['week', 'month'].includes(store.get('jMode')) ? store.get('jMode') : 'day', jDay = ymd(new Date()), jWait = false;
+let jMode = ['week', 'month'].includes(store.get('jMode')) ? store.get('jMode') : 'day', jDay = ymd(new Date()), jWait = false; // jWait — открыт список: 'new' ждут подтверждения, '2026-12' без предоплаты в этом месяце
 const jOpen = new Set(), J = { near: null, from: '', to: '' }; // near — записи и часы от «две недели назад» до «через 60 дней»
 const isFull = bl => bl.start === '00:00' && bl.end === '23:59', first = n => String(n || '').trim().split(' ')[0], live = b => !['cancelled', 'noshow'].includes(b.status);
+// предоплата: y внесена, r прислала чек, n нет, пусто — не нужна (бесплатно или всё покрывает сертификат). У прошедших и закрытых записей важна только внесённая
+const ahead = b => ['new', 'confirmed'].includes(b.status) && (b.date > ymd(new Date()) || (b.date === ymd(new Date()) && toMin(b.time) + b.duration > nowM()));
+const ppOf = (b, on = ahead(b)) => b.prepay_st === 'paid' ? 'y' : !on || (b.price_own && !Number(b.price)) || (b.gift && (b.giftAmount ? b.giftCharge >= b.price : b.giftService)) ? '' : b.prepay_st === 'receipt' ? 'r' : 'n';
+const PPN = { y: 'с предоплатой', r: 'прислала чек', n: 'без предоплаты' };
+const ppLeft = m => mdAll().filter(b => b.date.slice(0, 7) === m && 'rn'.includes(ppOf(b) || '-')); // кто в этом месяце ещё не внёс
 const kDate = k => new Date(k + 'T00:00'), kAdd = (k, n) => ymd(addDays(kDate(k), n)), dayDM = k => kDate(k).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
 const wdS = k => kDate(k).toLocaleDateString('ru-RU', { weekday: 'short' }), dayS = k => `${wdS(k)} ${kDate(k).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '')}`;
 const dayName = k => { const t = ymd(new Date()); return k === t ? 'Сегодня' : k === kAdd(t, 1) ? 'Завтра' : k === kAdd(t, -1) ? 'Вчера' : cap(kDate(k).toLocaleDateString('ru-RU', { weekday: 'long' })); };
@@ -2152,7 +2163,7 @@ async function load() {
   if (!qv && (!far || jMode === 'month') && J.near && animNext) { J.other = null; J.q = ''; paintJ(); load.sig = sigOf(J.near, null); } // день уже загружен — показываем сразу, потом сверяем с сервером: то же самое второй раз не рисуем
   try {
     const own = qv ? api('/api/admin/bookings?q=' + encodeURIComponent(qv)) : far ? api(`/api/admin/bookings?from=${a}&to=${z}`) : null;
-    if (own && !qv && jMode === 'month') own.then(r => { mdKeep(r); if (n === load.n && jMode === 'month' && !DR.on && !MX.on) renderMonth(); }, () => {}); // дальний месяц показываем, как только пришёл его ответ
+    if (own && !qv && jMode === 'month') own.then(r => { mdKeep(r); if (n === load.n && jMode === 'month' && !jWait && !DR.on && !MX.on) renderMonth(); }, () => {}); // дальний месяц показываем, как только пришёл его ответ
     const [other, near] = await Promise.all([own, api(`/api/admin/bookings?from=${nf}&to=${nt}`)]);
     mdKeep(near); if (other && !qv) mdKeep(other);
     if (n !== load.n || DR.on || MX.on) return; // пока ждали, открыли другой день
@@ -2169,7 +2180,10 @@ function paintJ() {
   $('todayN').textContent = new Date().getDate();
   $('jStrip').hidden = !!q || jMode !== 'day'; $('jWeekNav').hidden = !!q || jMode !== 'week'; $('moBar').hidden = !!q || jMode !== 'month';
   if (q) { if (S) renderList(weekBookings, `Найдено: ${weekBookings.length}`, 'Ничего не нашлось. Попробуйте часть имени или последние цифры телефона', true); return; }
-  if (jWait) return renderList(withPend(J.near.bookings).filter(b => b.status === 'new' && b.date >= ymd(new Date())), 'Ждут подтверждения', 'Все записи подтверждены');
+  if (jWait) {
+    weekBookings = mdAll(); if (jWait === 'new') return renderList(withPend(J.near.bookings).filter(b => b.status === 'new' && b.date >= ymd(new Date())), 'Ждут подтверждения', 'Все записи подтверждены');
+    const l = ppLeft(jWait), mn = cap(kDate(jWait + '-01').toLocaleDateString('ru-RU', { month: 'long' })); return renderList(l, `${mn}: без предоплаты ${l.length}`, `${mn}: у всех записей есть предоплата`);
+  }
   if (jMode === 'month') return renderMonth();
   jMode === 'week' ? renderWeek(weekBookings, src.blocks, src.waitlist || []) : renderDay(weekBookings, src.blocks, src.waitlist || []);
 }
@@ -2180,10 +2194,10 @@ function renderHello(list) {
   const next = list.find(b => ['new', 'confirmed'].includes(b.status) && (b.date > today || (b.date === today && toMin(b.time) + b.duration > m)));
   $('helloSub').innerHTML = (plan.length ? `Сегодня ${plan.length} ${plural(plan.length)} на ${money(sum)}` : 'Сегодня записей нет') + (next ? `, следующая ${next.date === today ? 'в ' + next.time : dayS(next.date) + ' в ' + next.time}: <b>${esc(first(next.name))}</b>` : '');
   const w = renderHello.w = list.filter(b => b.status === 'new' && b.date >= today).length, a = $('jAlert');
-  if (!w && jWait) jWait = false;
-  a.hidden = !w || !!$('q').value.trim() || (jMode === 'month' && !jWait); /* в месяце об этом говорит строка над сеткой */ a.innerHTML = jWait ? '<span>Записи, которые ещё не подтвердили</span><button class="mini" type="button" data-jwait>К журналу</button>' : `<span>Ждут подтверждения: <b>${w}</b></span><button class="mini hot" type="button" data-jwait>Показать</button>`;
+  if (!w && jWait === 'new') jWait = false;
+  a.hidden = !!$('q').value.trim() || (!jWait && (!w || jMode === 'month')); /* в месяце об этом говорит строка над сеткой */ a.innerHTML = jWait ? `<span>${jWait === 'new' ? 'Записи, которые ещё не подтвердили' : 'Когда деньги придут, нажмите «Предоплата есть»'}</span><button class="mini" type="button" data-jwait>${jMode === 'month' ? 'К календарю' : 'К журналу'}</button>` : `<span>Ждут подтверждения: <b>${w}</b></span><button class="mini hot" type="button" data-jwait>Показать</button>`;
 }
-$('jAlert').addEventListener('click', e => { if (e.target.closest('[data-jwait]')) { jWait = !jWait; animNext = true; redraw(); } });
+$('jAlert').addEventListener('click', e => { if (e.target.closest('[data-jwait]')) { jWait = jWait ? false : 'new'; animNext = true; redraw(); } });
 
 // Полоска дней. Реснички над числом — сколько записей в этот день
 const lashes = n => { const m = Math.min(n, 9); let s = '<path d="M3 15Q17 4 31 15"/>';
@@ -2256,16 +2270,17 @@ function bookingRow(b, nowKey, nowMin) {
   const btn = (cls, attr, t) => `<button class="mini ${cls}" type="button" ${attr}>${t}</button>`, st = (s, t, c = '') => btn(c, `data-st="${s}" data-id="${b.id}"`, t);
   if (!fin && b.status === 'new' && !started) act.push(st('confirmed', 'Подтвердить', 'ok'));
   if (!fin && (started || (b.date === nowKey && open))) act.push(st('came', 'Пришла', 'ok'), st('noshow', 'Не пришла', 'bad'));
+  const pp = ppOf(b, !fin && !over); if (J.near?.pp && (pp === 'r' || (pp === 'n' && jWait && jWait !== 'new'))) act.push(btn('ok', `data-pp="1" data-id="${b.id}"`, 'Предоплата есть'));
   const flags = [b.allergy ? `<span class="warn al">Аллергия: ${esc(b.allergy)}</span>` : '', b.noshows ? `<span class="warn">не пришла ${b.noshows} раз${[2, 3, 4].includes(b.noshows % 10) ? 'а' : ''}</span>` : '', b.blocked ? '<span class="warn">только через WhatsApp</span>' : '', b.bday ? `<span class="tag bd">день рождения ${esc(b.bday)}</span>` : '', b.discount ? `<span class="tag disc">−${b.discount}%${b.discount_why ? ' ' + esc(b.discount_why) : ''}</span>` : '', wheelTag(b), b.gift ? `<span class="tag disc">сертификат</span>` : '', b.photo ? '<span class="tag">есть фото</span>' : ''].filter(Boolean).join('');
   const more = !open ? '' : `<div class="bk-info" id="bi${b.id}">
       <a class="bk-tel" href="tel:+${String(b.phone).replace(/\D/g, '')}">${esc(fmtPhone(b.phone))}</a>
+      ${ppRow(b, fin)}
       ${b.discount || b.fee || b.price_own || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<div class="bk-note2">Цена ${esc(priceOf(b))}${b.price_own ? ', поставлена вручную' : `, без скидок и наценок ${money(b.base_price)}`}${b.fee - (b.tfee || 0) > 0 ? `, наценка за день ${money(b.fee - (b.tfee || 0))}` : ''}${b.tfee ? `, за окошко ${money(b.tfee)}` : ''}</div>` : ''}
       ${b.discount_kind === 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<div class="bk-doc">Скидка на день рождения: попросите документ с датой <button class="mini bad" type="button" data-nodisc="${b.id}">Нет документа, убрать скидку</button></div>` : ''}
       ${b.discount && b.discount_kind !== 'birthday' && !['came', 'cancelled'].includes(b.status) ? `<button class="linkish" type="button" data-nodisc="${b.id}">Убрать скидку</button>` : ''}
       ${b.gift ? `<div class="bk-gift">Сертификат ${esc(b.giftFmt)}${!b.giftAmount ? (b.giftService ? ': ' + esc(b.giftService) : '') : b.status === 'came' ? `: списано ${money(b.giftCharge)}, осталось ${money(b.giftBalance)}` : `: на нём ${money(b.giftBalance)}, спишется ${money(b.giftCharge)}${b.price > b.giftCharge ? `, доплата ${money(b.price - b.giftCharge)}` : ''}`}</div>` : ''}
       ${b.comment ? `<div class="bk-note">«${esc(b.comment)}»</div>` : ''}${b.clientNote ? `<div class="bk-note client">${esc(b.clientNote)}</div>` : ''}
       ${b.wish ? `<div class="bk-wish">Хочет: ${esc(wishText(b.wish))}</div>` : ''}${b.prefs?.length ? `<div class="bk-wish">К визиту: ${esc(b.prefs.join(', '))}</div>` : ''}
-      ${b.prepay ? `<div class="bk-wish">Предоплата ${money(b.prepay)}: ${b.prepay_st === 'paid' ? 'получена' : b.prepay_st === 'receipt' ? 'клиентка прислала чек' : 'не оплачена'}${b.prepay_rc ? ` <a href="#" data-prc="${b.id}">посмотреть чек</a>` : ''}${b.prepay_st !== 'paid' && !fin ? ` <a href="#" data-ppaid="${b.id}">деньги пришли</a>` : ''}</div>` : ''}
       ${b.tech ? `<div class="bk-tech">${esc(techText(b.tech))}</div>` : b.lastTech ? `<div class="bk-tech last">В прошлый раз, ${dShort(b.lastTech.date)}: ${esc(b.lastTech.text)}</div>` : ''}
       ${b.source === 'admin' || b.chan || b.push ? `<div class="bk-src">${[b.source === 'admin' ? 'записали вы' : 'записалась на сайте', b.chan ? 'откуда: ' + esc(chanName(b.chan)) : '', b.push ? 'получает уведомления' : ''].filter(Boolean).join(', ')}</div>` : ''}
       <div class="bk-acts">${canMove(b) ? btn('', `data-move="${b.id}"`, 'Перенести') : ''}${btn('', `data-edit="${b.id}"`, 'Изменить')}${btn('', `data-again="${b.id}"`, 'Записать снова')}${btn('', `data-tech="${b.id}"`, b.tech ? 'Техника' : 'Записать технику')}${b.photo ? btn('hot', `data-photo="${b.id}"`, 'Фото-пример') : ''}${btn('', `data-client="${esc(b.phone)}"`, 'Карточка клиентки')}${fin && (b.status !== 'cancelled' || !over) ? st(over || b.status !== 'cancelled' ? 'confirmed' : 'new', 'Вернуть в «подтверждена»') : ''}${!fin && !started ? btn('bad', `data-cancel="${b.id}"`, 'Отменить запись') : ''}${btn('bad', `data-del="${b.id}"`, 'Удалить')}</div></div>`;
@@ -2273,12 +2288,26 @@ function bookingRow(b, nowKey, nowMin) {
     <article class="bk${over && b.status !== 'cancelled' ? ' done' : ''}${b.status === 'cancelled' ? ' cancelled' : ''}${on ? ' on' : ''}${open ? ' open' : ''}" data-id="${b.id}">
       <div class="bk-time"><b>${b.time}</b><span>до ${end}</span></div>
       <div class="bk-main">
-        <button class="bk-tap" type="button" data-open="${b.id}" aria-expanded="${open}"><span class="bk-nm">${esc(b.name)}</span><span class="bk-svc">${esc(b.service)}${priceOf(b) ? `, ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}<b>${esc(priceOf(b))}</b>` : ''}</span></button>
+        <button class="bk-tap" type="button" data-open="${b.id}" aria-expanded="${open}"><span class="bk-nm">${esc(b.name)}</span><span class="bk-svc">${esc(b.service)}${priceOf(b) ? `, ${b.discount || (b.prize && b.base_price + (b.fee || 0) > b.price) ? `<s>${money(b.base_price + (b.fee || 0))}</s> ` : ''}<b>${esc(priceOf(b))}</b>` : ''}</span>${pp ? `<span class="bk-pp p-${pp}">${pp === 'y' && b.prepay ? 'предоплата ' + money(b.prepay) : PPN[pp]}</span>` : ''}</button>
         <div class="bk-flags"><span class="st ${b.status}">${ST[b.status] || b.status}</span>${isNewBk(b) ? `<button class="newtag" type="button" data-newseen="${b.id}" aria-label="Новая запись, убрать метку">новая</button>` : ''}${flags}</div>
         ${payRow(b)}${act.length ? `<div class="bk-quick">${act.join('')}</div>` : ''}
       </div>
       <div class="bk-act">${waBtn(b)}${canMove(b) ? `<button class="grip bk-grip" type="button" data-grip="${b.id}" aria-label="Перенести: ${esc(first(b.name))}. Потяните или нажмите" title="Потяните, чтобы перенести">${GRIP}</button>` : ''}</div>${more}
     </article>`;
+}
+// предоплата в раскрытой записи: отметить или снять. У закрытых записей — просто строка
+function ppRow(b, fin) {
+  const on = b.prepay_st === 'paid', got = b.prepay_st === 'receipt', rc = b.prepay_rc ? ` <a href="#" data-prc="${b.id}">посмотреть чек</a>` : '';
+  if (fin || !J.near?.pp) return b.prepay ? `<div class="bk-wish">Предоплата ${money(b.prepay)}: ${on ? 'получена' : got ? 'клиентка прислала чек' : 'не оплачена'}${rc}${!on && !fin ? ` <a href="#" data-ppaid="${b.id}">деньги пришли</a>` : ''}</div>` : '';
+  return `<div class="payr" role="group" aria-label="Предоплата"><span>Предоплата${b.prepay ? ' ' + money(b.prepay) : ''}</span>${[[1, 'Есть', on], [0, 'Нет', !on && !got]].map(([v, n, x]) => `<button type="button" class="chip" data-pp="${v}" data-id="${b.id}" aria-pressed="${x}">${n}</button>`).join('')}${rc}</div>`;
+}
+// как отмена и перенос: семь секунд можно вернуть, и только потом узнаёт сервер
+function setPp(id, on) {
+  const i = pend.findIndex(o => o.pp && o.id === id && !o.busy); if (i >= 0) { clearTimeout(pend[i].t); pend.splice(i, 1); redraw(); } // передумали сразу — прошлое нажатие не отправляем
+  const b = mdAll().find(x => x.id === id) || findBk(id); if (!b) return; const got = b.prepay_st === 'receipt', nm = first(b.name) || 'Без имени';
+  if (on === (b.prepay_st === 'paid') && !got) return i >= 0 && toast('Вернули как было');
+  const back = b.source === 'client' && b.prepay ? { prepay_st: 'wait' } : { prepay: null, prepay_st: null };
+  later({ id, pp: true, set: on ? { prepay: b.prepay || J.near.pp, prepay_st: 'paid', ...(b.status === 'new' && { status: 'confirmed' }) } : back, label: `${nm}: ${on ? 'предоплата есть' + (b.status === 'new' ? ', запись подтверждена' : '') : 'без предоплаты'}`, run: o => api(`/api/admin/bookings/${id}/prepay`, { method: 'POST', body: JSON.stringify({ on }), ...o }) });
 }
 function blockRow(bl) {
   return `<div class="blk"><div class="t">${bl.start}<span>до ${bl.end}</span></div><div class="what">Перерыв${bl.note ? ': ' + esc(bl.note) : ''}</div>
@@ -2344,6 +2373,7 @@ $('days').addEventListener('click', async e => {
   if (D.wbook) { const w = Object.values(MD).flatMap(d => d.w).concat(J.near.waitlist || []).find(x => x.id === Number(D.wbook)); return w && openAdd(w.date, w.offer_time || '', w); }
   if (D.prc) { e.preventDefault(); return openReceipt(D.prc, true); }
   if (D.ppaid) { e.preventDefault(); try { await api('/api/admin/bookings/' + D.ppaid + '/prepay', { method: 'POST' }); toast('Предоплата отмечена, запись подтверждена'); } catch (err) { toast(err.message, 'bad'); } return again(); }
+  if (D.pp) return setPp(id, D.pp === '1');
   if (D.nodisc) {
     if (D.sure !== '1') { D.sure = '1'; const was = t.textContent; t.textContent = 'Точно убрать? Нажмите ещё раз'; setTimeout(() => { D.sure = ''; t.textContent = was; }, 3000); return; }
     try { const r = await api(`/api/admin/bookings/${D.nodisc}/discount`, { method: 'POST', body: JSON.stringify({ pct: 0 }) }); toast('Скидка убрана, цена ' + money(r.price)); } catch (err) { toast(err.message, 'bad'); }
@@ -2493,17 +2523,17 @@ function mFit(w) {
 }
 function mCell(k, m, C) {
   const d = MD[k], act = (C.by[k] || []).filter(b => b.status !== 'cancelled'), past = k < C.today, full = d?.bl.find(isFull), off = !!d && (!!full || !(d.h.windows.length || d.h.times?.length)), sel = k === jDay && (mOpen || mWide.matches);
-  const kinds = act.map(b => mKind(b, C.today, C.now)), wait = kinds.filter(x => x === 'n').length, free = past ? [] : freeOf(k, act, d), sum = act.filter(live).reduce((n, b) => n + Number(b.price || 0), 0), df = !past && dayDiff(k);
+  const kinds = act.map(b => mKind(b, C.today, C.now)), pps = act.map((b, i) => ppOf(b, 'nc'.includes(kinds[i]))), ppN = p => pps.filter(x => x === p).length, wait = kinds.filter(x => x === 'n').length, free = past ? [] : freeOf(k, act, d), sum = act.filter(live).reduce((n, b) => n + Number(b.price || 0), 0), df = !past && dayDiff(k);
   let h = '', plus = 0;
   if (mFree) {
     const fs = innerWidth >= 700 ? freeL : freeS; if (!past && d) h = free.length ? free.slice(0, free.length > C.fm ? C.fm - 1 : C.fm).map(f => `<i class="mo-f${fs(f).length > 5 ? ' sm' : ''}" data-mt="${toHHMM(f[0])}">${fs(f)}</i>`).join('') + (free.length > C.fm ? `<i class="mo-m">ещё ${free.length - C.fm + 1}</i>` : '') : `<i class="mo-n${off && !full ? ' rest' : ''}"><span>${full ? esc(full.note || 'закрыт') : off ? 'выходной' : 'занято'}</span></i>`;
     if (d?.w.length && !past) h += `<i class="mo-q">ждут ${d.w.length}</i>`;
   } else {
     const max = act.length > C.max && !C.tiny ? C.max - 1 : C.max; if (C.tiny && act.length > max) plus = act.length - max;
-    h = act.slice(0, max).map((b, i) => `<i class="mo-c ${kinds[i]}${pend.some(o => o.id === b.id) ? ' hot' : ''}" data-mb="${b.id}"><small>${b.time}</small>${esc(first(b.name) || 'Без имени')}</i>`).join('') + (act.length > max && !plus ? `<i class="mo-m">ещё ${act.length - max}</i>` : '');
+    h = act.slice(0, max).map((b, i) => `<i class="mo-c ${kinds[i]}${pps[i] && ' p-' + pps[i]}${pend.some(o => o.id === b.id) ? ' hot' : ''}" data-mb="${b.id}"><small>${b.time}</small>${esc(first(b.name) || 'Без имени')}</i>`).join('') + (act.length > max && !plus ? `<i class="mo-m">ещё ${act.length - max}</i>` : '');
     if (full && !past) h += `<i class="mo-n"><span>${esc(full.note || 'закрыт')}</span></i>`;
   }
-  const say = [off ? (full ? 'день закрыт' : 'выходной') : '', act.length ? `${act.length} ${plural(act.length)}` : d ? 'записей нет' : '', wait ? `ждут подтверждения ${wait}` : '', free.length ? 'свободно ' + free.map(freeL).join(', ') : '', df ? 'свои цены' : ''].filter(Boolean).join(', ');
+  const say = [off ? (full ? 'день закрыт' : 'выходной') : '', act.length ? `${act.length} ${plural(act.length)}` : d ? 'записей нет' : '', wait ? `ждут подтверждения ${wait}` : '', ...['y', 'r', 'n'].map(p => ppN(p) ? `${PPN[p]} ${ppN(p)}` : ''), free.length ? 'свободно ' + free.map(freeL).join(', ') : '', df ? 'свои цены' : ''].filter(Boolean).join(', ');
   return `<button type="button" class="mo-d${k === C.today ? ' today' : ''}${past ? ' past' : ''}${off ? ' off' : ''}${k.slice(0, 7) !== m ? ' out' : ''}${sel ? ' sel' : ''}" data-md="${k}" tabindex="${k === C.tab ? 0 : -1}" aria-expanded="${sel}" aria-label="${dayLong(k)}: ${say}"><span class="mo-t">${k === C.today ? lashes(5) : ''}<b>${kDate(k).getDate()}</b>${df ? '<em title="Свои цены на этот день">₸</em>' : ''}${plus ? `<var>+${plus}</var>` : ''}${sum ? `<small>${money(sum)}</small>` : ''}</span>${h}</button>`;
 }
 function mRows(m, C0, card) {
@@ -2552,15 +2582,16 @@ function mNear() { // соседние месяцы готовим заране�
 function mHead(C) {
   const now = mKey(new Date()); let a = mShift(now, -6), z = mShift(now, 12), h = ''; if (mM < a) a = mShift(mM, -3); if (mM > z) z = mShift(mM, 3);
   for (let m = a; m <= z; m = mShift(m, 1)) { const n = cap(kDate(m + '-01').toLocaleDateString('ru-RU', { month: 'long' })), y = m.slice(0, 4); h += `<button type="button" data-mm="${m}" aria-pressed="${m === mM}"${m === now ? ' class="now"' : ''} aria-label="${n} ${y}">${n}${m === mM ? ' ' + y : ''}</button>`; }
-  const st = $('moStrip'); if (st._h !== h) { const was = st._h; st.innerHTML = h; st._h = h; stripTo(st, !!was); }
+  const st = $('moStrip'); if (st._h !== h || st._off) { const was = st._h && !st._off; if (st._h !== h) { st.innerHTML = h; st._h = h; } stripTo(st, !!was); st._off = !st.clientWidth; } // нарисовали, пока полоса была скрыта, — докрутим, когда покажется
   const [, , w] = mSpan(mM), days = []; for (let k = mM + '-01'; k.slice(0, 7) === mM; k = kAdd(k, 1)) days.push(k);
   const act = days.flatMap(k => (C.by[k] || []).filter(live)), sum = act.reduce((n, b) => n + Number(b.price || 0), 0), over = days.at(-1) < C.today, known = days.every(k => MD[k]);
   let min = 0, fd = 0; if (!over) for (const k of days) if (k >= C.today) { const f = freeOf(k, (C.by[k] || []).filter(b => b.status !== 'cancelled'), MD[k]); if (f.length) fd++; min += f.reduce((n, g) => n + (g[1] ? g[1] - g[0] : 0), 0); }
   const main = !known ? 'Загружаем месяц' : mFree ? (over ? 'Этот месяц уже прошёл' : fd ? `<b>Свободно ${durT(min)}</b> в ${plur(fd, 'дне', 'днях', 'днях')}` : 'Свободных окошек нет') : act.length ? `<b>${act.length} ${plural(act.length)}</b> на ${money(sum)}` : 'Записей пока нет';
   const sub = mFree ? (fd ? '<button type="button" data-mtext>Скопировать окошки текстом</button>' : '') : renderHello.w ? `<button type="button" data-jwait>Ждут подтверждения: ${renderHello.w}</button>` : min ? `<span>Свободно ${durT(min)}</span>` : '';
   const sm = `<p>${main}</p>${sub}`; if ($('moSum')._h !== sm) { $('moSum').innerHTML = sm; $('moSum')._h = sm; } $('moFree').setAttribute('aria-pressed', mFree);
-  const [ga, gz] = mSpan(mM), seen = new Set(); if (!mFree) for (let k = ga; k <= gz; k = kAdd(k, 1)) (C.by[k] || []).forEach(b => b.status !== 'cancelled' && seen.add(mKind(b, C.today, C.now)));
-  $('moLeg').innerHTML = mFree ? `<span>Окошки от одного часа. Нажмите на день, чтобы увидеть всё и записать</span>${!over && days.some(k => !onSite(k)) ? `<span>На сайте запись открыта до ${dLong(siteLast())}</span>` : ''}` : seen.size > 1 ? ['c', 'n', 'd', 'u', 'x'].filter(x => seen.has(x)).map(x => `<span><i class="mo-c ${x}">Имя</i>${MKIND[x]}</span>`).join('') : '';
+  const [ga, gz] = mSpan(mM), seen = new Set(), pp = {}; if (!mFree) for (let k = ga; k <= gz; k = kAdd(k, 1)) (C.by[k] || []).forEach(b => { if (b.status === 'cancelled') return; const x = mKind(b, C.today, C.now), p = ppOf(b, 'nc'.includes(x)); seen.add(x); if (p) pp[p] = (pp[p] || 0) + (k.slice(0, 7) === mM); }); // соседние дни показываем, но не считаем
+  const left = (pp.n || 0) + (pp.r || 0), ppL = ['y', 'r', 'n'].filter(p => p in pp).map(p => p === 'n' && left ? `<button type="button" data-jpre><i class="pp-d p-n"></i>${PPN.n} ${left}</button>` : `<span><i class="pp-d p-${p}"></i>${PPN[p]}${pp[p] ? ' ' + pp[p] : ''}</span>`).join('');
+  $('moLeg').innerHTML = mFree ? `<span>Окошки от одного часа. Нажмите на день, чтобы увидеть всё и записать</span>${!over && days.some(k => !onSite(k)) ? `<span>На сайте запись открыта до ${dLong(siteLast())}</span>` : ''}` : (ppL ? `<div class="mo-pp">${ppL}</div>` : '') + (seen.size > 1 ? ['c', 'n', 'd', 'u', 'x'].filter(x => seen.has(x)).map(x => `<span><i class="mo-c ${x}">Имя</i>${MKIND[x]}</span>`).join('') : '');
 }
 
 // ---------- Листание ----------
@@ -2587,7 +2618,8 @@ const mTop = () => { if ($('v-journal').querySelector('.jbar').getBoundingClient
 $('moStrip').addEventListener('click', e => { const m = e.target.closest('[data-mm]')?.dataset.mm; if (m) mGo(m); });
 $('moPrev').onclick = () => mGo(mShift(mM, -1)); $('moNext').onclick = () => mGo(mShift(mM, 1));
 $('moFree').onclick = () => { mFree = !mFree; renderMonth(); };
-$('moSum').addEventListener('click', e => { if (e.target.closest('[data-jwait]')) { jWait = true; animNext = true; redraw(); } else if (e.target.closest('[data-mtext]')) openFree(); });
+$('moSum').addEventListener('click', e => { if (e.target.closest('[data-jwait]')) { jWait = 'new'; animNext = true; redraw(); } else if (e.target.closest('[data-mtext]')) openFree(); });
+$('days').addEventListener('click', e => { if (e.target.closest('[data-jpre]')) { jWait = mM; animNext = true; redraw(); scrollTo(0, 0); } });
 mWide.addEventListener('change', () => { if (jMode === 'month' && view === 'journal' && J.near) redraw(); });
 // «Сегодня»: в дне и неделе — к сегодняшнему дню, в месяце — к этому месяцу, а если он уже открыт, раскрываем сегодня
 function jToday(open) { $('q').value = ''; qShow(false); jWait = false; weekStart = startOfToday(); if (jMode === 'month') return mToday(open); goDay(ymd(new Date()), true); if (jMode === 'day') stripTo($('jStrip'), true); }
@@ -2775,7 +2807,7 @@ function aDay(k) { $('aDate').value = k; quickDays(); drawSvcChips(); loadChips(
 function openAdd(date, time, who) {
   editing = null; const t = ymd(new Date());
   $('addForm').reset(); $('addErr').textContent = ''; $('force').hidden = true; $('force').textContent = 'Записать всё равно'; $('save').textContent = 'Записать'; $('aMore').open = false;
-  $('dlgTitle').textContent = 'Новая запись'; $('aExtra').hidden = false; $('aSug').hidden = $('aWho').hidden = true;
+  $('dlgTitle').textContent = 'Новая запись'; $('aExtra').hidden = false; $('aPreRow').hidden = !J.near?.pp; $('aPreT').textContent = money(J.near?.pp || 0); $('aSug').hidden = $('aWho').hidden = true;
   $('aDate').value = date || (view === 'journal' && jDay > t && (jMode === 'day' || (jMode === 'month' && (mOpen || mWide.matches))) ? jDay : t); $('aTime').value = time || ''; aBase = who?.base || t;
   fillServices(who?.service && partsOf(who.service).every(n => bookA().some(s => s.name === n)) ? who.service : ''); chanChips(''); quickDays();
   if (who) { $('aName').value = who.name; $('aPhone').value = fmtPhone(who.phone); if (who.comment) $('aComment').value = who.comment; }
@@ -2787,7 +2819,7 @@ function openEdit(id) {
   const b = findBk(id);
   if (!b) return toast('Запись не найдена, обновите страницу', 'bad');
   editing = b; $('addForm').reset(); $('addErr').textContent = ''; $('force').hidden = true; $('force').textContent = 'Сохранить всё равно'; $('save').textContent = 'Сохранить';
-  $('dlgTitle').textContent = 'Изменить запись'; $('aExtra').hidden = true; $('aSug').hidden = $('aWho').hidden = true; aBase = ymd(new Date());
+  $('dlgTitle').textContent = 'Изменить запись'; $('aExtra').hidden = $('aPreRow').hidden = true; $('aSug').hidden = $('aWho').hidden = true; aBase = ymd(new Date());
   $('aDate').value = b.date; $('aPrice').value = b.price_own ? sp(b.price) || '0' : ''; $('aMore').open = !!(b.comment || b.price_own);
   fillServices(b.service); chanChips(b.chan || ''); quickDays();
   $('aName').value = b.name; $('aPhone').value = fmtPhone(b.phone); $('aTime').value = b.time; $('aComment').value = b.comment || '';
@@ -2811,7 +2843,7 @@ function afterSave(date) { dlg.close(); CL.at = 0; if (view !== 'journal') retur
 async function save(force) {
   $('addErr').textContent = '';
   const body = { name: $('aName').value, phone: $('aPhone').value, service: $('aService').value, date: $('aDate').value, time: $('aTime').value, comment: $('aComment').value, force,
-    discount: $('aDisc').value, gift: $('aGift').value, chan: $('aChan').value, price: $('aPrice').value.replace(/\D/g, '') };
+    discount: $('aDisc').value, gift: $('aGift').value, chan: $('aChan').value, price: $('aPrice').value.replace(/\D/g, ''), prepaid: !$('aPreRow').hidden && $('aPre').checked };
   const lack = !body.name.trim() ? ['aName', 'Напишите имя'] : !body.phone ? ['aPhone', 'Впишите телефон'] : !body.service ? ['', 'Выберите процедуру'] : !body.time ? ['aTime', 'Выберите время'] : null;
   if (lack) { $('addErr').textContent = lack[1]; if (lack[0]) $(lack[0]).focus(); else $('aSvcLbl').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   $('save').disabled = $('force').disabled = true;
@@ -2822,7 +2854,7 @@ async function save(force) {
       const r = await api(`/api/admin/bookings/${editing.id}/edit`, { method: 'POST', body: JSON.stringify({ name: body.name, phone: body.phone, service: body.service, date: body.date, time: body.time, comment: body.comment, chan: body.chan, force, ...pr }) });
       toast(r.changed ? 'Запись изменена' + (r.booking?.price ? ', цена ' + money(r.booking.price) : '') : 'Ничего не поменялось');
     } else {
-      const r = await api('/api/admin/bookings', { method: 'POST', body: JSON.stringify(body) }), b = r.booking, msg = `${first(b.name)} записана: ${dayS(b.date)}, ${b.time}${b.discount ? `, скидка ${b.discount}%` : ''}`;
+      const r = await api('/api/admin/bookings', { method: 'POST', body: JSON.stringify(body) }), b = r.booking, msg = `${first(b.name)} записана: ${dayS(b.date)}, ${b.time}${b.discount ? `, скидка ${b.discount}%` : ''}${b.prepay_st === 'paid' ? ', предоплата есть' : ''}`;
       r.wa ? toastAct(msg, 'Написать ей', () => openWa({ ...b, ...r.wa }, 'booked')) : toast(msg);
     }
     afterSave(body.date);
